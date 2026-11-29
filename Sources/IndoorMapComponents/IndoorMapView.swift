@@ -22,6 +22,34 @@ public struct IndoorMapView: View {
     private let viewportInsets: UIEdgeInsets
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
+    /// 미리 준비한 지도와 현재 찜 목록을 넘깁니다.
+    /// 찜 표시를 누르면 그곳에 있는 찜 항목의 번호를 받습니다.
+    ///
+    /// ```swift
+    /// IndoorMapView(content: content, floorID: floorID, favoriteIDs: favorites.favoriteIDs) { ids in
+    ///     showFavorites(ids)
+    /// }
+    /// ```
+    public init(
+        content: IndoorMapContent,
+        floorID: UUID? = nil,
+        favoriteIDs: Set<String> = [],
+        showsAmenities: Bool = false,
+        hiddenFavoriteMarkerIDs: Set<String> = [],
+        viewportInsets: UIEdgeInsets = .zero,
+        onSelectFavoriteItems: @escaping (Set<String>) -> Void = { _ in }
+    ) {
+        self.init(
+            map: content.map,
+            floorID: floorID,
+            markers: content.markers(favoriteIDs: favoriteIDs),
+            showsAmenities: showsAmenities,
+            hiddenFavoriteMarkerIDs: hiddenFavoriteMarkerIDs,
+            viewportInsets: viewportInsets,
+            onSelectFavorite: { onSelectFavoriteItems($0.favoriteIDs) }
+        )
+    }
+
     /// 지도, 보여 줄 층, 지도에 표시할 항목을 넘깁니다.
     /// 찜 표시를 눌렀을 때 할 일과 화면 아래 창처럼 지도를 가리는 부분의 여백도 정할 수 있습니다.
     public init(

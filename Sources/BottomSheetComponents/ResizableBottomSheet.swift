@@ -110,3 +110,45 @@ public struct ResizableBottomSheet<Content: View, Actions: View, Accessory: View
         }
     }
 }
+
+extension View {
+    /// 화면 아래에 손가락을 따라 높이가 바뀌는 창을 놓습니다.
+    /// 창의 너비와 최대 높이는 이 기능을 붙인 화면의 크기에서 구합니다.
+    ///
+    /// ```swift
+    /// map.beaverResizableBottomSheet(presentation: $presentation) {
+    ///     Text("층별 시설을 둘러보세요.")
+    /// } actions: {
+    ///     Button("시설 보기", action: showFacilities)
+    /// }
+    /// ```
+    public func beaverResizableBottomSheet<SheetContent: View, Actions: View, Accessory: View, Background: View>(
+        presentation: Binding<BottomSheetPresentation>,
+        topBarHeight: CGFloat = 0,
+        collapsedHeight: CGFloat = 376,
+        accessibilityIdentifier: String = "resizable-bottom-sheet",
+        onCoveredHeightChange: @escaping (CGFloat) -> Void = { _ in },
+        @ViewBuilder accessory: @escaping () -> Accessory = { EmptyView() },
+        @ViewBuilder content: @escaping () -> SheetContent,
+        @ViewBuilder actions: @escaping () -> Actions,
+        @ViewBuilder expandedBackground: @escaping () -> Background = { Color(uiColor: .systemBackground) }
+    ) -> some View {
+        overlay {
+            GeometryReader { geometry in
+                ResizableBottomSheet(
+                    presentation: presentation,
+                    availableSize: geometry.size,
+                    topBarHeight: topBarHeight,
+                    collapsedHeight: collapsedHeight,
+                    accessibilityIdentifier: accessibilityIdentifier,
+                    onCoveredHeightChange: onCoveredHeightChange,
+                    accessory: accessory,
+                    content: content,
+                    actions: actions,
+                    expandedBackground: expandedBackground
+                )
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            }
+        }
+    }
+}

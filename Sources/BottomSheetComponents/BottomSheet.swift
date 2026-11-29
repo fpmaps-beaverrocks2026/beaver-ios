@@ -76,3 +76,33 @@ public struct BottomSheet<Content: View>: View {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { isExpanded = expanded }
     }
 }
+
+extension View {
+    /// 화면 아래에 두 가지 높이로 접고 펼칠 수 있는 창을 놓습니다.
+    /// 화면에 `isExpanded`를 두고, 필요한 경우 접힌 높이와 펼친 높이를 넘깁니다.
+    ///
+    /// ```swift
+    /// map.beaverBottomSheet(isExpanded: $isExpanded) {
+    ///     Text("층별 시설을 둘러보세요.")
+    /// }
+    /// ```
+    public func beaverBottomSheet<SheetContent: View>(
+        isExpanded: Binding<Bool>,
+        collapsedHeight: CGFloat = 120,
+        expandedHeight: CGFloat = 340,
+        bottomInset: CGFloat = 0,
+        accessibilityIdentifier: String = "bottom-sheet",
+        @ViewBuilder content: @escaping () -> SheetContent
+    ) -> some View {
+        overlay(alignment: .bottom) {
+            BottomSheet(
+                isExpanded: isExpanded,
+                collapsedHeight: collapsedHeight,
+                expandedHeight: expandedHeight,
+                bottomInset: bottomInset,
+                accessibilityIdentifier: accessibilityIdentifier,
+                content: content
+            )
+        }
+    }
+}

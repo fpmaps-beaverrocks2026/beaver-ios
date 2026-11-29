@@ -8,71 +8,81 @@ iOS 26 이상에서 사용할 수 있는 Swift 6.2 패키지입니다. Xcode의 
 | `BottomSheetComponents` | 길안내 스타일의 2단 바텀시트와 드래그에 따라 높이가 변하는 경로 미리보기 스타일의 바텀시트 |
 | `BeaverDesignSystem` | 공통 색, 글자 크기와 간격, 둥근 모서리, 버튼, 제목 영역, 확인 카드 |
 
+## 어느 화면에서 불러오나요?
+
+현재 Beaver에는 앱 화면이 없으며, 이 문서의 `VenueGuideScreen`이 세 제품을 함께 쓰는 예제입니다. 앱에 연결할 때는 전시장 안내처럼 실제 화면을 그리는 Swift 파일에서 필요한 제품을 가져옵니다.
+
+| 필요한 작업 | 화면에서 사용하는 기능 | 확인할 파일 |
+| --- | --- | --- |
+| 선택한 층과 찜을 지도에 표시 | `IndoorMapView` | [IndoorMapView.swift](Sources/IndoorMapComponents/IndoorMapView.swift) |
+| 지도 위에 바텀시트를 배치 | `beaverBottomSheet` 또는 `beaverResizableBottomSheet` | [BottomSheet.swift](Sources/BottomSheetComponents/BottomSheet.swift), [ResizableBottomSheet.swift](Sources/BottomSheetComponents/ResizableBottomSheet.swift) |
+| 공통 글자, 색과 버튼을 사용 | `beaverTypography`, `BeaverUI` | [BeaverUI.swift](Sources/BeaverDesignSystem/BeaverUI.swift) |
+
+선택한 층, 편의시설 표시 여부, 시트가 열려 있는지는 사용하는 화면에서 관리합니다. 여러 화면에서 찜을 공유할 때는 상위 화면에서 `MapFavoritesStore(storageKey: "beaver.map.favorites")`를 한 번 만들고 각 화면에 전달합니다.
+
 ## 실내 지도
 
 `IMDFMapLoader().load(directory:)`에 압축을 푼 IMDF 1.0.0 디렉터리를 전달합니다. 디렉터리에는 `manifest.json`과 `venue`, `level`, `footprint`, `unit`, `fixture`, `opening` GeoJSON 파일이 필요합니다. `amenity`, `section` 파일이 있으면 함께 읽습니다. 이미 구조화한 지도 데이터가 있다면 `IndoorMap`을 직접 만들 수 있습니다.
 
-찜할 항목의 ID와 지도상의 위치를 `MapFavoritePlacement`로 전달합니다. 같은 층과 장소 ID에 있는 찜 항목은 하나의 마커와 개수 배지로 표시됩니다. 마커를 선택하면 콜백으로 항목 ID들을 받습니다. `MapFavoritesStore`를 사용할 때는 같은 저장 키를 사용하는 화면에서 한 인스턴스를 공유합니다. 기존 찜 저장소가 있다면 거기서 읽은 ID 집합을 직접 전달할 수 있습니다.
+지도를 읽은 뒤 `IndoorMapContent(map: map, favoritePlacements: placements)`를 만들어 화면에 넘깁니다. 편의시설 아이콘 후보는 이때 한 번 준비됩니다. 찜할 항목의 위치는 `MapFavoritePlacement`로, 현재 찜 목록은 항목 ID 집합으로 전달합니다. 같은 층과 장소 ID에 있는 찜 항목은 하나의 마커로 표시되며, 마커를 누르면 그 장소의 항목 ID들을 받습니다. 마커를 직접 구성할 때는 `IndoorMapView(map:markers:)`를 쓸 수 있습니다.
 
 ```swift
+import BeaverDesignSystem
+import BottomSheetComponents
 import IndoorMapComponents
 import SwiftUI
 
-struct VenueMap: View {
-    let map: IndoorMap
-    let placements: [MapFavoritePlacement]
-    let onSelectItems: (Set<String>) -> Void
+struct VenueGuideScreen: View {
+    let content: IndoorMapContent
+    let favorites: MapFavoritesStore
+    let onSelectFavoriteItems: (Set<String>) -> Void
 
     @State private var floorID: UUID?
     @State private var showsAmenities = false
-    @State private var favorites = MapFavoritesStore(storageKey: "beaver.map.favorites")
+    @State private var isSheetExpanded = false
 
     var body: some View {
         IndoorMapView(
-            map: map,
+            content: content,
             floorID: floorID,
-            markers: IndoorMapMarker.amenities(in: map)
-                + IndoorMapMarker.favorites(placements, favoriteIDs: favorites.favoriteIDs),
+            favoriteIDs: favorites.favoriteIDs,
             showsAmenities: showsAmenities,
-            onSelectFavorite: { onSelectItems($0.favoriteIDs) }
+            onSelectFavoriteItems: onSelectFavoriteItems
         )
-        .overlay(alignment: .bottomLeading) {
-            VStack {
+        .overlay(alignment: .topLeading) {
+            VStack(spacing: BeaverUI.Spacing._8) {
                 IndoorMapAmenitiesToggle(showsAmenities: $showsAmenities)
-                IndoorMapFloorPicker(floors: map.floors, selection: $floorID)
+                IndoorMapFloorPicker(floors: content.map.floors, selection: $floorID)
             }
-            .padding()
+            .padding(BeaverUI.Spacing._16)
+        }
+        .beaverBottomSheet(isExpanded: $isSheetExpanded) {
+            Text("층별 시설을 둘러보세요.")
+                .beaverTypography(.body2)
+                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                .padding(BeaverUI.Spacing._16)
         }
     }
 }
 ```
 
-항목의 찜 버튼에는 `favorites.toggle(itemID)` 또는 `favorites.setFavorite(_:for:)`를 연결합니다. 편의시설을 숨긴 상태에서도 계단, 엘리베이터, 찜은 표시됩니다. 앱의 지도 데이터와 항목 위치는 호출부에서 공급합니다. 지도 마커는 시설 종류별로 기본 SF Symbols를 사용합니다.
+항목의 찜 버튼에는 `favorites.toggle(itemID)` 또는 `favorites.setFavorite(_:for:)`를 연결합니다. 앱에 자체 찜 목록이 있으면 지도에 그 목록의 항목 ID를 넘겨도 됩니다. 편의시설을 숨긴 상태에서도 계단, 엘리베이터, 찜은 표시됩니다. 지도 마커는 시설 종류별로 기본 SF Symbols를 사용합니다.
 
 ## 바텀시트
 
-`BottomSheet`의 두 높이에는 손잡이 영역이 포함됩니다. 오버레이가 하단 safe area까지 내려가는 레이아웃에서는 `bottomInset`으로 그 값을 전달합니다.
+`beaverBottomSheet`를 지도에 붙이면 화면 아래에 시트를 배치합니다. 접힌 높이와 펼친 높이를 바꾸려면 `collapsedHeight`와 `expandedHeight`를 넘깁니다. 두 높이에는 손잡이 영역이 포함됩니다.
+
+드래그와 함께 높이가 바뀌는 시트가 필요하면 아래처럼 `beaverResizableBottomSheet`를 붙입니다. 화면에 `@State private var presentation = BottomSheetPresentation()`을 두면 됩니다.
 
 ```swift
-import BottomSheetComponents
-import SwiftUI
-
-struct MapWithSheet<MapContent: View, Details: View>: View {
-    let map: MapContent
-    let details: Details
-    @State private var isExpanded = false
-
-    var body: some View {
-        map.overlay(alignment: .bottom) {
-            BottomSheet(isExpanded: $isExpanded, collapsedHeight: 120, expandedHeight: 340) {
-                details
-            }
-        }
-    }
+map.beaverResizableBottomSheet(presentation: $presentation) {
+    Text("층별 시설을 둘러보세요.")
+} actions: {
+    Button("시설 보기", action: showFacilities)
 }
 ```
 
-경로 미리보기 스타일에는 `ResizableBottomSheet`를 사용합니다. `BottomSheetPresentation`을 바인딩하고 전체 레이아웃 크기와 해당 safe area를 전달합니다. 본문, 하단 버튼, 펼쳤을 때의 배경은 각각 View로 전달합니다. 접혔을 때 층 배지 등을 표시하려면 `accessory`를 추가합니다. 본문이 스크롤되는 경우 `isContentAtTop`을 스크롤 위치와 동기화하면 본문이 맨 위에 있을 때 아래로 드래그해 시트를 접을 수 있습니다. `onCoveredHeightChange`로 접힌 영역의 높이를 받아 지도 초기 표시와 층 전환에 사용하는 뷰포트 여백으로 전달할 수 있습니다.
+시트의 너비와 최대 높이는 기능을 붙인 화면에서 구합니다. 본문을 스크롤할 수 있다면 맨 위가 보이는지 `presentation.isContentAtTop`에 기록합니다. 접힌 시트가 가리는 높이는 `onCoveredHeightChange`로 받을 수 있습니다. 홈 표시줄까지 시트를 늘리거나 위치를 직접 배치할 때는 `BottomSheet` 또는 `ResizableBottomSheet`를 사용합니다.
 
 ## 디자인 시스템
 
