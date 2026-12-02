@@ -15,17 +15,10 @@
 			path = BoothReviewDemo;
 			sourceTree = "<group>";
 		};
-		BEA000000000000000000003 /* Sources */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFolders = (IndoorMapComponents/Resources/SETEC);
-			path = ../Sources;
-			sourceTree = "<group>";
-		};
 		BEA000000000000000000004 = {
 			isa = PBXGroup;
 			children = (
 				BEA000000000000000000002 /* BoothReviewDemo */,
-				BEA000000000000000000003 /* Sources */,
 				BEA000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -39,13 +32,16 @@
 		BEA000000000000000000006 /* BoothReviewDemo */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = BEA00000000000000000000B /* Target configuration list */;
-			buildPhases = (BEA000000000000000000007 /* Sources */, BEA000000000000000000008 /* Resources */);
+			buildPhases = (BEA000000000000000000007 /* Sources */, BEA00000000000000000000E /* Frameworks */, BEA000000000000000000008 /* Resources */);
 			dependencies = ();
 			fileSystemSynchronizedGroups = (
 				BEA000000000000000000002 /* BoothReviewDemo */,
-				BEA000000000000000000003 /* Sources */,
 			);
 			name = BoothReviewDemo;
+			packageProductDependencies = (
+				BEA000000000000000000010 /* IndoorMapComponents */,
+				BEA000000000000000000012 /* BeaverDesignSystem */,
+			);
 			productName = BoothReviewDemo;
 			productReference = BEA000000000000000000001 /* BoothReviewDemo.app */;
 			productType = "com.apple.product-type.application";
@@ -69,6 +65,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (ko, Base);
 			mainGroup = BEA000000000000000000004;
+			packageReferences = (BEA00000000000000000000F /* XCLocalSwiftPackageReference ".." */);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BEA000000000000000000005 /* Products */;
 			projectDirPath = "";
@@ -113,6 +110,31 @@
 			};
 			name = Debug;
 		};
+		BEA00000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BEA000000000000000000013 /* IndoorMapComponents in Frameworks */,
+				BEA000000000000000000015 /* BeaverDesignSystem in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEA00000000000000000000F /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+		BEA000000000000000000010 /* IndoorMapComponents */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BEA00000000000000000000F /* XCLocalSwiftPackageReference ".." */;
+			productName = IndoorMapComponents;
+		};
+		BEA000000000000000000012 /* BeaverDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BEA00000000000000000000F /* XCLocalSwiftPackageReference ".." */;
+			productName = BeaverDesignSystem;
+		};
+		BEA000000000000000000013 /* IndoorMapComponents in Frameworks */ = {isa = PBXBuildFile; productRef = BEA000000000000000000010 /* IndoorMapComponents */; };
+		BEA000000000000000000015 /* BeaverDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BEA000000000000000000012 /* BeaverDesignSystem */; };
 	};
 	rootObject = BEA000000000000000000009 /* Project */;
 }

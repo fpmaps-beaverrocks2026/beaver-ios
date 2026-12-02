@@ -1,3 +1,4 @@
+import BeaverDesignSystem
 import SwiftUI
 
 private struct BoothReview: Encodable {

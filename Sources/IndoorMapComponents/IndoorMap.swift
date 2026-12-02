@@ -11,7 +11,7 @@ import Foundation
 /// let venue = IndoorMapElement(sourceID: UUID(), kind: .venue, geometry: shape)
 /// let map = IndoorMap(venue: venue, floors: [floor], features: [])
 /// ```
-public struct IndoorMap: Equatable, Sendable {
+public nonisolated struct IndoorMap: Equatable, Sendable {
     public let venue: IndoorMapElement
     public let floors: [IndoorMapFloor]
     public let features: [IndoorMapElement]
@@ -24,7 +24,7 @@ public struct IndoorMap: Equatable, Sendable {
 }
 
 /// 층 하나의 이름, 아래층과 위층을 나누는 순서, 지도에 그릴 범위를 담습니다.
-public struct IndoorMapFloor: Identifiable, Equatable, Sendable {
+public nonisolated struct IndoorMapFloor: Identifiable, Equatable, Sendable {
     public let id: UUID
     public let ordinal: Int
     public let name: String
@@ -40,7 +40,7 @@ public struct IndoorMapFloor: Identifiable, Equatable, Sendable {
 
 /// 방, 출입구, 편의시설처럼 지도에 표시할 항목 하나입니다.
 /// 항목의 종류와 이름, 속한 층, 위치나 모양을 담습니다.
-public struct IndoorMapElement: Identifiable, Equatable, Sendable {
+public nonisolated struct IndoorMapElement: Identifiable, Equatable, Sendable {
     public enum Kind: String, Hashable, Sendable {
         case venue, footprint, unit, section, fixture, opening, amenity
     }
@@ -76,7 +76,7 @@ public struct IndoorMapElement: Identifiable, Equatable, Sendable {
 }
 
 /// 지도 위 한 지점을 위도와 경도로 나타냅니다.
-public struct IndoorMapCoordinate: Hashable, Sendable {
+public nonisolated struct IndoorMapCoordinate: Hashable, Sendable {
     public let latitude: Double
     public let longitude: Double
 
@@ -100,7 +100,7 @@ public struct IndoorMapCoordinate: Hashable, Sendable {
 }
 
 /// 방의 바깥선이나 시설의 위치를 점, 선, 영역으로 나타냅니다.
-public enum IndoorMapGeometry: Hashable, Sendable {
+public nonisolated enum IndoorMapGeometry: Hashable, Sendable {
     case point(IndoorMapCoordinate)
     case lineString([IndoorMapCoordinate])
     /// 첫 번째 둘레는 바깥선이고, 나머지는 가운데 비워 둘 부분의 둘레입니다.
