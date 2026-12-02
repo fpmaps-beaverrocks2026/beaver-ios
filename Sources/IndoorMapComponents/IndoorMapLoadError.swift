@@ -13,7 +13,7 @@ import Foundation
 ///     message = "지도를 불러오지 못했어요."
 /// }
 /// ```
-public enum IndoorMapLoadError: LocalizedError {
+public nonisolated enum IndoorMapLoadError: LocalizedError {
     case missingResource(String)
     case invalidData(file: String, reason: String)
 
