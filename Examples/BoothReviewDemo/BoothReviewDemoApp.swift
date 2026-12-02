@@ -2,38 +2,43 @@ import SwiftUI
 
 @main
 struct BoothReviewDemoApp: App {
+    @State private var map: IndoorMap?
+    @State private var loadError: String?
+
+    private let setecDirectory = Bundle.main.bundleURL.appending(path: "SETEC", directoryHint: .isDirectory)
+
     var body: some Scene {
         WindowGroup {
-            BoothReviewDemoScreen(
-                map: SampleVenue.map,
-                boothID: "demo-booth-a01",
-                boothName: "샘플 부스 A01"
-            )
+            Group {
+                if let map {
+                    BoothReviewDemoScreen(
+                        map: map,
+                        drawingsDirectory: setecDirectory.appending(path: "Drawings", directoryHint: .isDirectory),
+                        boothID: "demo-booth-a01",
+                        boothName: "샘플 부스 A01"
+                    )
+                } else if let loadError {
+                    ContentUnavailableView(
+                        "세텍 지도를 열 수 없습니다",
+                        systemImage: "map",
+                        description: Text(loadError)
+                    )
+                } else {
+                    ProgressView("세텍 지도 불러오는 중")
+                }
+            }
             .preferredColorScheme(.dark)
+            .task {
+                guard map == nil, loadError == nil else { return }
+                do {
+                    let directory = setecDirectory.appending(path: "IMDF", directoryHint: .isDirectory)
+                    map = try await IMDFMapLoader().load(directory: directory)
+                } catch is CancellationError {
+                    return
+                } catch {
+                    loadError = error.localizedDescription
+                }
+            }
         }
-    }
-}
-
-private enum SampleVenue {
-    static let map: IndoorMap = {
-        let floorID = UUID()
-        let outline = rectangle(south: 37.49480, west: 127.07180, north: 37.49515, east: 127.07228)
-        let floor = IndoorMapFloor(id: floorID, ordinal: 0, name: "1층", geometry: outline)
-        let venue = IndoorMapElement(sourceID: UUID(), kind: .venue, geometry: outline)
-        let booth = IndoorMapElement(
-            sourceID: UUID(),
-            kind: .unit,
-            floorID: floorID,
-            geometry: rectangle(south: 37.49491, west: 127.07193, north: 37.49505, east: 127.07209)
-        )
-        return IndoorMap(venue: venue, floors: [floor], features: [booth])
-    }()
-
-    private static func rectangle(south: Double, west: Double, north: Double, east: Double) -> IndoorMapGeometry {
-        let southwest = IndoorMapCoordinate(latitude: south, longitude: west)
-        let southeast = IndoorMapCoordinate(latitude: south, longitude: east)
-        let northeast = IndoorMapCoordinate(latitude: north, longitude: east)
-        let northwest = IndoorMapCoordinate(latitude: north, longitude: west)
-        return .polygon([[southwest, southeast, northeast, northwest, southwest]])
     }
 }

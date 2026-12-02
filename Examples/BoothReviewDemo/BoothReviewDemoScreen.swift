@@ -4,8 +4,10 @@ struct BoothReviewDemoScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsBoothDetails = false
     @State private var showsReviewForm = false
+    @State private var showsDrawings = false
 
     let map: IndoorMap
+    let drawingsDirectory: URL
     let boothID: String
     let boothName: String
     private let collapsedSheetHeight: CGFloat = 92
@@ -16,8 +18,22 @@ struct BoothReviewDemoScreen: View {
             IndoorMapView(
                 map: map,
                 markers: [],
-                viewportInsets: .init(top: insets.top, left: 0, bottom: collapsedSheetHeight + insets.bottom, right: 0)
+                viewportInsets: .init(
+                    top: insets.top + 48,
+                    left: 0,
+                    bottom: collapsedSheetHeight + insets.bottom,
+                    right: 0
+                )
             )
+            .overlay(alignment: .topTrailing) {
+                Button("도면 보기", systemImage: "doc") {
+                    showsDrawings = true
+                }
+                .buttonStyle(.bordered)
+                .background(.regularMaterial, in: Capsule())
+                .padding(.top, insets.top + BeaverUI.Spacing._8)
+                .padding(.trailing, BeaverUI.Spacing._16)
+            }
             .beaverBottomSheet(
                 isExpanded: $showsBoothDetails,
                 collapsedHeight: collapsedSheetHeight,
@@ -27,6 +43,9 @@ struct BoothReviewDemoScreen: View {
                 boothSheetContent
             }
             .ignoresSafeArea(.container, edges: .vertical)
+        }
+        .sheet(isPresented: $showsDrawings) {
+            SetecDrawingScreen(directory: drawingsDirectory)
         }
         .fullScreenCover(isPresented: $showsReviewForm) {
             BoothReviewScreen(boothID: boothID, boothName: boothName)

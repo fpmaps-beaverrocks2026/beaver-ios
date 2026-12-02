@@ -17,6 +17,7 @@
 		};
 		BEA000000000000000000003 /* Sources */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFolders = (IndoorMapComponents/Resources/SETEC);
 			path = ../Sources;
 			sourceTree = "<group>";
 		};
