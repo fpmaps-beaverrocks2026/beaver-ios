@@ -1,0 +1,118 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		BEA000000000000000000001 /* BoothReviewDemo.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			path = BoothReviewDemo.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		BEA000000000000000000002 /* BoothReviewDemo */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BoothReviewDemo;
+			sourceTree = "<group>";
+		};
+		BEA000000000000000000003 /* Sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFolders = (IndoorMapComponents/Resources/SETEC);
+			path = ../Sources;
+			sourceTree = "<group>";
+		};
+		BEA000000000000000000004 = {
+			isa = PBXGroup;
+			children = (
+				BEA000000000000000000002 /* BoothReviewDemo */,
+				BEA000000000000000000003 /* Sources */,
+				BEA000000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BEA000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (BEA000000000000000000001 /* BoothReviewDemo.app */);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BEA000000000000000000006 /* BoothReviewDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BEA00000000000000000000B /* Target configuration list */;
+			buildPhases = (BEA000000000000000000007 /* Sources */, BEA000000000000000000008 /* Resources */);
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				BEA000000000000000000002 /* BoothReviewDemo */,
+				BEA000000000000000000003 /* Sources */,
+			);
+			name = BoothReviewDemo;
+			productName = BoothReviewDemo;
+			productReference = BEA000000000000000000001 /* BoothReviewDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BEA000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEA000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEA000000000000000000009 /* Project */ = {
+			isa = PBXProject;
+			buildConfigurationList = BEA00000000000000000000A /* Project configuration list */;
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (ko, Base);
+			mainGroup = BEA000000000000000000004;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BEA000000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (BEA000000000000000000006 /* BoothReviewDemo */);
+		};
+		BEA00000000000000000000A /* Project configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (BEA00000000000000000000C /* Debug */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BEA00000000000000000000B /* Target configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (BEA00000000000000000000D /* Debug */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BEA00000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		BEA00000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.beaverrocks.BoothReviewDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+	};
+	rootObject = BEA000000000000000000009 /* Project */;
+}
