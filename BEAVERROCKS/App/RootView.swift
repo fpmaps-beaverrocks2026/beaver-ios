@@ -17,7 +17,7 @@ struct RootView: View {
                 ReviewTabView()
             }
             Tab("나의 기록", systemImage: "list.clipboard", value: AppFeature.Tab.records) {
-                MyRecordsView()
+                MyRecordsView(store: store.scope(state: \.records, action: \.records))
             }
             Tab("간판 스캔", systemImage: "camera.fill", value: AppFeature.Tab.scan, role: .search) {
                 ScanView(store: store.scope(state: \.scan, action: \.scan))

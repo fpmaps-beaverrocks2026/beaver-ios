@@ -16,6 +16,8 @@ struct AppFeature {
         var map = MapHomeFeature.State()
         /// 간판 스캔. 카메라 세션과 매처 색인은 앱이 살아 있는 동안 하나만 쓴다.
         var scan = ScanFeature.State()
+        /// 나의 기록.
+        var records = MyRecordsFeature.State()
     }
 
     enum Action {
@@ -23,6 +25,7 @@ struct AppFeature {
         case tabSelected(Tab)
         case map(MapHomeFeature.Action)
         case scan(ScanFeature.Action)
+        case records(MyRecordsFeature.Action)
     }
 
     var body: some Reducer<State, Action> {
@@ -32,12 +35,15 @@ struct AppFeature {
         Scope(state: \.scan, action: \.scan) {
             ScanFeature()
         }
+        Scope(state: \.records, action: \.records) {
+            MyRecordsFeature()
+        }
         Reduce { state, action in
             switch action {
             case let .tabSelected(tab):
                 state.selectedTab = tab
                 return .none
-            case .map, .scan:
+            case .map, .scan, .records:
                 return .none
             }
         }
