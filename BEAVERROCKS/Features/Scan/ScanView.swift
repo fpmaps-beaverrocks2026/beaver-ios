@@ -19,6 +19,9 @@ struct ScanView: View {
         .sheet(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
             GameDetailView(store: detailStore)
         }
+        .sheet(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
+            ReviewEditorView(store: editorStore)
+        }
         .sheet(isPresented: $store.isSearchPresented) {
             GameSearchView(
                 games: Catalog.bundled.games,
@@ -108,6 +111,7 @@ struct ScanView: View {
         .animation(.snappy, value: store.isSearching)
         .animation(.snappy, value: store.signs)
         .background(BeaverUI.ColorToken.neutralDark)
+        .toast(store.toastMessage)
     }
 
     /// 버튼으로 확정해 인식이 끝난 게임 (성공 햅틱 트리거).

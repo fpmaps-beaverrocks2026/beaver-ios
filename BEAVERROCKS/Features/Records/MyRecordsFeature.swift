@@ -35,9 +35,9 @@ struct MyRecordsFeature {
             case let .gameTapped(game):
                 state.detail = GameDetailFeature.State(game: game)
                 return .none
-            case let .detail(.presented(.delegate(delegate))):
-                if case .showOnMapRequested = delegate { state.detail = nil }
-                return .send(.delegate(delegate))
+            case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
+                state.detail = nil
+                return .send(.delegate(.showOnMapRequested(game)))
             case .detail, .delegate:
                 return .none
             }

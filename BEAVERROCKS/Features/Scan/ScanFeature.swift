@@ -52,6 +52,10 @@ struct ScanFeature {
         var isSearchPresented = false
         /// 열려 있는 부스 상세.
         @Presents var detail: GameDetailFeature.State?
+        /// 결과 시트에서 연 평론 작성 화면.
+        @Presents var reviewEditor: ReviewEditorFeature.State?
+        /// 잠깐 띄우는 알림 (평론 등록).
+        var toastMessage: String?
         /// 방문 기록. 간판을 확정하거나 후보를 고르면 여기에 남긴다.
         @Shared(.visitLog) var visitLog
 
@@ -75,7 +79,7 @@ struct ScanFeature {
         /// 프레임 분석을 멈출지. 확정한 결과나 부스 상세를 보여주는 동안은 새 프레임을 읽지 않는다.
         var isAnalysisPaused: Bool {
             if case .recognized = phase { return true }
-            return detail != nil
+            return detail != nil || reviewEditor != nil
         }
     }
 
@@ -111,26 +115,27 @@ struct ScanFeature {
         case searchResultSelected(CatalogGame)
         /// 카메라 권한이 없을 때 「설정에서 카메라 허용하기」.
         case openSettingsButtonTapped
+        case toastDismissed
         case detail(PresentationAction<GameDetailFeature.Action>)
+        case reviewEditor(PresentationAction<ReviewEditorFeature.Action>)
         case delegate(Delegate)
 
         /// 부모가 처리할 일.
         @CasePathable
         enum Delegate: Equatable {
-            /// 이 부스에 평론을 남기려 할 때.
-            case reviewRequested(CatalogGame)
             /// 부스 상세의 「지도에서 이 부스 보기」.
             case showOnMapRequested(CatalogGame)
         }
     }
 
     nonisolated private enum CancelID {
-        case session
+        case session, toast
     }
 
     @Dependency(\.cameraScanClient) var camera
     @Dependency(\.date.now) var now
     @Dependency(\.openURL) var openURL
+    @Dependency(\.continuousClock) var clock
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -210,7 +215,8 @@ struct ScanFeature {
 
             case .reviewButtonTapped:
                 guard case let .recognized(game) = state.phase else { return .none }
-                return .send(.delegate(.reviewRequested(game)))
+                state.reviewEditor = ReviewEditorFeature.State(game: game)
+                return .none
 
             case .searchButtonTapped:
                 state.isSearchPresented = true
@@ -225,19 +231,31 @@ struct ScanFeature {
                 guard let url = URL(string: UIApplication.openSettingsURLString) else { return .none }
                 return .run { _ in await openURL(url) }
 
-            case let .detail(.presented(.delegate(.reviewRequested(game)))):
-                return .send(.delegate(.reviewRequested(game)))
-
             case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
                 state.detail = nil
                 return .send(.delegate(.showOnMapRequested(game)))
 
-            case .detail, .delegate:
+            case .reviewEditor(.presented(.delegate(.submitted))):
+                state.toastMessage = "평론을 등록했어요"
+                return .run { [clock] send in
+                    try await clock.sleep(for: .seconds(2))
+                    await send(.toastDismissed)
+                }
+                .cancellable(id: CancelID.toast, cancelInFlight: true)
+
+            case .toastDismissed:
+                state.toastMessage = nil
+                return .none
+
+            case .detail, .reviewEditor, .delegate:
                 return .none
             }
         }
         .ifLet(\.$detail, action: \.detail) {
             GameDetailFeature()
+        }
+        .ifLet(\.$reviewEditor, action: \.reviewEditor) {
+            ReviewEditorFeature()
         }
         .onChange(of: \.isAnalysisPaused) { _, isPaused in
             Reduce { _, _ in

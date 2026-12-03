@@ -54,7 +54,7 @@ struct ReviewEditorView: View {
                     tagPicker
                         .padding(.top, 28)
 
-                    Button("평론 등록하기") { store.send(.submitButtonTapped) }
+                    Button(store.isEditing ? "평론 고치기" : "평론 등록하기") { store.send(.submitButtonTapped) }
                         .primaryButton()
                         .disabled(!store.canSubmit)
                         .opacity(store.canSubmit ? 1 : 0.4)

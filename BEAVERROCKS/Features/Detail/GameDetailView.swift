@@ -4,7 +4,7 @@ import SwiftUI
 
 /// 부스 상세 (모달 시트). 기본 내비게이션 바(닫기·제목·공유), 대표 이미지, 소개, 태그, 통계, 평론하기, 바로가기 목록 순으로 스크롤한다.
 struct GameDetailView: View {
-    let store: StoreOf<GameDetailFeature>
+    @Bindable var store: StoreOf<GameDetailFeature>
     /// 대표 이미지는 시트가 열린 뒤 메인 스레드 밖에서 디코딩한다 (열 때 끊기지 않게).
     @State private var art: UIImage?
 
@@ -27,7 +27,9 @@ struct GameDetailView: View {
                             stats
                                 .padding(.top, 24)
                         }
-                        Button("이 부스 평론하기") { store.send(.reviewButtonTapped) }
+                        Button(store.myReview == nil ? "이 부스 평론하기" : "내 평론 고치기") {
+                            store.send(.reviewButtonTapped)
+                        }
                             .primaryButton()
                             .padding(.top, 24)
                     }
@@ -54,6 +56,10 @@ struct GameDetailView: View {
             }
             // 툴바 아이콘은 주요색 대신 본문 색으로.
             .tint(BeaverUI.ColorToken.neutralPrimary)
+        }
+        .toast(store.toastMessage)
+        .sheet(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
+            ReviewEditorView(store: editorStore)
         }
         .presentationDetents([.large])
         .presentationBackground(BeaverUI.ColorToken.neutralDark)
@@ -157,6 +163,9 @@ struct GameDetailView: View {
         }
         if let percent = store.matchPercent {
             items.append(("\(percent)%", "간판 일치도"))
+        }
+        if let review = store.myReview {
+            items.append(("\(review.score)점", "내 평론 · \(review.grade.title)"))
         }
         return items
     }

@@ -19,10 +19,21 @@ struct ReviewEditorFeature {
         var text = ""
         /// 고른 좋았던 점.
         var tags: Set<ReviewTag> = [.fun, .controls]
+        /// 내가 남긴 평론. 같은 부스에 다시 쓰면 덮어쓴다.
+        @Shared(.reviews) var reviews
 
+        /// 이 부스에 남긴 평론이 있으면 그 값으로 시작한다.
         init(game: CatalogGame) {
             self.game = game
+            if let existing = reviews[id: game.no] {
+                score = Double(existing.score)
+                text = existing.text
+                tags = Set(existing.tags)
+            }
         }
+
+        /// 이미 평론을 남긴 부스인지 (버튼 문구가 「평론 고치기」로 바뀐다).
+        var isEditing: Bool { reviews[id: game.no] != nil }
 
         /// 지금 점수의 등급.
         var grade: ReviewGrade { ReviewGrade(score: Int(score.rounded())) }
@@ -90,6 +101,7 @@ struct ReviewEditorFeature {
                     tags: state.orderedTags,
                     date: now
                 )
+                state.$reviews.withLock { $0[id: review.id] = review }
                 return .run { send in
                     await send(.delegate(.submitted(review)))
                     await dismiss()
