@@ -12,18 +12,26 @@ struct AppFeature {
     struct State: Equatable {
         /// 지금 선택된 탭. 앱을 켜면 지도부터 보여준다.
         var selectedTab = Tab.map
+        /// 지도 홈.
+        var map = MapHomeFeature.State()
     }
 
     enum Action {
         /// 탭 바에서 탭을 골랐을 때.
         case tabSelected(Tab)
+        case map(MapHomeFeature.Action)
     }
 
     var body: some Reducer<State, Action> {
+        Scope(state: \.map, action: \.map) {
+            MapHomeFeature()
+        }
         Reduce { state, action in
             switch action {
             case let .tabSelected(tab):
                 state.selectedTab = tab
+                return .none
+            case .map:
                 return .none
             }
         }

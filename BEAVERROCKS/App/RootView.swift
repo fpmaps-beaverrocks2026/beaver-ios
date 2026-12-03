@@ -11,7 +11,7 @@ struct RootView: View {
         // 카메라(간판 스캔) 버튼으로 쓴다.
         TabView(selection: $store.selectedTab.sending(\.tabSelected)) {
             Tab("지도", systemImage: "map", value: AppFeature.Tab.map) {
-                MapHomeView()
+                MapHomeView(store: store.scope(state: \.map, action: \.map))
             }
             Tab("평론", systemImage: "pencil.tip", value: AppFeature.Tab.review) {
                 ReviewTabView()
