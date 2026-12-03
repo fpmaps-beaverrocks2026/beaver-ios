@@ -14,24 +14,30 @@ struct AppFeature {
         var selectedTab = Tab.map
         /// 지도 홈.
         var map = MapHomeFeature.State()
+        /// 간판 스캔. 카메라 세션과 매처 색인은 앱이 살아 있는 동안 하나만 쓴다.
+        var scan = ScanFeature.State()
     }
 
     enum Action {
         /// 탭 바에서 탭을 골랐을 때.
         case tabSelected(Tab)
         case map(MapHomeFeature.Action)
+        case scan(ScanFeature.Action)
     }
 
     var body: some Reducer<State, Action> {
         Scope(state: \.map, action: \.map) {
             MapHomeFeature()
         }
+        Scope(state: \.scan, action: \.scan) {
+            ScanFeature()
+        }
         Reduce { state, action in
             switch action {
             case let .tabSelected(tab):
                 state.selectedTab = tab
                 return .none
-            case .map:
+            case .map, .scan:
                 return .none
             }
         }

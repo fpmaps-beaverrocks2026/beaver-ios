@@ -20,7 +20,7 @@ struct RootView: View {
                 MyRecordsView()
             }
             Tab("간판 스캔", systemImage: "camera.fill", value: AppFeature.Tab.scan, role: .search) {
-                ScanView()
+                ScanView(store: store.scope(state: \.scan, action: \.scan))
             }
         }
         // 디자인은 어두운 바탕 전용이다.
