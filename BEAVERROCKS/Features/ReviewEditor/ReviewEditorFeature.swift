@@ -1,0 +1,103 @@
+import ComposableArchitecture
+import Foundation
+
+/// 평론 남기기 (디자인 A안: 미리보기 카드 + 0~100 슬라이더 + 한 줄 평 + 태그).
+@Reducer
+struct ReviewEditorFeature {
+    /// 한 줄 평이 이 글자 수 이상이어야 등록할 수 있다.
+    static let minimumTextLength = 10
+    /// 한 줄 평 최대 글자 수.
+    static let maximumTextLength = 200
+
+    @ObservableState
+    struct State: Equatable {
+        /// 평론할 게임.
+        let game: CatalogGame
+        /// 점수 (0~100). 슬라이더와 묶는다.
+        var score = 86.0
+        /// 한 줄 평.
+        var text = ""
+        /// 고른 좋았던 점.
+        var tags: Set<ReviewTag> = [.fun, .controls]
+
+        init(game: CatalogGame) {
+            self.game = game
+        }
+
+        /// 지금 점수의 등급.
+        var grade: ReviewGrade { ReviewGrade(score: Int(score.rounded())) }
+
+        /// 고른 태그를 화면 순서대로.
+        var orderedTags: [ReviewTag] { ReviewTag.allCases.filter(tags.contains) }
+
+        /// 앞뒤 공백을 뺀 글이 10자 이상일 때만 등록할 수 있다.
+        var canSubmit: Bool {
+            text.trimmingCharacters(in: .whitespacesAndNewlines).count >= ReviewEditorFeature.minimumTextLength
+        }
+    }
+
+    enum Action: BindableAction {
+        case binding(BindingAction<State>)
+        case closeButtonTapped
+        case tagToggled(ReviewTag)
+        case submitButtonTapped
+        case delegate(Delegate)
+
+        /// 부모가 처리할 일.
+        @CasePathable
+        enum Delegate: Equatable {
+            /// 평론을 등록했다 (부모가 토스트를 띄운다).
+            case submitted(Review)
+        }
+    }
+
+    @Dependency(\.dismiss) var dismiss
+    @Dependency(\.date.now) var now
+
+    var body: some Reducer<State, Action> {
+        BindingReducer()
+            .onChange(of: \.text) { _, text in
+                Reduce { state, _ in
+                    // 200자를 넘게 입력하면 잘라낸다.
+                    if text.count > ReviewEditorFeature.maximumTextLength {
+                        state.text = String(text.prefix(ReviewEditorFeature.maximumTextLength))
+                    }
+                    return .none
+                }
+            }
+        Reduce { state, action in
+            switch action {
+            case .binding:
+                return .none
+
+            case .closeButtonTapped:
+                return .run { _ in await dismiss() }
+
+            case let .tagToggled(tag):
+                if state.tags.contains(tag) {
+                    state.tags.remove(tag)
+                } else {
+                    state.tags.insert(tag)
+                }
+                return .none
+
+            case .submitButtonTapped:
+                guard state.canSubmit else { return .none }
+                let review = Review(
+                    gameNo: state.game.no,
+                    score: Int(state.score.rounded()),
+                    text: state.text.trimmingCharacters(in: .whitespacesAndNewlines),
+                    tags: state.orderedTags,
+                    date: now
+                )
+                return .run { send in
+                    await send(.delegate(.submitted(review)))
+                    await dismiss()
+                }
+
+            case .delegate:
+                return .none
+            }
+        }
+    }
+}
