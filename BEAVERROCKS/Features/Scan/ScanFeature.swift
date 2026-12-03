@@ -40,6 +40,8 @@ struct ScanFeature {
         var showsSteadyHint = false
         /// 카메라 확대 배율 (1×, 2×, 3×).
         var zoom = 1.0
+        /// 플래시가 켜져 있는지. 카메라를 멈추면 꺼진다.
+        var isTorchOn = false
         /// 뷰파인더 위에 읽은 글자(디버그)를 보여줄지.
         var showsOCR = false
         /// 스캔 화면이 지금 보이는지. 다른 탭에 있는 동안 앱이 다시 켜져도 카메라를 켜지 않기 위해 쓴다.
@@ -95,6 +97,8 @@ struct ScanFeature {
         case restartButtonTapped
         /// 확대 배율을 골랐을 때.
         case zoomSelected(Double)
+        /// 플래시 버튼.
+        case torchButtonTapped
         /// 후보 목록에서 한 게임을 골랐을 때.
         case candidateSelected(CatalogGame)
         /// 결과 시트의 「부스 정보 보기」.
@@ -186,6 +190,12 @@ struct ScanFeature {
                 state.zoom = factor
                 return .run { [camera] _ in camera.setZoom(factor) }
 
+            case .torchButtonTapped:
+                guard state.isRunning else { return .none }
+                state.isTorchOn.toggle()
+                let isOn = state.isTorchOn
+                return .run { [camera] _ in camera.setTorch(isOn) }
+
             case let .candidateSelected(game):
                 // 후보를 고른 것도 스캔으로 찾은 것이므로 방문으로 기록한다.
                 let now = now
@@ -261,6 +271,8 @@ struct ScanFeature {
         guard state.isRunning else { return .none }
         state.isRunning = false
         state.showsSteadyHint = false
+        // 세션을 멈추면 플래시도 꺼진다.
+        state.isTorchOn = false
         return .cancel(id: CancelID.session)
     }
 

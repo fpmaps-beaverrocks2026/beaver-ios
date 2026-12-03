@@ -75,7 +75,7 @@ struct ScannerStageView: View {
 
     // MARK: - 뷰파인더 위 표시
 
-    /// 뷰파인더 가장자리에 겹치는 표시: 상태 알약 · 읽은 글자 · 안내 알약.
+    /// 뷰파인더 가장자리에 겹치는 표시: 상태 알약 · 플래시 버튼 · 읽은 글자 · 안내 알약.
     private func overlays(in size: CGSize) -> some View {
         ZStack {
             HStack(alignment: .top) {
@@ -87,6 +87,9 @@ struct ScannerStageView: View {
                     GlassPillView(text: statusText, showsDot: store.isSearching)
                 }
                 Spacer()
+                if store.isRunning, showsPreview {
+                    flashButton
+                }
             }
             .padding(12)
             .frame(maxHeight: .infinity, alignment: .top)
@@ -105,6 +108,26 @@ struct ScannerStageView: View {
             .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .frame(width: size.width, height: size.height)
+    }
+
+    /// 켜지면 주요색(라임) `.glassProminent`, 꺼지면 `.glass`.
+    @ViewBuilder
+    private var flashButton: some View {
+        let button = Button {
+            store.send(.torchButtonTapped)
+        } label: {
+            Image(systemName: store.isTorchOn ? "bolt.fill" : "bolt.slash.fill")
+                .font(.system(size: 16))
+                .frame(width: 20, height: 20)
+        }
+        .buttonBorderShape(.circle)
+        .accessibilityLabel(store.isTorchOn ? "플래시 끄기" : "플래시 켜기")
+
+        if store.isTorchOn {
+            button.buttonStyle(.glassProminent).foregroundStyle(BeaverUI.ColorToken.Button.primaryText)
+        } else {
+            button.buttonStyle(.glass).foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+        }
     }
 
     /// 왼쪽 위 상태 알약 문구.
