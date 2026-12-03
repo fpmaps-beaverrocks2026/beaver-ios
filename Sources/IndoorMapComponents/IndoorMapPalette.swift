@@ -17,6 +17,8 @@ enum IndoorMapPalette {
     static let restroom = gray(0x55)
     static let relaxZone = gray(0x20)
     static let gameZone = gray(0x20)
+    /// 강조한 공간(고른 부스). 디자인 시스템 주요색(라임 500)과 같은 값입니다.
+    static let highlight = UIColor(red: 0xDD / 255, green: 0xF5 / 255, blue: 0x3C / 255, alpha: 1)
 
     static func apply(to style: inout IndoorOverlayStyle, feature: IndoorMapElement?) {
         style.strokeColor = wallOutline

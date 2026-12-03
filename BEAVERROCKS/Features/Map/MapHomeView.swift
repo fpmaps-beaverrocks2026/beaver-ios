@@ -19,15 +19,23 @@ struct MapHomeView: View {
                     left: 0,
                     bottom: insets.bottom,
                     right: 0
-                )
+                ),
+                highlightedUnitID: store.focusedUnitID
             )
             // 검색창 바깥(지도)을 누르면 키보드를 내린다. 지도 자체의 탭·이동은 그대로 둔다.
             .simultaneousGesture(TapGesture().onEnded { store.send(.mapTapped) }, isEnabled: store.isSearchFocused)
             .overlay(alignment: .top) {
-                searchBar
-                    // 좌우 여백은 기본 탭 바와 같게 맞춘다.
-                    .padding(.horizontal, Theme.floatingBarSide)
-                    .padding(.top, insets.top)
+                VStack(spacing: BeaverUI.Spacing._10) {
+                    searchBar
+                    if let game = store.focusedGame {
+                        focusCard(game)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                }
+                // 좌우 여백은 기본 탭 바와 같게 맞춘다.
+                .padding(.horizontal, Theme.floatingBarSide)
+                .padding(.top, insets.top)
+                .animation(.snappy, value: store.focusedGame)
             }
             .ignoresSafeArea(.container, edges: .vertical)
         }
@@ -51,6 +59,36 @@ struct MapHomeView: View {
         .padding(.horizontal, 18)
         .frame(height: Theme.searchBarHeight)
         .glassEffect(.regular.interactive(), in: .capsule)
+    }
+
+    /// 지도에서 보여주는 부스 안내. 부스 자리가 아직 지도에 없으면 그렇게 알린다.
+    private func focusCard(_ game: CatalogGame) -> some View {
+        HStack(spacing: 12) {
+            GameArtThumbnailView(art: game.art, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(game.booth) · \(game.titleKo)")
+                    .beaverTypography(.body2.weight(.semibold))
+                    .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                    .lineLimit(1)
+                Text(store.focusedUnitID == nil ? "지도에 부스 자리를 아직 표시할 수 없어요" : "지도에 표시한 부스예요")
+                    .beaverTypography(.caption1)
+                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._300)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Button {
+                store.send(.clearFocusButtonTapped)
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                    .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
+            }
+            .accessibilityLabel("부스 표시 끄기")
+        }
+        .padding(.leading, 12)
+        .padding(.vertical, 6)
+        .glassEffect(.regular, in: .rect(cornerRadius: Theme.panelRadius))
     }
 }
 

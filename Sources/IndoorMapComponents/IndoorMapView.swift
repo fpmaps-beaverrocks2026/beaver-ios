@@ -3,6 +3,7 @@ import SwiftUI
 
 /// 선택한 층의 실내 지도와 시설, 찜 표시를 보여 줍니다.
 /// 편의시설을 숨겨도 계단, 엘리베이터와 찜은 표시합니다.
+/// 강조할 공간(`highlightedUnitID`)을 넘기면 그 공간이 있는 층을 열고, 공간을 강조색으로 칠한 뒤 그곳으로 지도를 옮깁니다.
 ///
 /// 준비한 지도와 표시 목록을 넘기고, 찜 표시를 눌렀을 때 어떤 항목을 보여 줄지 정합니다.
 /// 아래 예제의 `floorID`에는 현재 선택한 층을 넣습니다. 층을 정하지 않으면 목록의 첫 층을 엽니다.
@@ -20,6 +21,7 @@ public struct IndoorMapView: View {
     private let showsAmenities: Bool
     private let hiddenFavoriteMarkerIDs: Set<String>
     private let viewportInsets: UIEdgeInsets
+    private let highlightedUnitID: UUID?
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
     /// 미리 준비한 지도와 현재 찜 목록을 넘깁니다.
@@ -37,6 +39,7 @@ public struct IndoorMapView: View {
         showsAmenities: Bool = false,
         hiddenFavoriteMarkerIDs: Set<String> = [],
         viewportInsets: UIEdgeInsets = .zero,
+        highlightedUnitID: UUID? = nil,
         onSelectFavoriteItems: @escaping (Set<String>) -> Void = { _ in }
     ) {
         self.init(
@@ -46,12 +49,14 @@ public struct IndoorMapView: View {
             showsAmenities: showsAmenities,
             hiddenFavoriteMarkerIDs: hiddenFavoriteMarkerIDs,
             viewportInsets: viewportInsets,
+            highlightedUnitID: highlightedUnitID,
             onSelectFavorite: { onSelectFavoriteItems($0.favoriteIDs) }
         )
     }
 
     /// 지도, 보여 줄 층, 지도에 표시할 항목을 넘깁니다.
     /// 찜 표시를 눌렀을 때 할 일과 화면 아래 창처럼 지도를 가리는 부분의 여백도 정할 수 있습니다.
+    /// `highlightedUnitID`에는 강조할 공간(IMDF unit)의 id를 넣습니다. 지도에 없는 id면 강조하지 않습니다.
     public init(
         map: IndoorMap,
         floorID: UUID? = nil,
@@ -59,6 +64,7 @@ public struct IndoorMapView: View {
         showsAmenities: Bool = false,
         hiddenFavoriteMarkerIDs: Set<String> = [],
         viewportInsets: UIEdgeInsets = .zero,
+        highlightedUnitID: UUID? = nil,
         onSelectFavorite: @escaping (IndoorMapMarker) -> Void = { _ in }
     ) {
         self.map = map
@@ -67,17 +73,23 @@ public struct IndoorMapView: View {
         self.showsAmenities = showsAmenities
         self.hiddenFavoriteMarkerIDs = hiddenFavoriteMarkerIDs
         self.viewportInsets = viewportInsets
+        self.highlightedUnitID = highlightedUnitID
         self.onSelectFavorite = onSelectFavorite
     }
 
     public var body: some View {
-        let floor = map.floors.first { $0.id == floorID } ?? map.floors.first
+        let highlightedUnit = highlightedUnitID.flatMap { id in
+            map.features.first { $0.kind == .unit && $0.sourceID == id }
+        }
+        // 강조할 공간이 있으면 그 공간의 층을 연다.
+        let floor = map.floors.first { $0.id == highlightedUnit?.floorID }
+            ?? map.floors.first { $0.id == floorID } ?? map.floors.first
         let visibleMarkers = markers.filter { marker in
             marker.floorID == floor?.id && marker.coordinate.isValid
                 && (showsAmenities || marker.kind.isAlwaysVisible)
                 && (marker.kind != .favorite || !hiddenFavoriteMarkerIDs.contains(marker.id))
         }
-        MapSurface(map: map, floor: floor, markers: visibleMarkers,
+        MapSurface(map: map, floor: floor, markers: visibleMarkers, highlightedUnit: highlightedUnit,
                    viewportInsets: viewportInsets, onSelectFavorite: onSelectFavorite)
     }
 }
@@ -87,6 +99,7 @@ private struct MapSurface: UIViewRepresentable {
     let map: IndoorMap
     let floor: IndoorMapFloor?
     let markers: [IndoorMapMarker]
+    let highlightedUnit: IndoorMapElement?
     let viewportInsets: UIEdgeInsets
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -94,6 +107,8 @@ private struct MapSurface: UIViewRepresentable {
     static let cameraBoundaryMarginMeters = 30.0
     /// 가장 멀리 축소했을 때 카메라 거리. 건물의 긴 변에 이 배수를 곱합니다.
     static let maxZoomOutBuildingRatio = 4.0
+    /// 강조한 공간으로 옮길 때 화면에 담을 최소 너비(미터). 주변 부스가 함께 보이게 합니다.
+    static let highlightFocusMeters = 40.0
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -129,6 +144,8 @@ private struct MapSurface: UIViewRepresentable {
         private let annotations = IndoorMapAnnotationController()
         private var renderedMap: IndoorMap?
         private var renderedFloorID: UUID?
+        private var renderedHighlightID: UUID?
+        private var animatesPendingCamera = false
         private var viewportInsets = UIEdgeInsets.zero
         private var pendingCameraRect: MKMapRect?
         private var styles: [ObjectIdentifier: IndoorOverlayStyle] = [:]
@@ -137,13 +154,24 @@ private struct MapSurface: UIViewRepresentable {
         func update(_ surface: MapSurface, in view: LayoutMapView) {
             onSelectFavorite = surface.onSelectFavorite
             viewportInsets = surface.viewportInsets
-            if renderedMap != surface.map || renderedFloorID != surface.floor?.id {
+            let mapChanged = renderedMap != surface.map
+            let floorChanged = renderedFloorID != surface.floor?.id
+            let highlightChanged = renderedHighlightID != surface.highlightedUnit?.sourceID
+            if mapChanged || floorChanged || highlightChanged {
                 render(surface, in: view)
-                if renderedMap != surface.map { applyCameraLimits(for: surface.map, in: view) }
+                if mapChanged { applyCameraLimits(for: surface.map, in: view) }
+                if let unit = surface.highlightedUnit, highlightChanged || mapChanged {
+                    // 이미 보던 지도면 강조한 공간으로 부드럽게 옮긴다.
+                    pendingCameraRect = Self.focusRect(for: unit)
+                    animatesPendingCamera = renderedMap != nil
+                } else if mapChanged || floorChanged {
+                    pendingCameraRect = surface.floor.map { MapKitGeometry.mapRect(for: $0.geometry) }
+                        ?? MapKitGeometry.mapRect(for: surface.map.venue.geometry)
+                    animatesPendingCamera = false
+                }
                 renderedMap = surface.map
                 renderedFloorID = surface.floor?.id
-                pendingCameraRect = surface.floor.map { MapKitGeometry.mapRect(for: $0.geometry) }
-                    ?? MapKitGeometry.mapRect(for: surface.map.venue.geometry)
+                renderedHighlightID = surface.highlightedUnit?.sourceID
                 view.setNeedsLayout()
             }
             annotations.update(surface.markers, in: view)
@@ -169,6 +197,15 @@ private struct MapSurface: UIViewRepresentable {
                 animated: false)
         }
 
+        /// 강조한 공간을 가운데 두고, 주변이 `highlightFocusMeters`만큼 함께 보이는 범위.
+        private static func focusRect(for unit: IndoorMapElement) -> MKMapRect {
+            let rect = MapKitGeometry.mapRect(for: unit.geometry)
+            guard !rect.isNull else { return rect }
+            let center = MKMapPoint(x: rect.midX, y: rect.midY).coordinate
+            let span = MapSurface.highlightFocusMeters * MKMapPointsPerMeterAtLatitude(center.latitude)
+            return rect.insetBy(dx: -max(0, span - rect.width) / 2, dy: -max(0, span - rect.height) / 2)
+        }
+
         private func render(_ surface: MapSurface, in view: MKMapView) {
             view.removeOverlays(view.overlays)
             styles.removeAll()
@@ -190,6 +227,14 @@ private struct MapSurface: UIViewRepresentable {
                     batcher.append(feature.geometry, style: style(for: feature))
                 }
             }
+            // 강조한 공간은 다른 공간 위에 한 번 더 칠한다.
+            if let unit = surface.highlightedUnit, unit.floorID == floor.id {
+                batcher.append(unit.geometry, style: IndoorOverlayStyle(
+                    fillColor: IndoorMapPalette.highlight.withAlphaComponent(0.85),
+                    strokeColor: IndoorMapPalette.highlight,
+                    lineWidth: 2
+                ))
+            }
             let batches = batcher.finish()
             for batch in batches {
                 styles[ObjectIdentifier(batch.overlay)] = batch.style
@@ -198,6 +243,7 @@ private struct MapSurface: UIViewRepresentable {
         }
 
         /// 지도를 처음 보거나 층을 바꿀 때, 가려지는 부분을 피해 층 전체가 화면에 들어오게 맞춥니다.
+        /// 강조할 공간이 있으면 층 대신 그 공간 주변을 맞춥니다.
         func fitCamera(in view: MKMapView) {
             guard let rect = pendingCameraRect, !rect.isNull, !view.bounds.isEmpty else { return }
             let padding = UIEdgeInsets(
@@ -211,7 +257,8 @@ private struct MapSurface: UIViewRepresentable {
             let minimumSpan = 12 * MKMapPointsPerMeterAtLatitude(center.latitude)
             let focus = rect.insetBy(dx: -max(0, minimumSpan - rect.width) / 2,
                                      dy: -max(0, minimumSpan - rect.height) / 2)
-            view.setVisibleMapRect(focus, edgePadding: fits ? padding : .zero, animated: false)
+            view.setVisibleMapRect(focus, edgePadding: fits ? padding : .zero, animated: animatesPendingCamera)
+            animatesPendingCamera = false
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {

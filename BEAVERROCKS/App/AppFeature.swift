@@ -43,6 +43,11 @@ struct AppFeature {
             case let .tabSelected(tab):
                 state.selectedTab = tab
                 return .none
+            // 부스 상세의 「지도에서 이 부스 보기」: 지도 탭으로 옮겨 그 부스를 보여준다.
+            case let .scan(.delegate(.showOnMapRequested(game))),
+                 let .records(.delegate(.showOnMapRequested(game))):
+                state.selectedTab = .map
+                return .send(.map(.showBooth(game)))
             case .map, .scan, .records:
                 return .none
             }
