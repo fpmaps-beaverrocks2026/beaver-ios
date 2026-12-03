@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import BEAVERROCKS
 
-/// `MapHomeFeature`: 부스 보여주기와 강조 끄기, 지도 공간 id 읽기.
+/// `MapHomeFeature`: 게임 검색, 부스 보여주기와 강조 끄기, 안내 카드로 상세 열기, 지도 공간 id 읽기.
 @MainActor
 @Suite("지도 홈")
 struct MapHomeFeatureTests {
@@ -36,5 +36,48 @@ struct MapHomeFeatureTests {
         placed.unitId = "잘못된 id"
         state.focusedGame = placed
         #expect(state.focusedUnitID == nil)
+    }
+
+    @Test func 검색어가_비어_있으면_결과를_띄우지_않는다() {
+        var state = MapHomeFeature.State()
+        state.query = "   "
+        #expect(state.searchResults.isEmpty)
+        state.query = "\(game.no)"
+        #expect(state.searchResults == [game])
+    }
+
+    @Test func 검색_결과를_고르면_검색을_닫고_그_부스를_강조하되_방문으로_기록하지_않는다() async {
+        var state = MapHomeFeature.State()
+        state.query = game.titleKo
+        state.isSearchFocused = true
+        let store = TestStore(initialState: state) { MapHomeFeature() }
+        await store.send(.searchSubmitted)
+        await store.receive(\.searchResultSelected) {
+            $0.query = ""
+            $0.isSearchFocused = false
+            $0.focusedGame = game
+        }
+        #expect(!store.state.visitLog.isVisited(game))
+    }
+
+    @Test func 결과가_없을_때_검색을_눌러도_아무_일도_없다() async {
+        var state = MapHomeFeature.State()
+        state.query = "없는 게임 제목 zzz"
+        let store = TestStore(initialState: state) { MapHomeFeature() }
+        await store.send(.searchSubmitted)
+    }
+
+    @Test func 안내_카드를_누르면_상세를_열고_상세의_지도_보기는_상세만_닫는다() async {
+        var state = MapHomeFeature.State()
+        state.focusedGame = game
+        let store = TestStore(initialState: state) { MapHomeFeature() }
+        await store.send(.focusCardTapped) {
+            $0.detail = GameDetailFeature.State(game: game)
+        }
+        await store.send(\.detail.showOnMapButtonTapped)
+        await store.receive(\.detail.delegate.showOnMapRequested) {
+            $0.detail = nil
+        }
+        #expect(!store.state.visitLog.isVisited(game))
     }
 }
