@@ -78,6 +78,8 @@ nonisolated struct CatalogGame: Codable, Sendable, Identifiable, Hashable {
     let art: String
     /// 현장에서 확인한 추가 표기 (약칭, 다르게 인쇄된 제목 등).
     let aliases: [String]
+    /// 실내 지도(IMDF)에서 이 부스 자리의 unit id. 배치표를 받기 전에는 없다 (catalog.json에 키가 없으면 nil).
+    var unitId: String? = nil
 
     /// `Identifiable`: 부스 번호.
     var id: Int { no }
