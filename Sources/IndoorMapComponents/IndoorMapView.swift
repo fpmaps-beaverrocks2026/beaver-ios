@@ -90,6 +90,11 @@ private struct MapSurface: UIViewRepresentable {
     let viewportInsets: UIEdgeInsets
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
+    /// 지도를 옮길 수 있는 범위. 건물 바깥으로 이만큼(미터)까지만 나갈 수 있습니다.
+    static let cameraBoundaryMarginMeters = 30.0
+    /// 가장 멀리 축소했을 때 카메라 거리. 건물의 긴 변에 이 배수를 곱합니다.
+    static let maxZoomOutBuildingRatio = 4.0
+
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> LayoutMapView {
@@ -102,6 +107,10 @@ private struct MapSurface: UIViewRepresentable {
         view.preferredConfiguration = configuration
         view.showsCompass = false
         view.showsScale = false
+        view.setCameraZoomRange(
+            MKMapView.CameraZoomRange(minCenterCoordinateDistance: 5, maxCenterCoordinateDistance: 5_000),
+            animated: false
+        )
         view.accessibilityIdentifier = "indoor-map"
         return view
     }
@@ -130,6 +139,7 @@ private struct MapSurface: UIViewRepresentable {
             viewportInsets = surface.viewportInsets
             if renderedMap != surface.map || renderedFloorID != surface.floor?.id {
                 render(surface, in: view)
+                if renderedMap != surface.map { applyCameraLimits(for: surface.map, in: view) }
                 renderedMap = surface.map
                 renderedFloorID = surface.floor?.id
                 pendingCameraRect = surface.floor.map { MapKitGeometry.mapRect(for: $0.geometry) }
@@ -137,6 +147,26 @@ private struct MapSurface: UIViewRepresentable {
                 view.setNeedsLayout()
             }
             annotations.update(surface.markers, in: view)
+        }
+
+        /// 건물에서 너무 멀리 옮기거나 축소하지 않도록 지도를 움직일 수 있는 범위를 정합니다.
+        /// 모든 층을 합친 범위 바깥으로 `cameraBoundaryMarginMeters`까지만 옮길 수 있고,
+        /// 건물의 긴 변의 `maxZoomOutBuildingRatio`배(최소 100m)보다 멀리 축소할 수 없습니다.
+        private func applyCameraLimits(for map: IndoorMap, in view: MKMapView) {
+            let buildingRect = map.floors
+                .map { MapKitGeometry.mapRect(for: $0.geometry) }
+                .reduce(MKMapRect.null) { $0.union($1) }
+            guard !buildingRect.isNull, buildingRect.width > 0, buildingRect.height > 0 else { return }
+            let pointsPerMeter = MKMapPointsPerMeterAtLatitude(
+                MKMapPoint(x: buildingRect.midX, y: buildingRect.midY).coordinate.latitude)
+            let margin = MapSurface.cameraBoundaryMarginMeters * pointsPerMeter
+            view.setCameraBoundary(
+                MKMapView.CameraBoundary(mapRect: buildingRect.insetBy(dx: -margin, dy: -margin)), animated: false)
+            let longestMeters = max(buildingRect.width, buildingRect.height) / pointsPerMeter
+            let maxDistance = max(longestMeters * MapSurface.maxZoomOutBuildingRatio, 100)
+            view.setCameraZoomRange(
+                MKMapView.CameraZoomRange(minCenterCoordinateDistance: 5, maxCenterCoordinateDistance: maxDistance),
+                animated: false)
         }
 
         private func render(_ surface: MapSurface, in view: MKMapView) {
