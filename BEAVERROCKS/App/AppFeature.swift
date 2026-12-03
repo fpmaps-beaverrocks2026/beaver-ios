@@ -1,0 +1,31 @@
+import ComposableArchitecture
+
+/// 앱 루트. 지금 선택된 탭을 들고 있고, 각 탭 기능을 자식으로 둔다.
+@Reducer
+struct AppFeature {
+    /// 탭 식별자. 평론 탭의 「간판 찍으러 가기」처럼 코드에서 탭을 바꿀 때도 쓴다.
+    enum Tab: Hashable {
+        case map, review, records, scan
+    }
+
+    @ObservableState
+    struct State: Equatable {
+        /// 지금 선택된 탭. 앱을 켜면 지도부터 보여준다.
+        var selectedTab = Tab.map
+    }
+
+    enum Action {
+        /// 탭 바에서 탭을 골랐을 때.
+        case tabSelected(Tab)
+    }
+
+    var body: some Reducer<State, Action> {
+        Reduce { state, action in
+            switch action {
+            case let .tabSelected(tab):
+                state.selectedTab = tab
+                return .none
+            }
+        }
+    }
+}
