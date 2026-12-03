@@ -2,7 +2,8 @@ import BeaverDesignSystem
 import ComposableArchitecture
 import SwiftUI
 
-/// 간판 스캔 화면. 찾는 중에는 제목 + 뷰파인더 + 주요 버튼을 보여준다.
+/// 간판 스캔 화면. 찾는 중에는 제목 + 뷰파인더 + 주요 버튼을, 결과가 나오면
+/// 뷰파인더 아래쪽에 겹쳐 올라오는 유리 결과 시트를 보여준다.
 struct ScanView: View {
     @Bindable var store: StoreOf<ScanFeature>
     /// 앱이 백그라운드로 가면 카메라를 멈추는 데 쓴다.
@@ -14,6 +15,16 @@ struct ScanView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) { menu.tint(BeaverUI.ColorToken.neutralPrimary) }
                 }
+        }
+        .sheet(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
+            GameDetailView(store: detailStore)
+        }
+        .sheet(isPresented: $store.isSearchPresented) {
+            GameSearchView(
+                games: Catalog.bundled.games,
+                isVisited: { store.visitLog.isVisited($0) },
+                onSelect: { store.send(.searchResultSelected($0)) }
+            )
         }
         // 간판이 단독으로 잡혀 버튼이 켜질 때 가볍게, 버튼으로 확정할 때 성공 햅틱.
         .sensoryFeedback(.selection, trigger: store.soloGame?.no) { _, new in new != nil }
@@ -31,7 +42,7 @@ struct ScanView: View {
         }
     }
 
-    /// 제목 · 뷰파인더 · 주요 버튼.
+    /// 제목 · 뷰파인더 · 주요 버튼, 결과가 나오면 아래쪽에 겹치는 결과 시트.
     private var content: some View {
         ZStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
@@ -72,15 +83,27 @@ struct ScanView: View {
                     }
                     .padding(.top, 24)
                     .transition(.opacity)
-                } else {
-                    Button("다시 찍기") { store.send(.restartButtonTapped, animation: .snappy) }
-                        .secondaryButton()
-                        .padding(.top, 24)
                 }
 
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, BeaverUI.Spacing._24)
+
+            if !store.isSearching {
+                ScanSheetView(
+                    phase: store.phase,
+                    onReview: { _ in store.send(.reviewButtonTapped) },
+                    onShowRecognized: { _ in store.send(.showRecognizedButtonTapped) },
+                    onSelectCandidate: { store.send(.candidateSelected($0)) },
+                    onRestart: { store.send(.restartButtonTapped, animation: .snappy) },
+                    onSearch: { store.send(.searchButtonTapped) },
+                    onOpenSettings: { store.send(.openSettingsButtonTapped) }
+                )
+                .padding(.horizontal, 8)
+                // 탭 바에 붙지 않게 띄운다.
+                .padding(.bottom, 12)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
         .animation(.snappy, value: store.isSearching)
         .animation(.snappy, value: store.signs)
@@ -101,9 +124,10 @@ struct ScanView: View {
         return "간판 하나가 잡히면 버튼이 켜져요"
     }
 
-    /// 내비게이션 바 오른쪽 더 보기 메뉴: 다시 스캔 · 확대 · 읽은 글자 보기.
+    /// 내비게이션 바 오른쪽 더 보기 메뉴: 목록 검색 · 다시 스캔 · 확대 · 읽은 글자 보기.
     private var menu: some View {
         Menu {
+            Button("목록에서 찾기", systemImage: "magnifyingglass") { store.send(.searchButtonTapped) }
             Button("다시 스캔", systemImage: "arrow.clockwise") {
                 store.send(.restartButtonTapped, animation: .snappy)
             }

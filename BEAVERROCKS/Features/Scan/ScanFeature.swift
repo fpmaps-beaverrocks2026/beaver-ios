@@ -1,9 +1,13 @@
 import ComposableArchitecture
 import CoreGraphics
 import Foundation
+import UIKit
 
 /// 간판 스캔. 카메라로 부스 간판을 비추면 간판 위치를 추적하고, 간판 하나만 잡혔을 때
 /// 「간판으로 부스 찾기」로 그 부스를 확정한다. 결과는 자동으로 띄우지 않는다.
+///
+/// 방문 기록 규칙: 버튼으로 확정하거나 후보를 고르면 방문으로 기록한다.
+/// 결과 시트의 「부스 정보 보기」, 목록 검색으로 연 부스는 기록하지 않는다.
 @Reducer
 struct ScanFeature {
     /// 스캔 단계. 화면은 이 값만 보고 무엇을 그릴지 정한다.
@@ -42,6 +46,12 @@ struct ScanFeature {
         var isOnScreen = false
         /// 카메라 세션이 돌고 있는지.
         var isRunning = false
+        /// 「목록에서 찾기」 시트가 떠 있는지.
+        var isSearchPresented = false
+        /// 열려 있는 부스 상세.
+        @Presents var detail: GameDetailFeature.State?
+        /// 방문 기록. 간판을 확정하거나 후보를 고르면 여기에 남긴다.
+        @Shared(.visitLog) var visitLog
 
         /// 지금 화면에서 추적 중인 간판의 게임. 같은 게임의 간판(A·B형)이 함께 보이면 하나로 센다.
         var trackedGames: [CatalogGame] {
@@ -60,9 +70,10 @@ struct ScanFeature {
             phase == .starting || phase == .scanning
         }
 
-        /// 프레임 분석을 멈출지. 확정한 결과를 보여주는 동안은 새 프레임을 읽지 않는다.
+        /// 프레임 분석을 멈출지. 확정한 결과나 부스 상세를 보여주는 동안은 새 프레임을 읽지 않는다.
         var isAnalysisPaused: Bool {
-            if case .recognized = phase { true } else { false }
+            if case .recognized = phase { return true }
+            return detail != nil
         }
     }
 
@@ -84,6 +95,29 @@ struct ScanFeature {
         case restartButtonTapped
         /// 확대 배율을 골랐을 때.
         case zoomSelected(Double)
+        /// 후보 목록에서 한 게임을 골랐을 때.
+        case candidateSelected(CatalogGame)
+        /// 결과 시트의 「부스 정보 보기」.
+        case showRecognizedButtonTapped
+        /// 결과 시트의 「이 부스 평론하기」.
+        case reviewButtonTapped
+        /// 「목록에서 찾기」.
+        case searchButtonTapped
+        /// 목록 검색에서 게임을 골랐을 때.
+        case searchResultSelected(CatalogGame)
+        /// 카메라 권한이 없을 때 「설정에서 카메라 허용하기」.
+        case openSettingsButtonTapped
+        case detail(PresentationAction<GameDetailFeature.Action>)
+        case delegate(Delegate)
+
+        /// 부모가 처리할 일.
+        @CasePathable
+        enum Delegate: Equatable {
+            /// 이 부스에 평론을 남기려 할 때.
+            case reviewRequested(CatalogGame)
+            /// 부스 상세의 「지도에서 이 부스 보기」.
+            case showOnMapRequested(CatalogGame)
+        }
     }
 
     nonisolated private enum CancelID {
@@ -91,6 +125,8 @@ struct ScanFeature {
     }
 
     @Dependency(\.cameraScanClient) var camera
+    @Dependency(\.date.now) var now
+    @Dependency(\.openURL) var openURL
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -135,6 +171,9 @@ struct ScanFeature {
                 guard let game = state.soloGame else { return .none }
                 state.signs = state.signs.filter { $0.game.no == game.no }
                 state.phase = .recognized(game)
+                // 스캔으로 찾은 것이므로 방문으로 기록한다 (상세는 열지 않는다).
+                let now = now
+                state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
                 return .none
 
             case .restartButtonTapped:
@@ -146,7 +185,49 @@ struct ScanFeature {
             case let .zoomSelected(factor):
                 state.zoom = factor
                 return .run { [camera] _ in camera.setZoom(factor) }
+
+            case let .candidateSelected(game):
+                // 후보를 고른 것도 스캔으로 찾은 것이므로 방문으로 기록한다.
+                let now = now
+                state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+                state.detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
+                return .none
+
+            case .showRecognizedButtonTapped:
+                guard case let .recognized(game) = state.phase else { return .none }
+                state.detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
+                return .none
+
+            case .reviewButtonTapped:
+                guard case let .recognized(game) = state.phase else { return .none }
+                return .send(.delegate(.reviewRequested(game)))
+
+            case .searchButtonTapped:
+                state.isSearchPresented = true
+                return .none
+
+            case let .searchResultSelected(game):
+                state.isSearchPresented = false
+                state.detail = GameDetailFeature.State(game: game)
+                return .none
+
+            case .openSettingsButtonTapped:
+                guard let url = URL(string: UIApplication.openSettingsURLString) else { return .none }
+                return .run { _ in await openURL(url) }
+
+            case let .detail(.presented(.delegate(.reviewRequested(game)))):
+                return .send(.delegate(.reviewRequested(game)))
+
+            case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
+                state.detail = nil
+                return .send(.delegate(.showOnMapRequested(game)))
+
+            case .detail, .delegate:
+                return .none
             }
+        }
+        .ifLet(\.$detail, action: \.detail) {
+            GameDetailFeature()
         }
         .onChange(of: \.isAnalysisPaused) { _, isPaused in
             Reduce { _, _ in
