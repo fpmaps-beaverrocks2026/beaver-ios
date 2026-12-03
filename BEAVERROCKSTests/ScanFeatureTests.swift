@@ -1,0 +1,158 @@
+import ComposableArchitecture
+import CoreGraphics
+import Foundation
+import Testing
+@testable import BEAVERROCKS
+
+/// `ScanFeature`: 카메라 세션 시작 조건, 추적 → 버튼 확정 → 방문 기록, 후보 선택, 다시 찍기.
+/// 카메라 Client는 정해 둔 사건을 흘려보내는 가짜로 바꾼다.
+@MainActor
+@Suite("간판 스캔")
+struct ScanFeatureTests {
+    let games = Catalog.bundled.games
+    let now = Date(timeIntervalSinceReferenceDate: 1_000)
+
+    private func sign(_ number: Int, y: Double = 0.2) -> TrackedSign {
+        TrackedSign(game: games[number - 1], box: CGRect(x: 0.1, y: y, width: 0.5, height: 0.1))
+    }
+
+    /// `events`가 주어진 사건을 보내고 끝나는 가짜 카메라. 멈춤 요청은 `paused`에 남긴다.
+    private func makeStore(
+        initialState: ScanFeature.State = ScanFeature.State(),
+        events: [ScanEvent] = [],
+        paused: LockIsolated<[Bool]> = LockIsolated([]),
+        restarts: LockIsolated<Int> = LockIsolated(0)
+    ) -> TestStoreOf<ScanFeature> {
+        TestStore(initialState: initialState) {
+            ScanFeature()
+        } withDependencies: {
+            $0.date.now = now
+            $0.cameraScanClient.hasCamera = { true }
+            $0.cameraScanClient.events = {
+                AsyncStream { continuation in
+                    events.forEach { continuation.yield($0) }
+                    continuation.finish()
+                }
+            }
+            $0.cameraScanClient.setPaused = { isPaused in paused.withValue { $0.append(isPaused) } }
+            $0.cameraScanClient.restart = { restarts.withValue { $0 += 1 } }
+        }
+    }
+
+    @Test func 카메라_권한이_거부되면_권한_안내_단계로_바뀐다() async {
+        let store = makeStore(events: [.accessDenied])
+        await store.send(.onAppear) {
+            $0.isOnScreen = true
+            $0.isRunning = true
+        }
+        await store.receive(\.scanEvent) {
+            $0.phase = .cameraDenied
+            $0.isRunning = false
+        }
+    }
+
+    @Test func 카메라가_없으면_카메라_없음_단계를_보여준다() async {
+        let store = TestStore(initialState: ScanFeature.State()) {
+            ScanFeature()
+        } withDependencies: {
+            $0.cameraScanClient.hasCamera = { false }
+        }
+        await store.send(.onAppear) {
+            $0.isOnScreen = true
+            $0.phase = .cameraUnavailable
+        }
+    }
+
+    @Test func 다른_탭에_있을_때_앱이_다시_켜져도_카메라를_켜지_않는다() async {
+        let store = makeStore()
+        await store.send(.sceneBecameActive)
+    }
+
+    @Test func 단독_간판을_버튼으로_확정하면_방문을_기록하고_다시_찍기_전까지_유지한다() async throws {
+        let paused = LockIsolated<[Bool]>([])
+        let restarts = LockIsolated(0)
+        let tracked = SignTracker.Update(lines: ["모듈 버서크"], matchPercents: [25: 100], signs: [sign(25)])
+        let store = makeStore(events: [.started, .frame(tracked)], paused: paused, restarts: restarts)
+
+        await store.send(.onAppear) {
+            $0.isOnScreen = true
+            $0.isRunning = true
+        }
+        await store.receive(\.scanEvent) { $0.phase = .scanning }
+        await store.receive(\.scanEvent) {
+            $0.ocrLines = ["모듈 버서크"]
+            $0.matchPercents = [25: 100]
+            $0.signs = [sign(25)]
+        }
+        #expect(store.state.soloGame?.no == 25)
+
+        let game = games[24]
+        await store.send(.findBoothButtonTapped) {
+            $0.phase = .recognized(game)
+            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+        }
+        #expect(store.state.visitLog.visitDate(of: game) == now)
+
+        // 확정한 뒤에 들어온 프레임은 결과를 바꾸지 않는다.
+        await store.send(.scanEvent(.frame(SignTracker.Update())))
+
+        await store.send(.restartButtonTapped) {
+            $0.phase = .scanning
+            $0.signs = []
+            $0.ocrLines = []
+        }
+        #expect(restarts.value == 1)
+        #expect(paused.value == [false, true, false])
+    }
+
+    @Test func 여러_게임의_간판이_함께_잡히면_버튼으로_확정하지_않는다() async {
+        var state = ScanFeature.State()
+        state.phase = .scanning
+        state.signs = [sign(25), sign(4, y: 0.7)]
+        let store = makeStore(initialState: state)
+        #expect(store.state.soloGame == nil)
+        await store.send(.findBoothButtonTapped)
+    }
+
+    @Test func 후보를_고르면_방문을_기록하고_상세를_연다() async {
+        let game = games[6]
+        var state = ScanFeature.State()
+        state.phase = .candidates([game])
+        let paused = LockIsolated<[Bool]>([])
+        let store = makeStore(initialState: state, paused: paused)
+
+        await store.send(.candidateSelected(game)) {
+            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+            $0.detail = GameDetailFeature.State(game: game)
+        }
+        // 상세가 떠 있는 동안 프레임 분석을 멈춘다.
+        #expect(paused.value == [true])
+    }
+
+    @Test func 결과_시트의_부스_정보_보기는_방문을_기록하지_않는다() async {
+        let game = games[24]
+        var state = ScanFeature.State()
+        state.phase = .recognized(game)
+        state.matchPercents = [25: 97]
+        let store = makeStore(initialState: state)
+
+        await store.send(.showRecognizedButtonTapped) {
+            $0.detail = GameDetailFeature.State(game: game, matchPercent: 97)
+        }
+        #expect(!store.state.visitLog.isVisited(game))
+    }
+
+    @Test func 애매함이_이어지면_후보를_보여주고_만료되면_스캔으로_돌아간다() async {
+        var state = ScanFeature.State()
+        state.phase = .scanning
+        let store = makeStore(initialState: state)
+        let candidate = games[6]
+
+        await store.send(.scanEvent(.frame(SignTracker.Update(candidates: [candidate])))) {
+            $0.phase = .candidates([candidate])
+        }
+        await store.send(.scanEvent(.frame(SignTracker.Update(candidatesExpired: true)))) {
+            $0.phase = .scanning
+        }
+    }
+}
