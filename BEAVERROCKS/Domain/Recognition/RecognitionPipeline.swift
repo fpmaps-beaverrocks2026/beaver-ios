@@ -104,7 +104,7 @@ nonisolated struct RecognitionPipeline: Sendable {
         read: (TextRecognizer) async throws -> [OCRLine]
     ) async throws -> Analysis {
         var best = Analysis(lines: lines, result: matcher.match(lines), stage: .primary)
-        guard allowRetry, best.result.verdict != .accepted else { return best }
+        guard allowRetry, !Self.hasBoxedAccept(best.result) else { return best }
         var retries = 0
 
         if options.enhanceRetry {
@@ -116,13 +116,17 @@ nonisolated struct RecognitionPipeline: Sendable {
                 retries += 1
                 let retryLines = try await primary.recognize(sharp.image)
                 best = better(best, Analysis(lines: retryLines, result: matcher.match(retryLines), stage: .sharpen))
-                if best.result.verdict == .accepted {
+                if Self.hasBoxedAccept(best.result) {
                     best.executedRetries = retries
                     return best
                 }
             }
-            // b. 글자 영역만 잘라 확대 (먼 간판). 영역이 화면 대부분이면 확대 효과가 없어 건너뛴다.
-            if options.upscale, let region = ImageEnhancer.textRegion(of: best.lines.isEmpty ? lines : best.lines),
+            // b. 글자 영역만 잘라 확대 (먼 간판). 뷰파인더 영역(ROI) 안에서만 자르고, 화면 대부분이면 건너뛴다.
+            let roi = primary.regionOfInterest ?? CGRect(x: 0, y: 0, width: 1, height: 1)
+            if options.upscale,
+               let rawRegion = ImageEnhancer.textRegion(of: best.lines.isEmpty ? lines : best.lines),
+               case let region = rawRegion.intersection(roi),
+               !region.isNull,
                region.width * region.height < 0.5,
                let zoomed = ImageEnhancer.enhance(image, region: region, sharpen: options.sharpen,
                                                   sharpness: options.sharpness * 0.5, radius: options.sharpenRadius * 0.5) {
@@ -131,7 +135,7 @@ nonisolated struct RecognitionPipeline: Sendable {
                 let retryLines = ImageEnhancer.mapBack(try await primary.withoutRegionOfInterest.recognize(zoomed.image),
                                                        from: zoomed.region)
                 best = better(best, Analysis(lines: retryLines, result: matcher.match(retryLines), stage: .upscale))
-                if best.result.verdict == .accepted {
+                if Self.hasBoxedAccept(best.result) {
                     best.executedRetries = retries
                     return best
                 }
@@ -149,10 +153,20 @@ nonisolated struct RecognitionPipeline: Sendable {
         return best
     }
 
-    /// 두 결과 중 더 나은 것: 확정 > 애매함 > 없음 순, 같으면 1위 점수가 높은 쪽.
+    /// 제목 위치(`box`)까지 찾은 확정이 있는지.
+    /// 팀·부스·소개만 맞은 확정(`box == nil`)은 화면에 간판 박스를 그릴 수 없으므로 중국어 등 재시도를 계속한다.
+    private static func hasBoxedAccept(_ result: MatchResult) -> Bool {
+        result.accepted.contains { $0.box != nil }
+    }
+
+    /// 두 결과 중 더 나은 것: 제목 위치 있는 확정 > 제목 위치 없는 확정 > 애매함 > 없음 순, 같으면 1위 점수가 높은 쪽.
     private func better(_ a: Analysis, _ b: Analysis) -> Analysis {
         func rank(_ x: Analysis) -> (Int, Double) {
-            let level = switch x.result.verdict { case .accepted: 2; case .ambiguous: 1; case .none: 0 }
+            let level = switch x.result.verdict {
+            case .accepted: Self.hasBoxedAccept(x.result) ? 3 : 2
+            case .ambiguous: 1
+            case .none: 0
+            }
             return (level, x.result.accepted.first?.score ?? x.result.ranked.first?.score ?? 0)
         }
         return rank(b) > rank(a) ? b : a

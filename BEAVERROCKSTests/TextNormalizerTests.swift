@@ -21,6 +21,13 @@ struct TextNormalizerTests {
         #expect(TextNormalizer.splitSubtitle("더 코마 3: 블러드라인") == ("더 코마 3", "블러드라인"))
         #expect(TextNormalizer.splitSubtitle("혼돈의기록 - 한국편") == ("혼돈의기록", "한국편"))
         #expect(TextNormalizer.splitSubtitle("Erase -missing link-") == ("Erase", "missing link"))
+        #expect(TextNormalizer.splitSubtitle("八仙：天命杀局") == ("八仙", "天命杀局"))
         #expect(TextNormalizer.splitSubtitle("다미").sub == nil)
+    }
+
+    @Test func 단어_안의_영문_콜론은_부제로_나누지_않는다() {
+        #expect(TextNormalizer.splitSubtitle("KIN:D 바라빈 탐험단").sub == nil)
+        #expect(TextNormalizer.splitSubtitle("MODULE:BERSERK").sub == nil)
+        #expect(TextNormalizer.splitSubtitle("Re:Boot!").sub == nil)
     }
 }

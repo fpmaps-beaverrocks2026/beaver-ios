@@ -97,4 +97,30 @@ struct TitleMatcherTests {
         let result = matcher.match(lines("마녀의 정원", "(주)팀타파스", "루프 마이너", "엔터더게임"))
         #expect(Set(accepted(result)) == [22, 23])
     }
+
+    @Test func 단어_안_콜론_앞글자만으로_엉뚱한_단어를_확정하지_않는다() {
+        // "KIN:D 바라빈 탐험단"(84)에서 "KIN"이 따로 잘려 "KIND"를 확정하면 안 된다.
+        let result = matcher.match(lines("KIND"))
+        #expect(!accepted(result).contains(84))
+    }
+
+    @Test func 공통_단어가_가운데_낀_영문_제목도_제_점수로_확정한다() {
+        let result = matcher.match(lines("SEORIN: ARK OF ECHOES"))
+        #expect(accepted(result) == [89])
+        #expect((result.accepted.first?.score ?? 0) >= 0.99)
+    }
+
+    @Test func 부제와_같은_현장_별칭은_부제_감점_없이_제목으로_맞춘다() {
+        let game = CatalogGame(
+            no: 1, titleKo: "서린: 잔향의 방주", titleEn: "SEORIN: ARK OF ECHOES",
+            teamKo: "팀", teamEn: "Team", country: "한국", platform: "PC",
+            genres: ["액션"], coreKo: "한 줄 소개 문장입니다.", descKo: "", youtubeId: nil,
+            childFriendly: true, art: "art-001.jpg", aliases: ["잔향의 방주"]
+        )
+        let custom = TitleMatcher(catalog: Catalog(
+            version: 1, eventName: "BEAVERROCKS 2026", matching: Catalog.bundled.matching, games: [game]
+        ))
+        let result = custom.match(lines("잔향의 방주"))
+        #expect((result.accepted.first?.score ?? 0) >= 0.99)
+    }
 }

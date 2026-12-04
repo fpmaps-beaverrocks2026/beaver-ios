@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreImage
 import Foundation
 import Testing
 @testable import BEAVERROCKS
@@ -193,5 +194,25 @@ struct CharacterizationTests {
         #expect(copy.customWords == ["모듈 버서크"])
         #expect(copy.minimumTextHeight == 0.02)
         #expect(copy.usesLanguageCorrection == false)
+    }
+
+    @Test func 글자_영역_확대는_너무_작은_조각을_거르고_경계를_넘지_않는다() throws {
+        #expect(ImageEnhancer.textRegion(of: []) == nil)
+        let padded = try #require(ImageEnhancer.textRegion(of: [
+            ocrLine("테스트", box: CGRect(x: 0.02, y: 0.22, width: 0.5, height: 0.1)),
+        ]))
+        let roi = CGRect(x: 0, y: 0.2, width: 1, height: 0.6)
+        let clamped = padded.intersection(roi)
+        #expect(clamped.minX >= roi.minX)
+        #expect(clamped.minY >= roi.minY)
+        #expect(clamped.maxX <= roi.maxX)
+        #expect(clamped.maxY <= roi.maxY)
+
+        let source = CIImage(color: .white).cropped(to: CGRect(x: 0, y: 0, width: 200, height: 200))
+        // 32×16px 미만으로 잘리면 nil
+        #expect(ImageEnhancer.enhance(source, region: CGRect(x: 0, y: 0, width: 0.05, height: 0.05), sharpen: false) == nil)
+        let enhanced = try #require(ImageEnhancer.enhance(source, region: clamped, sharpen: true, targetWidth: 300))
+        #expect(enhanced.image.width >= 200)
+        #expect(enhanced.region.minY >= roi.minY - 0.01)
     }
 }

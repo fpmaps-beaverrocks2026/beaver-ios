@@ -42,8 +42,9 @@ nonisolated enum TextNormalizer {
     }
 
     /// "제목: 부제", "제목 - 부제", "제목 -부제-" 를 (제목, 부제)로 나눈다.
+    /// 영문 콜론(`:`)은 "KIN:D", "MODULE:BERSERK"처럼 단어 안에 쓰이므로 한쪽 이상 공백이 있을 때만 나눈다.
     static func splitSubtitle(_ title: String) -> (main: String, sub: String?) {
-        let pattern = #"\s*[:：]\s*|\s+-\s*|\s*-\s+"#
+        let pattern = #"\s*：\s*|\s+:\s*|\s*:\s+|\s+-\s*|\s*-\s+"#
         guard let range = title.range(of: pattern, options: .regularExpression) else { return (title, nil) }
         let main = String(title[..<range.lowerBound]).trimmingCharacters(in: .whitespaces)
         let sub = String(title[range.upperBound...])

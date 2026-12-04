@@ -74,8 +74,8 @@ nonisolated final class TitleMatcher: Sendable {
         let scalars: [UInt32]
         /// 두 글자 묶음 집합. 역색인과 빠른 거르기에 쓴다.
         let bigrams: Set<UInt64>
-        /// 여러 게임에 공통으로 쓰이는 단어("프로젝트", "스튜디오")를 뺀 고유한 부분.
-        let distinctive: [UInt32]?
+        /// 여러 게임에 공통으로 쓰이는 단어("프로젝트", "스튜디오")를 뺀 고유 단어들.
+        let distinctive: [[UInt32]]?
     }
 
     /// 카탈로그의 게임들 (키의 `gameIndex`가 가리킨다).
@@ -120,17 +120,18 @@ nonisolated final class TitleMatcher: Sendable {
                 guard scalars.count >= minLength, seen.insert(scalars).inserted else { return }
                 let words = Self.words(text)
                 let rest = words.filter { !commonWords.contains($0) }
-                let distinctive: [UInt32]? = rest.count < words.count && !rest.isEmpty
-                    ? rest.flatMap { $0 } : nil
+                let distinctive: [[UInt32]]? = rest.count < words.count && !rest.isEmpty ? rest : nil
                 keys.append(Key(gameIndex: index, kind: kind, label: text, scalars: scalars,
                                 bigrams: TextNormalizer.bigrams(scalars), distinctive: distinctive))
             }
 
-            for title in game.allTitles {
+            let splitTitles = game.allTitles.map { ($0, TextNormalizer.splitSubtitle($0)) }
+            for (title, parts) in splitTitles {
                 add(title, .title)
-                let (main, sub) = TextNormalizer.splitSubtitle(title)
-                add(main, .title)
-                if let sub { add(sub, .subtitle, minLength: 6) }
+                add(parts.main, .title)
+            }
+            for (_, parts) in splitTitles {
+                if let sub = parts.sub { add(sub, .subtitle, minLength: 6) }
             }
             for team in Self.teamNames(game) {
                 add(team, .team, minLength: 4)
@@ -328,8 +329,9 @@ nonisolated final class TitleMatcher: Sendable {
         var score = Self.similarity(ocr: scalars, key: key.scalars) * confidence
         // 공통 단어만 맞고 고유한 부분이 다르면 ("프로젝트 램" vs "프로젝트 루나") 점수를 낮춘다.
         if let distinctive = key.distinctive, score > 0.5 {
-            let d = Self.infixDistance(distinctive, in: scalars)
-            let distinctiveSimilarity = max(0, 1 - Double(d) / Double(distinctive.count))
+            let totalLength = distinctive.reduce(0) { $0 + $1.count }
+            let d = distinctive.reduce(0) { $0 + Self.infixDistance($1, in: scalars) }
+            let distinctiveSimilarity = max(0, 1 - Double(d) / Double(totalLength))
             score = min(score, distinctiveSimilarity + 0.15)
         }
         if key.kind == .subtitle { score *= 0.85 }
