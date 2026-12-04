@@ -70,21 +70,27 @@ nonisolated struct SignTracker {
         let stable = stabilizer.update(with: result, at: now)
 
         if !stable.isEmpty {
-            ambiguousFrames = 0
-            candidatesShownAt = nil
             let current = Self.currentlyVisible(
                 stable,
                 seenThisFrame: Set(analysis.result.accepted.map(\.game.no)),
                 fusedThisFrame: Set(result.accepted.map(\.game.no)),
                 shown: shown
             )
-            update.signs = Self.visibleSigns(current.map { ($0.game, $0.score, $0.box) })
-            shown = Set(update.signs.map(\.game.no))
-            return update
+            let signs = Self.visibleSigns(current.map { ($0.game, $0.score, $0.box) })
+            if !signs.isEmpty {
+                ambiguousFrames = 0
+                candidatesShownAt = nil
+                update.signs = signs
+                shown = Set(signs.map(\.game.no))
+                return update
+            }
         }
 
         shown = []
-        if result.verdict == .ambiguous {
+        let isBoxlessAccept = !analysis.lines.isEmpty
+            && !result.accepted.isEmpty
+            && result.accepted.allSatisfy { $0.box == nil }
+        if result.verdict == .ambiguous || isBoxlessAccept {
             ambiguousFrames += 1
             if ambiguousFrames >= 3 {
                 candidatesShownAt = now

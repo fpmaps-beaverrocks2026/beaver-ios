@@ -116,4 +116,41 @@ struct SignTrackerTests {
         ])
         #expect(signs.map(\.game.no) == [games[0].no, games[2].no])
     }
+
+    @Test func 제목_박스_없는_확정이_연속되면_후보로_보여준다() {
+        var tracker = makeTracker()
+        let lines = makeOCR(
+            "White Babel Games",
+            "98",
+            "중국 설화의 만화풍 미스터리 속에서 단서를 바탕으로 불가능해 보이는 살인 사건을 해결하세요."
+        )
+        let boxless = matcher.match(lines)
+        #expect(boxless.verdict == .accepted)
+        #expect(boxless.accepted.first?.box == nil)
+
+        #expect(tracker.apply(analysis(lines, boxless), at: base.addingTimeInterval(1.0)).candidates == nil)
+        #expect(tracker.apply(analysis(lines, boxless), at: base.addingTimeInterval(1.2)).candidates == nil)
+        let fallback = tracker.apply(analysis(lines, boxless), at: base.addingTimeInterval(1.4))
+        #expect(fallback.signs.isEmpty)
+        #expect(fallback.candidates?.map(\.no) == [98])
+    }
+
+    @Test func 후보가_떠_있을_때_박스_없는_안정_상태가_지나가도_3초_뒤_만료된다() {
+        var tracker = makeTracker()
+        let boxlessLines = makeOCR(
+            "White Babel Games",
+            "98",
+            "중국 설화의 만화풍 미스터리 속에서 단서를 바탕으로 불가능해 보이는 살인 사건을 해결하세요."
+        )
+        let boxless = matcher.match(boxlessLines)
+
+        _ = tracker.apply(analysis(boxlessLines, boxless), at: base.addingTimeInterval(1.0))
+        _ = tracker.apply(analysis(boxlessLines, boxless), at: base.addingTimeInterval(1.2))
+        let shown = tracker.apply(analysis(boxlessLines, boxless), at: base.addingTimeInterval(1.4))
+        #expect(shown.candidates?.first?.no == 98)
+
+        // 안정화된 트랙(box == nil)이 남아 있는 동안 빈 프레임이 들어와도 만료 시각이 지워지지 않는다.
+        #expect(!tracker.apply(analysis([], .empty), at: base.addingTimeInterval(1.8)).candidatesExpired)
+        #expect(tracker.apply(analysis([], .empty), at: base.addingTimeInterval(4.6)).candidatesExpired)
+    }
 }

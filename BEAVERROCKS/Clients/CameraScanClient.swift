@@ -92,6 +92,8 @@ nonisolated final class CameraScanEngine: @unchecked Sendable {
     }
 
     private let state: LockIsolated<State>
+    /// 직전 스캔 세션 작업. 새 세션을 열기 전에 이전 세션의 종료 정리가 끝나기를 기다린다.
+    private let runningTask = LockIsolated<Task<Void, Never>?>(nil)
 
     init(catalog: Catalog) {
         var pipeline = RecognitionPipeline(catalog: catalog)
@@ -108,9 +110,20 @@ nonisolated final class CameraScanEngine: @unchecked Sendable {
     /// 권한을 확인하고 카메라를 켠 뒤 프레임마다 분석 결과를 보낸다. 구독을 끝내면 카메라를 끈다.
     func events() -> AsyncStream<ScanEvent> {
         AsyncStream { continuation in
-            let task = Task {
-                await self.run(continuation)
-                continuation.finish()
+            let task = runningTask.withValue { current -> Task<Void, Never> in
+                let previous = current
+                previous?.cancel()
+                let next = Task {
+                    _ = await previous?.value
+                    guard !Task.isCancelled else {
+                        continuation.finish()
+                        return
+                    }
+                    await self.run(continuation)
+                    continuation.finish()
+                }
+                current = next
+                return next
             }
             continuation.onTermination = { _ in task.cancel() }
         }

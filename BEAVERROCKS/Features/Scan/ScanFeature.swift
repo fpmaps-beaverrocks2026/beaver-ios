@@ -165,7 +165,9 @@ struct ScanFeature {
                 return .none
 
             case .scanEvent(.started):
-                state.phase = .scanning
+                if case .recognized = state.phase {} else {
+                    state.phase = .scanning
+                }
                 return .none
 
             case let .scanEvent(.steadyHint(showsHint)):
@@ -272,8 +274,10 @@ struct ScanFeature {
             return .none
         }
         state.isRunning = true
-        state.phase = .starting
-        state.signs = []
+        if case .recognized = state.phase {} else {
+            state.phase = .starting
+            state.signs = []
+        }
         let isPaused = state.isAnalysisPaused
         return .run { [camera] send in
             camera.setPaused(isPaused)

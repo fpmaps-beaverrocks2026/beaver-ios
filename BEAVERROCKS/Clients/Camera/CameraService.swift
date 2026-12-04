@@ -24,6 +24,8 @@ nonisolated final class CameraService: NSObject, AVCaptureVideoDataOutputSampleB
     private var configured = false
     /// 화면의 "1×"에 해당하는 실제 줌 값. 초광각이 기본 렌즈인 가상 카메라에서는 2 정도다.
     private var baseZoom: CGFloat = 1
+    /// 사용자가 고른 화면 배율 (1×, 2×, 3×). 세션을 다시 켤 때도 유지한다.
+    private var requestedZoom: CGFloat = 1
 
     /// 이 기기에 카메라가 있는지 (시뮬레이터는 false).
     static var hasCamera: Bool {
@@ -51,6 +53,7 @@ nonisolated final class CameraService: NSObject, AVCaptureVideoDataOutputSampleB
         sessionQueue.async {
             self.configureIfNeeded()
             if !self.session.isRunning { self.session.startRunning() }
+            self.applyZoom(animated: false)
         }
     }
 
@@ -70,12 +73,23 @@ nonisolated final class CameraService: NSObject, AVCaptureVideoDataOutputSampleB
     /// 화면 기준 배율 (1×, 2×, 3×).
     func setZoom(_ factor: CGFloat) {
         sessionQueue.async {
-            guard let device = self.device, (try? device.lockForConfiguration()) != nil else { return }
-            let target = min(max(factor * self.baseZoom, device.minAvailableVideoZoomFactor),
-                             min(device.maxAvailableVideoZoomFactor, 15))
-            device.ramp(toVideoZoomFactor: target, withRate: 12)
-            device.unlockForConfiguration()
+            self.requestedZoom = factor
+            self.applyZoom(animated: true)
         }
+    }
+
+    /// 저장된 화면 배율을 실제 렌즈 배율(`requestedZoom * baseZoom`)로 적용한다.
+    private func applyZoom(animated: Bool) {
+        guard let device = self.device, (try? device.lockForConfiguration()) != nil else { return }
+        let target = min(max(requestedZoom * baseZoom, device.minAvailableVideoZoomFactor),
+                         min(device.maxAvailableVideoZoomFactor, 15))
+        if animated {
+            device.ramp(toVideoZoomFactor: target, withRate: 12)
+        } else {
+            device.cancelVideoZoomRamp()
+            device.videoZoomFactor = target
+        }
+        device.unlockForConfiguration()
     }
 
     /// 플래시(손전등)를 켜거나 끈다. 손전등이 없는 기기에서는 아무것도 하지 않는다.

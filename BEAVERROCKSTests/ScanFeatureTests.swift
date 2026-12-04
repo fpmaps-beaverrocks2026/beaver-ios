@@ -18,12 +18,13 @@ struct ScanFeatureTests {
 
     /// `events`가 주어진 사건을 보내고 끝나는 가짜 카메라. 멈춤 요청은 `paused`에 남긴다.
     private func makeStore(
-        initialState: ScanFeature.State = ScanFeature.State(),
+        initialState: ScanFeature.State? = nil,
         events: [ScanEvent] = [],
         paused: LockIsolated<[Bool]> = LockIsolated([]),
-        restarts: LockIsolated<Int> = LockIsolated(0)
+        restarts: LockIsolated<Int> = LockIsolated(0),
+        torch: LockIsolated<[Bool]> = LockIsolated([])
     ) -> TestStoreOf<ScanFeature> {
-        TestStore(initialState: initialState) {
+        TestStore(initialState: initialState ?? ScanFeature.State()) {
             ScanFeature()
         } withDependencies: {
             $0.date.now = now
@@ -36,6 +37,7 @@ struct ScanFeatureTests {
             }
             $0.cameraScanClient.setPaused = { isPaused in paused.withValue { $0.append(isPaused) } }
             $0.cameraScanClient.restart = { restarts.withValue { $0 += 1 } }
+            $0.cameraScanClient.setTorch = { isOn in torch.withValue { $0.append(isOn) } }
         }
     }
 
@@ -153,6 +155,65 @@ struct ScanFeatureTests {
         }
         await store.send(.scanEvent(.frame(SignTracker.Update(candidatesExpired: true)))) {
             $0.phase = .scanning
+        }
+    }
+
+    @Test func 백그라운드로_갔다가_돌아와도_확정한_부스_결과는_유지된다() async {
+        let paused = LockIsolated<[Bool]>([])
+        let torch = LockIsolated<[Bool]>([])
+        let tracked = SignTracker.Update(lines: ["모듈 버서크"], matchPercents: [25: 100], signs: [sign(25)])
+        let store = makeStore(events: [.started, .frame(tracked)], paused: paused, torch: torch)
+        let game = games[24]
+
+        await store.send(.onAppear) {
+            $0.isOnScreen = true
+            $0.isRunning = true
+        }
+        await store.receive(\.scanEvent) { $0.phase = .scanning }
+        await store.receive(\.scanEvent) {
+            $0.ocrLines = ["모듈 버서크"]
+            $0.matchPercents = [25: 100]
+            $0.signs = [sign(25)]
+        }
+        await store.send(.torchButtonTapped) { $0.isTorchOn = true }
+        await store.send(.findBoothButtonTapped) {
+            $0.phase = .recognized(game)
+            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+        }
+
+        await store.send(.sceneEnteredBackground) {
+            $0.isRunning = false
+            $0.isTorchOn = false
+        }
+        await store.send(.sceneBecameActive) {
+            $0.isRunning = true
+        }
+        // 다시 켜진 카메라가 이벤트를 흘려보내도 확정 결과와 간판 박스는 그대로 남는다.
+        await store.receive(\.scanEvent)
+        await store.receive(\.scanEvent)
+        #expect(store.state.phase == .recognized(game))
+        #expect(store.state.signs == [sign(25)])
+        #expect(paused.value == [false, true, true])
+        #expect(torch.value == [true])
+    }
+
+    @Test func 화면을_떠나면_플래시와_흔들림_안내를_끄고_세션을_멈춘다() async {
+        let torch = LockIsolated<[Bool]>([])
+        let store = makeStore(events: [.started, .steadyHint(true)], torch: torch)
+
+        await store.send(.onAppear) {
+            $0.isOnScreen = true
+            $0.isRunning = true
+        }
+        await store.receive(\.scanEvent) { $0.phase = .scanning }
+        await store.receive(\.scanEvent) { $0.showsSteadyHint = true }
+        await store.send(.torchButtonTapped) { $0.isTorchOn = true }
+
+        await store.send(.onDisappear) {
+            $0.isOnScreen = false
+            $0.isRunning = false
+            $0.isTorchOn = false
+            $0.showsSteadyHint = false
         }
     }
 }
