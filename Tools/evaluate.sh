@@ -6,6 +6,7 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BIN="${TMPDIR:-/tmp}/beaverrocks-evaluate"
+[ $# -ge 1 ] || { echo "usage: $0 <간판 이미지 폴더> [evaluate 옵션...]" >&2; exit 2; }
 SIGNS="$1"; shift
 
 swiftc -O -o "$BIN" \

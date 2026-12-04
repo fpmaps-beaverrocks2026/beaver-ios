@@ -57,7 +57,14 @@ def main():
     args = ap.parse_args()
 
     games = json.loads((args.games_dir / "games.json").read_text(encoding="utf-8"))
-    booth_units = load_booth_units(args.booth_units, [g["no"] for g in games]) if args.booth_units else {}
+    catalog_path = APP / "catalog.json"
+    existing = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path.exists() else {}
+    existing_games = {g["no"]: g for g in existing.get("games", [])}
+    booth_units = (
+        load_booth_units(args.booth_units, [g["no"] for g in games])
+        if args.booth_units
+        else {no: g["unitId"] for no, g in existing_games.items() if g.get("unitId")}
+    )
     out = []
     for g in games:
         no = g["no"]
@@ -78,19 +85,20 @@ def main():
             "youtubeId": g.get("youtubeId") or None,
             "childFriendly": bool(g.get("childFriendly")),
             "art": art,
-            "aliases": [],   # 현장에서 확인한 별칭을 여기에 추가
+            "aliases": existing_games.get(no, {}).get("aliases", []),  # 현장에서 추가한 별칭 유지
         }
         if no in booth_units:
             entry["unitId"] = booth_units[no]
         out.append(entry)
 
+    default_matching = {"acceptScore": 0.75, "candidateScore": 0.55, "margin": 0.08, "dominance": 0.65, "dominanceGap": 0.3}
     catalog = {
-        "version": 1,
-        "eventName": "BEAVERROCKS 2026",
-        "matching": {"acceptScore": 0.75, "candidateScore": 0.55, "margin": 0.08, "dominance": 0.65, "dominanceGap": 0.3},
+        "version": existing.get("version", 1),
+        "eventName": existing.get("eventName", "BEAVERROCKS 2026"),
+        "matching": existing.get("matching", default_matching),
         "games": out,
     }
-    (APP / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=1), encoding="utf-8")
+    catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"catalog.json: {len(out)}개 게임, 지도 자리 {len(booth_units)}곳")
 
 
