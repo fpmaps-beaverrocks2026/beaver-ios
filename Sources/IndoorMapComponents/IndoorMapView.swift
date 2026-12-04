@@ -22,6 +22,7 @@ public struct IndoorMapView: View {
     private let hiddenFavoriteMarkerIDs: Set<String>
     private let viewportInsets: UIEdgeInsets
     private let highlightedUnitID: UUID?
+    private let focusTrigger: Int
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
     /// 미리 준비한 지도와 현재 찜 목록을 넘깁니다.
@@ -40,6 +41,7 @@ public struct IndoorMapView: View {
         hiddenFavoriteMarkerIDs: Set<String> = [],
         viewportInsets: UIEdgeInsets = .zero,
         highlightedUnitID: UUID? = nil,
+        focusTrigger: Int = 0,
         onSelectFavoriteItems: @escaping (Set<String>) -> Void = { _ in }
     ) {
         self.init(
@@ -50,6 +52,7 @@ public struct IndoorMapView: View {
             hiddenFavoriteMarkerIDs: hiddenFavoriteMarkerIDs,
             viewportInsets: viewportInsets,
             highlightedUnitID: highlightedUnitID,
+            focusTrigger: focusTrigger,
             onSelectFavorite: { onSelectFavoriteItems($0.favoriteIDs) }
         )
     }
@@ -65,6 +68,7 @@ public struct IndoorMapView: View {
         hiddenFavoriteMarkerIDs: Set<String> = [],
         viewportInsets: UIEdgeInsets = .zero,
         highlightedUnitID: UUID? = nil,
+        focusTrigger: Int = 0,
         onSelectFavorite: @escaping (IndoorMapMarker) -> Void = { _ in }
     ) {
         self.map = map
@@ -74,6 +78,7 @@ public struct IndoorMapView: View {
         self.hiddenFavoriteMarkerIDs = hiddenFavoriteMarkerIDs
         self.viewportInsets = viewportInsets
         self.highlightedUnitID = highlightedUnitID
+        self.focusTrigger = focusTrigger
         self.onSelectFavorite = onSelectFavorite
     }
 
@@ -90,7 +95,7 @@ public struct IndoorMapView: View {
                 && (marker.kind != .favorite || !hiddenFavoriteMarkerIDs.contains(marker.id))
         }
         MapSurface(map: map, floor: floor, markers: visibleMarkers, highlightedUnit: highlightedUnit,
-                   viewportInsets: viewportInsets, onSelectFavorite: onSelectFavorite)
+                   focusTrigger: focusTrigger, viewportInsets: viewportInsets, onSelectFavorite: onSelectFavorite)
     }
 }
 
@@ -100,6 +105,7 @@ private struct MapSurface: UIViewRepresentable {
     let floor: IndoorMapFloor?
     let markers: [IndoorMapMarker]
     let highlightedUnit: IndoorMapElement?
+    let focusTrigger: Int
     let viewportInsets: UIEdgeInsets
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -145,6 +151,7 @@ private struct MapSurface: UIViewRepresentable {
         private var renderedMap: IndoorMap?
         private var renderedFloorID: UUID?
         private var renderedHighlightID: UUID?
+        private var renderedFocusTrigger = 0
         private var animatesPendingCamera = false
         private var viewportInsets = UIEdgeInsets.zero
         private var pendingCameraRect: MKMapRect?
@@ -157,10 +164,13 @@ private struct MapSurface: UIViewRepresentable {
             let mapChanged = renderedMap != surface.map
             let floorChanged = renderedFloorID != surface.floor?.id
             let highlightChanged = renderedHighlightID != surface.highlightedUnit?.sourceID
-            if mapChanged || floorChanged || highlightChanged {
-                render(surface, in: view)
+            let focusTriggered = renderedFocusTrigger != surface.focusTrigger
+            if mapChanged || floorChanged || highlightChanged || focusTriggered {
+                if mapChanged || floorChanged || highlightChanged {
+                    render(surface, in: view)
+                }
                 if mapChanged { applyCameraLimits(for: surface.map, in: view) }
-                if let unit = surface.highlightedUnit, highlightChanged || mapChanged {
+                if let unit = surface.highlightedUnit, highlightChanged || mapChanged || focusTriggered {
                     // 이미 보던 지도면 강조한 공간으로 부드럽게 옮긴다.
                     pendingCameraRect = Self.focusRect(for: unit)
                     animatesPendingCamera = renderedMap != nil
@@ -172,6 +182,7 @@ private struct MapSurface: UIViewRepresentable {
                 renderedMap = surface.map
                 renderedFloorID = surface.floor?.id
                 renderedHighlightID = surface.highlightedUnit?.sourceID
+                renderedFocusTrigger = surface.focusTrigger
                 view.setNeedsLayout()
             }
             annotations.update(surface.markers, in: view)

@@ -16,6 +16,7 @@ struct MapHomeFeatureTests {
         await store.send(.showBooth(game)) {
             $0.isSearchFocused = false
             $0.focusedGame = game
+            $0.focusRevision = 1
         }
         await store.send(.clearFocusButtonTapped) {
             $0.focusedGame = nil
@@ -56,6 +57,7 @@ struct MapHomeFeatureTests {
             $0.query = ""
             $0.isSearchFocused = false
             $0.focusedGame = game
+            $0.focusRevision = 1
         }
         #expect(!store.state.visitLog.isVisited(game))
     }
@@ -77,7 +79,23 @@ struct MapHomeFeatureTests {
         await store.send(\.detail.showOnMapButtonTapped)
         await store.receive(\.detail.delegate.showOnMapRequested) {
             $0.detail = nil
+            $0.focusRevision = 1
         }
         #expect(!store.state.visitLog.isVisited(game))
+    }
+
+    @Test func 다른_탭에서_부스를_보여줄_때_남아_있던_검색어를_비우고_같은_부스도_다시_초점을_맞춘다() async {
+        var state = MapHomeFeature.State()
+        state.query = "경계"
+        let store = TestStore(initialState: state) { MapHomeFeature() }
+
+        await store.send(.showBooth(game)) {
+            $0.query = ""
+            $0.focusedGame = game
+            $0.focusRevision = 1
+        }
+        await store.send(.showBooth(game)) {
+            $0.focusRevision = 2
+        }
     }
 }

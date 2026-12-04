@@ -19,7 +19,10 @@ struct AppFeatureTests {
         state.selectedTab = .scan
         let store = TestStore(initialState: state) { AppFeature() }
         await store.send(.scan(.delegate(.showOnMapRequested(game)))) { $0.selectedTab = .map }
-        await store.receive(\.map.showBooth) { $0.map.focusedGame = game }
+        await store.receive(\.map.showBooth) {
+            $0.map.focusedGame = game
+            $0.map.focusRevision = 1
+        }
     }
 
     @Test func 나의_기록에서_지도_보기를_요청해도_지도_탭으로_옮긴다() async {
@@ -27,6 +30,9 @@ struct AppFeatureTests {
         state.selectedTab = .records
         let store = TestStore(initialState: state) { AppFeature() }
         await store.send(.records(.delegate(.showOnMapRequested(game)))) { $0.selectedTab = .map }
-        await store.receive(\.map.showBooth) { $0.map.focusedGame = game }
+        await store.receive(\.map.showBooth) {
+            $0.map.focusedGame = game
+            $0.map.focusRevision = 1
+        }
     }
 }

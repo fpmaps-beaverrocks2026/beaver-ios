@@ -16,6 +16,8 @@ struct MapHomeFeature {
         var isSearchFocused = false
         /// 지도에서 보여주는 부스. 강조 표시와 위쪽 안내 카드에 쓴다.
         var focusedGame: CatalogGame?
+        /// 같은 부스를 다시 고를 때도 지도 카메라를 옮기기 위한 요청 번호.
+        var focusRevision = 0
         /// 안내 카드로 연 부스 상세.
         @Presents var detail: GameDetailFeature.State?
         /// 방문 기록 (검색 결과의 방문 표시).
@@ -28,7 +30,7 @@ struct MapHomeFeature {
 
         /// 검색 결과. 검색어가 비어 있으면 목록을 띄우지 않는다.
         var searchResults: [CatalogGame] {
-            guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
+            guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
             return Catalog.bundled.games.searched(query)
         }
     }
@@ -66,14 +68,11 @@ struct MapHomeFeature {
                 return .send(.searchResultSelected(first))
 
             case let .searchResultSelected(game):
-                state.query = ""
-                state.isSearchFocused = false
-                state.focusedGame = game
+                focus(game, in: &state)
                 return .none
 
             case let .showBooth(game):
-                state.isSearchFocused = false
-                state.focusedGame = game
+                focus(game, in: &state)
                 return .none
 
             case .focusCardTapped:
@@ -85,10 +84,10 @@ struct MapHomeFeature {
                 state.focusedGame = nil
                 return .none
 
-            // 이미 지도 위에 있으므로 상세만 닫고 그 부스를 보여준다.
+            // 이미 지도 위에 있으므로 상세만 닫고 그 부스로 카메라를 맞춘다.
             case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
                 state.detail = nil
-                state.focusedGame = game
+                focus(game, in: &state)
                 return .none
 
             case .detail:
@@ -98,5 +97,13 @@ struct MapHomeFeature {
         .ifLet(\.$detail, action: \.detail) {
             GameDetailFeature()
         }
+    }
+
+    /// 검색어를 비우고 키보드를 내린 뒤 해당 부스를 지도에서 강조하고 카메라 이동을 요청한다.
+    private func focus(_ game: CatalogGame, in state: inout State) {
+        state.query = ""
+        state.isSearchFocused = false
+        state.focusedGame = game
+        state.focusRevision &+= 1
     }
 }

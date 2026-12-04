@@ -21,7 +21,8 @@ struct MapHomeView: View {
                     bottom: insets.bottom,
                     right: 0
                 ),
-                highlightedUnitID: store.focusedUnitID
+                highlightedUnitID: store.focusedUnitID,
+                focusTrigger: store.focusRevision
             )
             // 검색창 바깥(지도)을 누르면 키보드를 내린다. 지도 자체의 탭·이동은 그대로 둔다.
             .simultaneousGesture(TapGesture().onEnded { store.send(.mapTapped) }, isEnabled: store.isSearchFocused)

@@ -23,4 +23,18 @@ struct CatalogTests {
         let withUnit = try JSONDecoder().decode(CatalogGame.self, from: Data((base + #", "unitId": "abc"}"#).utf8))
         #expect(withUnit.unitId == "abc")
     }
+
+    @Test func 숫자가_섞인_팀_이름과_현장_별칭으로도_검색된다() {
+        let games = Catalog.bundled.games
+        #expect(games.searched("1") == [games[0]])
+        #expect(games.searched("508").map(\.no) == [41])
+
+        let aliased = CatalogGame(
+            no: 1, titleKo: "원래 제목", titleEn: "Original",
+            teamKo: "팀", teamEn: "Team", country: "한국", platform: "PC",
+            genres: [], coreKo: "", descKo: "", youtubeId: nil,
+            childFriendly: true, art: "art-001.jpg", aliases: ["현장약칭"]
+        )
+        #expect([aliased].searched("현장약칭") == [aliased])
+    }
 }
