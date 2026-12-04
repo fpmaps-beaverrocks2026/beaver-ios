@@ -67,7 +67,7 @@ struct MyRecordsView: View {
                 ContentUnavailableView {
                     Label("아직 방문한 부스가 없어요", systemImage: "camera")
                 } description: {
-                    Text("평론 탭에서 부스 간판을 찍으면\n방문이 자동으로 기록돼요.")
+                    Text("간판 스캔 탭에서 부스 간판을 찍으면\n방문이 자동으로 기록돼요.")
                 }
             } else {
                 visitedList(visited)
@@ -129,7 +129,7 @@ private struct ProgressCardView: View {
                 if let last {
                     Text("마지막 방문 \(last.date.formatted(date: .omitted, time: .shortened)) · 부스 \(last.game.booth) \(last.game.titleKo)")
                 } else {
-                    Text("평론 탭에서 간판을 찍으면 첫 스탬프가 찍혀요.")
+                    Text("간판 스캔 탭에서 간판을 찍으면 첫 스탬프가 찍혀요.")
                 }
             }
             .beaverTypography(.caption1)

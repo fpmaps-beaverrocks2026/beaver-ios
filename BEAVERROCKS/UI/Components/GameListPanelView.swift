@@ -12,19 +12,25 @@ struct GameListPanelView<Item, Trailing: View>: View {
     /// 줄 오른쪽에 붙일 보조 표시 (화살표, 방문 시각 등).
     @ViewBuilder var trailing: (Item) -> Trailing
 
+    private struct Row: Identifiable {
+        let index: Int
+        let item: Item
+        let id: CatalogGame.ID
+    }
+
     var body: some View {
+        let rows = items.enumerated().map { Row(index: $0.offset, item: $0.element, id: game($0.element).id) }
         LazyVStack(spacing: 0) {
-            ForEach(items.indices, id: \.self) { index in
-                let item = items[index]
-                if index > 0 {
+            ForEach(rows) { row in
+                if row.index > 0 {
                     BeaverUI.ColorPrimitive.Grayscale._800
                         .frame(height: 1)
                         .padding(.leading, 14 + Theme.listThumbnail + 14)
                 }
                 Button {
-                    onSelect(game(item))
+                    onSelect(game(row.item))
                 } label: {
-                    GameRowView(game: game(item)) { trailing(item) }
+                    GameRowView(game: game(row.item)) { trailing(row.item) }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
                         .contentShape(.rect)
