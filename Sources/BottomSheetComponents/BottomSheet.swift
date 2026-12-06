@@ -59,7 +59,8 @@ public struct BottomSheet<Content: View>: View {
         }
         .padding(.bottom, inset)
         .frame(maxWidth: .infinity)
-        .frame(height: max(24, isExpanded ? max(collapsedHeight, expandedHeight) : collapsedHeight) + inset)
+        // 내용이 창보다 길면 손잡이와 윗부분은 남기고 아래만 가립니다.
+        .frame(height: max(24, isExpanded ? max(collapsedHeight, expandedHeight) : collapsedHeight) + inset, alignment: .top)
         .clipShape(shape)
         .glassEffect(.regular.tint(.black.opacity(0.45)), in: shape)
         .contentShape(.rect)
