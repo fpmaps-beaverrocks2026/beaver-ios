@@ -8,6 +8,7 @@ let package = Package(
         .library(name: "IndoorMapComponents", targets: ["IndoorMapComponents"]),
         .library(name: "BottomSheetComponents", targets: ["BottomSheetComponents"]),
         .library(name: "BeaverDesignSystem", targets: ["BeaverDesignSystem"]),
+        .library(name: "HomeFeature", targets: ["HomeFeature"]),
     ],
     targets: [
         .target(
@@ -19,5 +20,10 @@ let package = Package(
         ),
         .target(name: "BottomSheetComponents"),
         .target(name: "BeaverDesignSystem"),
+        .target(
+            name: "HomeFeature",
+            dependencies: ["IndoorMapComponents", "BottomSheetComponents", "BeaverDesignSystem"],
+            resources: [.process("Resources")]
+        ),
     ]
 )

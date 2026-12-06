@@ -41,6 +41,7 @@
 			packageProductDependencies = (
 				BEA000000000000000000010 /* IndoorMapComponents */,
 				BEA000000000000000000012 /* BeaverDesignSystem */,
+				BEA000000000000000000016 /* HomeFeature */,
 			);
 			productName = BoothReviewDemo;
 			productReference = BEA000000000000000000001 /* BoothReviewDemo.app */;
@@ -116,6 +117,7 @@
 			files = (
 				BEA000000000000000000013 /* IndoorMapComponents in Frameworks */,
 				BEA000000000000000000015 /* BeaverDesignSystem in Frameworks */,
+				BEA000000000000000000017 /* HomeFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -133,8 +135,14 @@
 			package = BEA00000000000000000000F /* XCLocalSwiftPackageReference ".." */;
 			productName = BeaverDesignSystem;
 		};
+		BEA000000000000000000016 /* HomeFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BEA00000000000000000000F /* XCLocalSwiftPackageReference ".." */;
+			productName = HomeFeature;
+		};
 		BEA000000000000000000013 /* IndoorMapComponents in Frameworks */ = {isa = PBXBuildFile; productRef = BEA000000000000000000010 /* IndoorMapComponents */; };
 		BEA000000000000000000015 /* BeaverDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BEA000000000000000000012 /* BeaverDesignSystem */; };
+		BEA000000000000000000017 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BEA000000000000000000016 /* HomeFeature */; };
 	};
 	rootObject = BEA000000000000000000009 /* Project */;
 }
