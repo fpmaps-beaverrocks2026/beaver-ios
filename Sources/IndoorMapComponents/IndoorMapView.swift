@@ -23,6 +23,7 @@ public struct IndoorMapView: View {
     private let viewportInsets: UIEdgeInsets
     private let highlightedUnitID: UUID?
     private let focusTrigger: Int
+    private let zoomRequest: IndoorMapZoomRequest
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
     /// 미리 준비한 지도와 현재 찜 목록을 넘깁니다.
@@ -42,6 +43,7 @@ public struct IndoorMapView: View {
         viewportInsets: UIEdgeInsets = .zero,
         highlightedUnitID: UUID? = nil,
         focusTrigger: Int = 0,
+        zoomRequest: IndoorMapZoomRequest = .none,
         onSelectFavoriteItems: @escaping (Set<String>) -> Void = { _ in }
     ) {
         self.init(
@@ -53,6 +55,7 @@ public struct IndoorMapView: View {
             viewportInsets: viewportInsets,
             highlightedUnitID: highlightedUnitID,
             focusTrigger: focusTrigger,
+            zoomRequest: zoomRequest,
             onSelectFavorite: { onSelectFavoriteItems($0.favoriteIDs) }
         )
     }
@@ -69,6 +72,7 @@ public struct IndoorMapView: View {
         viewportInsets: UIEdgeInsets = .zero,
         highlightedUnitID: UUID? = nil,
         focusTrigger: Int = 0,
+        zoomRequest: IndoorMapZoomRequest = .none,
         onSelectFavorite: @escaping (IndoorMapMarker) -> Void = { _ in }
     ) {
         self.map = map
@@ -79,6 +83,7 @@ public struct IndoorMapView: View {
         self.viewportInsets = viewportInsets
         self.highlightedUnitID = highlightedUnitID
         self.focusTrigger = focusTrigger
+        self.zoomRequest = zoomRequest
         self.onSelectFavorite = onSelectFavorite
     }
 
@@ -95,7 +100,8 @@ public struct IndoorMapView: View {
                 && (marker.kind != .favorite || !hiddenFavoriteMarkerIDs.contains(marker.id))
         }
         MapSurface(map: map, floor: floor, markers: visibleMarkers, highlightedUnit: highlightedUnit,
-                   focusTrigger: focusTrigger, viewportInsets: viewportInsets, onSelectFavorite: onSelectFavorite)
+                   focusTrigger: focusTrigger, zoomRequest: zoomRequest, viewportInsets: viewportInsets,
+                   onSelectFavorite: onSelectFavorite)
     }
 }
 
@@ -106,6 +112,7 @@ private struct MapSurface: UIViewRepresentable {
     let markers: [IndoorMapMarker]
     let highlightedUnit: IndoorMapElement?
     let focusTrigger: Int
+    let zoomRequest: IndoorMapZoomRequest
     let viewportInsets: UIEdgeInsets
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -152,6 +159,7 @@ private struct MapSurface: UIViewRepresentable {
         private var renderedFloorID: UUID?
         private var renderedHighlightID: UUID?
         private var renderedFocusTrigger = 0
+        private var renderedZoomRequestID = IndoorMapZoomRequest.none.id
         private var animatesPendingCamera = false
         private var viewportInsets = UIEdgeInsets.zero
         private var pendingCameraRect: MKMapRect?
@@ -184,6 +192,13 @@ private struct MapSurface: UIViewRepresentable {
                 renderedHighlightID = surface.highlightedUnit?.sourceID
                 renderedFocusTrigger = surface.focusTrigger
                 view.setNeedsLayout()
+            }
+            if surface.zoomRequest.id != renderedZoomRequestID {
+                renderedZoomRequestID = surface.zoomRequest.id
+                // 카메라 거리를 배율만큼 줄이거나 늘린다 (확대 범위 제한은 지도가 지킨다).
+                let camera = view.camera.copy() as! MKMapCamera
+                camera.centerCoordinateDistance /= max(surface.zoomRequest.scale, 0.01)
+                view.setCamera(camera, animated: true)
             }
             annotations.update(surface.markers, in: view)
         }
