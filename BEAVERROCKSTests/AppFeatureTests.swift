@@ -35,4 +35,11 @@ struct AppFeatureTests {
             $0.map.focusRevision = 1
         }
     }
+
+    @Test func 스캔에서_홈으로_돌아가면_지도_탭으로_옮긴다() async {
+        var state = AppFeature.State()
+        state.selectedTab = .scan
+        let store = TestStore(initialState: state) { AppFeature() }
+        await store.send(.scan(.delegate(.homeRequested))) { $0.selectedTab = .map }
+    }
 }

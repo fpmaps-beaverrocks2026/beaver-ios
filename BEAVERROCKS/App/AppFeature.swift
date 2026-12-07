@@ -48,6 +48,9 @@ struct AppFeature {
                  let .records(.delegate(.showOnMapRequested(game))):
                 state.selectedTab = .map
                 return .send(.map(.showBooth(game)))
+            case .scan(.delegate(.homeRequested)):
+                state.selectedTab = .map
+                return .none
             case .map, .scan, .records:
                 return .none
             }

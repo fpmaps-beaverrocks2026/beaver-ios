@@ -3,10 +3,10 @@ import CoreGraphics
 import Foundation
 import UIKit
 
-/// 간판 스캔. 카메라로 부스 간판을 비추면 간판 위치를 추적하고, 간판 하나만 잡혔을 때
-/// 「간판으로 부스 찾기」로 그 부스를 확정한다. 결과는 자동으로 띄우지 않는다.
+/// 간판 스캔. 카메라로 부스 간판을 비추면 간판 위치를 추적하고, 간판 하나만 잡혔을 때 부스 카드를 띄운다.
+/// 카드의 「여기서 출발」은 지도에서 그 부스를 보여주고, 카드를 누르면 그 부스로 확정한다. 결과는 자동으로 띄우지 않는다.
 ///
-/// 방문 기록 규칙: 버튼으로 확정하거나 후보를 고르면 방문으로 기록한다.
+/// 방문 기록 규칙: 카드로 확정하거나 「여기서 출발」을 누르거나 후보를 고르면 방문으로 기록한다.
 /// 결과 시트의 「부스 정보 보기」, 목록 검색으로 연 부스는 기록하지 않는다.
 @Reducer
 struct ScanFeature {
@@ -95,8 +95,12 @@ struct ScanFeature {
         case sceneEnteredBackground
         /// 카메라 Client가 보낸 사건.
         case scanEvent(ScanEvent)
-        /// 「간판으로 부스 찾기」.
+        /// 「간판으로 부스 찾기」 (잡힌 부스 카드를 눌렀을 때).
         case findBoothButtonTapped
+        /// 잡힌 부스 카드의 「여기서 출발」. 방문으로 기록하고 지도에서 그 부스를 보여준다.
+        case startHereButtonTapped
+        /// 「홈으로 돌아가기」.
+        case homeButtonTapped
         /// 다시 스캔 · 다시 찍기.
         case restartButtonTapped
         /// 확대 배율을 골랐을 때.
@@ -123,8 +127,10 @@ struct ScanFeature {
         /// 부모가 처리할 일.
         @CasePathable
         enum Delegate: Equatable {
-            /// 부스 상세의 「지도에서 이 부스 보기」.
+            /// 부스 상세의 「부스 찾아가기」, 스캔 카드의 「여기서 출발」.
             case showOnMapRequested(CatalogGame)
+            /// 「홈으로 돌아가기」. 지도 탭으로 옮긴다.
+            case homeRequested
         }
     }
 
@@ -186,6 +192,16 @@ struct ScanFeature {
                 let now = now
                 state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
                 return .none
+
+            case .startHereButtonTapped:
+                guard let game = state.soloGame else { return .none }
+                // 스캔으로 찾은 것이므로 방문으로 기록한다.
+                let now = now
+                state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+                return .send(.delegate(.showOnMapRequested(game)))
+
+            case .homeButtonTapped:
+                return .send(.delegate(.homeRequested))
 
             case .restartButtonTapped:
                 state.signs = []
