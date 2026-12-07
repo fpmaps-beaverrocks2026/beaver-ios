@@ -66,6 +66,17 @@ struct GameDetailFeatureTests {
         #expect(store.state.visitLog.visitDate(of: game) == now)
     }
 
+    @Test func 소개_영상은_앱_안에서_재생한다() async throws {
+        let withVideo = try #require(Catalog.bundled.games.first { $0.youtubeId != nil })
+        let store = TestStore(initialState: GameDetailFeature.State(game: withVideo)) {
+            GameDetailFeature()
+        }
+        await store.send(.videoButtonTapped) {
+            $0.isPlayingVideo = true
+        }
+        #expect(store.state.videoURL?.absoluteString.contains("youtube.com/embed/") == true)
+    }
+
     @Test func 탭을_고르면_고른_탭이_바뀐다() async {
         let store = TestStore(initialState: GameDetailFeature.State(game: game)) {
             GameDetailFeature()

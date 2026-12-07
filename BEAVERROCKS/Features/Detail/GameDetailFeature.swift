@@ -32,6 +32,8 @@ struct GameDetailFeature {
         var reviewList: ReviewListFeature.State
         /// 평론 작성 화면.
         @Presents var reviewEditor: ReviewEditorFeature.State?
+        /// 게임 안내 탭에서 소개 영상을 재생 중인지 (썸네일을 누르면 그 자리에서 재생한다).
+        var isPlayingVideo = false
         /// 잠깐 띄우는 알림 (평론 등록).
         var toastMessage: String?
         /// 방문 여부 · 방문 순서를 읽는다.
@@ -45,9 +47,11 @@ struct GameDetailFeature {
             self.reviewList = ReviewListFeature.State(game: game)
         }
 
-        /// 게임 소개 영상 주소. 카탈로그에 YouTube ID가 없으면 nil.
+        /// 게임 소개 영상을 화면 안에서 재생하는 주소. 카탈로그에 YouTube ID가 없으면 nil.
         var videoURL: URL? {
-            game.youtubeId.flatMap { URL(string: "https://www.youtube.com/watch?v=\($0)") }
+            game.youtubeId.flatMap {
+                URL(string: "https://www.youtube.com/embed/\($0)?playsinline=1&autoplay=1&rel=0&modestbranding=1")
+            }
         }
 
         /// 이 부스에 남긴 내 평론.
@@ -80,7 +84,6 @@ struct GameDetailFeature {
     }
 
     @Dependency(\.dismiss) var dismiss
-    @Dependency(\.openURL) var openURL
     @Dependency(\.continuousClock) var clock
     @Dependency(\.date.now) var now
 
@@ -113,8 +116,9 @@ struct GameDetailFeature {
             case .showOnMapButtonTapped:
                 return .send(.delegate(.showOnMapRequested(state.game)))
             case .videoButtonTapped:
-                guard let url = state.videoURL else { return .none }
-                return .run { _ in await openURL(url) }
+                guard state.videoURL != nil else { return .none }
+                state.isPlayingVideo = true
+                return .none
             case .reviewEditor(.presented(.delegate(.submitted))):
                 state.toastMessage = "평론을 등록했어요"
                 return .run { [clock] send in

@@ -142,22 +142,28 @@ struct GameDetailView: View {
         }
     }
 
-    /// 소개 영상 썸네일. 누르면 YouTube에서 연다.
+    /// 소개 영상. 썸네일을 누르면 그 자리에서 재생한다.
+    @ViewBuilder
     private var video: some View {
-        Button {
-            store.send(.videoButtonTapped)
-        } label: {
-            GameArtBackgroundView(art: game.art)
-                .overlay { Color.black.opacity(0.35) }
-                .overlay {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 28))
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                }
-                .contentShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
+        if store.isPlayingVideo, let url = store.videoURL {
+            InlineVideoPlayerView(url: url)
+                .accessibilityLabel("게임 소개 영상")
+        } else {
+            Button {
+                store.send(.videoButtonTapped)
+            } label: {
+                GameArtBackgroundView(art: game.art)
+                    .overlay { Color.black.opacity(0.35) }
+                    .overlay {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 28))
+                            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                    }
+                    .contentShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("게임 소개 영상 재생")
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("게임 소개 영상 재생")
     }
 
     private func sectionTitle(_ title: String) -> some View {
