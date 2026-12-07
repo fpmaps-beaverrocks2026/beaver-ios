@@ -28,6 +28,8 @@ struct GameArtThumbnailView: View {
             }
             .frame(width: size, height: size)
             .clipShape(.rect(cornerRadius: radius))
+            // 넘친 그림이 이웃 줄의 누르는 영역을 가리지 않게 한다.
+            .contentShape(.rect(cornerRadius: radius))
             .accessibilityHidden(true)
             .task(id: art) {
                 let pixels = CGSize(width: size * displayScale * 1.6, height: size * displayScale)
