@@ -41,7 +41,7 @@ struct ScannerStageView: View {
     @ViewBuilder
     private var content: some View {
         if showsPreview {
-            CameraPreview(session: CameraService.shared.session)
+            CameraPreview()
         } else {
             Image(systemName: "camera.fill")
                 .font(.system(size: 44))

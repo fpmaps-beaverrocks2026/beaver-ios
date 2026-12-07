@@ -30,6 +30,7 @@ private final class BeaverRocksAppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         if !isTesting {
             FirestoreReviewService.shared.configureAtLaunch()
+            CameraScanEngine.prewarm()
         }
         return true
     }
