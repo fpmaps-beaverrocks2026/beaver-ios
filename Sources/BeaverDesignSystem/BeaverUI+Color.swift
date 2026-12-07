@@ -24,15 +24,17 @@ extension BeaverUI {
             public static let black = Color(beaverHex: 0x000000)
         }
 
+        /// 주요 강조색(빨강). 버튼, 별점, 선택된 칩에 쓴다.
         public enum Primary {
-            public static let _100 = Color(beaverHex: 0xF7FDCE)
-            public static let _200 = Color(beaverHex: 0xEEFA9E)
-            public static let _300 = Color(beaverHex: 0xE6F86D)
-            public static let _500 = Color(beaverHex: 0xDDF53C)
-            public static let _600 = Color(beaverHex: 0xC5E300)
-            public static let _700 = Color(beaverHex: 0xBBCE3A)
-            public static let _800 = Color(beaverHex: 0x99A738)
-            public static let _900 = Color(beaverHex: 0x778137)
+            public static let _100 = Color(beaverHex: 0xFDE6E7)
+            public static let _200 = Color(beaverHex: 0xFAB8BB)
+            public static let _300 = Color(beaverHex: 0xF5737A)
+            public static let _400 = Color(beaverHex: 0xF0454E)
+            public static let _500 = Color(beaverHex: 0xE50914)
+            public static let _600 = Color(beaverHex: 0xC70811)
+            public static let _700 = Color(beaverHex: 0x9E060E)
+            public static let _800 = Color(beaverHex: 0x6E040A)
+            public static let _900 = Color(beaverHex: 0x450307)
         }
     }
 
@@ -87,7 +89,15 @@ extension BeaverUI {
 
         public enum Button {
             public static let primaryBackground = ColorToken.primaryLight
-            public static let primaryText = Gray._800
+            /// 주요 버튼 배경 그라데이션 (위 → 아래로 밝아진다).
+            public static let primaryGradient = LinearGradient(
+                colors: [Color(beaverHex: 0xDB0D17), Color(beaverHex: 0xF9525A)], startPoint: .top, endPoint: .bottom)
+            /// 보조 버튼 배경 그라데이션 (「방문했어요」).
+            public static let secondaryGradient = LinearGradient(
+                colors: [Color(beaverHex: 0x4D4D4D), Color(beaverHex: 0x464646)], startPoint: .top, endPoint: .bottom)
+            /// 보조 버튼 글자 (Hi-Fi #C2C2C2).
+            public static let secondaryText = Color(beaverHex: 0xC2C2C2)
+            public static let primaryText = Gray._0
             public static let primaryBacking = Gray._0
             public static let neutralBackground = Gray._700
             public static let neutralText = ColorToken.neutralPrimary
@@ -108,6 +118,48 @@ extension BeaverUI {
 
         public enum Chip {
             public static let neutralBackground = Gray._900
+            /// 고르지 않은 필터 칩 바탕 (Hi-Fi #3B3B3D, 85%).
+            public static let filterBackground = Color(beaverHex: 0x3B3B3D).opacity(0.85)
+            /// 고른 필터 칩 바탕 (Hi-Fi #5B1D1E, 85%)과 글자.
+            public static let selectedBackground = Color(beaverHex: 0x5B1D1E).opacity(0.85)
+            public static let selectedText = Primary._500
+        }
+
+        /// 카드, 시트, 탭처럼 바탕 위에 겹쳐 놓는 면의 색.
+        public enum Surface {
+            /// 화면 바탕 (Hi-Fi #141414).
+            public static let background = Color(beaverHex: 0x141414)
+            /// 평론 카드처럼 바탕 위에 놓이는 카드 (Hi-Fi #282828).
+            public static let card = Color(beaverHex: 0x282828)
+            /// 지도 위 아래쪽 시트 (Hi-Fi #242424, 80%. 아래 지도가 흐리게 비친다).
+            public static let sheet = Gray._900.opacity(0.8)
+            /// 시트 손잡이 (Hi-Fi #2A2A2A).
+            public static let sheetHandle = Color(beaverHex: 0x2A2A2A)
+            /// 시트 안의 구분 토글 바탕 (Hi-Fi #3B3B3F, 85%).
+            public static let segmentTrack = Color(beaverHex: 0x3B3B3F).opacity(0.85)
+            /// 구분 토글에서 고른 칸 (Hi-Fi #747476, 90%).
+            public static let segmentThumb = Color(beaverHex: 0x747476).opacity(0.9)
+            /// 테두리만 있는 목록 줄의 선 (Hi-Fi #5B5B5B).
+            public static let outline = Color(beaverHex: 0x5B5B5B)
+            /// 「방문했어요」처럼 덜 강조한 버튼 바탕 (Hi-Fi #494949).
+            public static let secondaryButton = Color(beaverHex: 0x494949)
+        }
+
+        /// 제목, 본문, 보조 설명 글자 색.
+        public enum Text {
+            public static let primary = Gray._25
+            /// 보조 글자 (Hi-Fi #C2C2C2).
+            public static let secondary = Color(beaverHex: 0xC2C2C2)
+            /// 고르지 않은 탭처럼 흐린 글자 (Hi-Fi #5F5F5F).
+            public static let tertiary = Color(beaverHex: 0x5F5F5F)
+        }
+
+        /// 별점 색.
+        public enum Rating {
+            /// 채운 별 (Hi-Fi #F24B50).
+            public static let filled = Color(beaverHex: 0xF24B50)
+            /// 빈 별 (Hi-Fi #454545).
+            public static let empty = Color(beaverHex: 0x454545)
         }
 
         public enum BookSticker {
@@ -128,7 +180,7 @@ extension BeaverUI {
 
         public static let recommendationBackground = Primary._600.opacity(0.6)
 
-        public static let accent = Color(red: 0.88, green: 0.95, blue: 0.19)
+        public static let accent = Primary._500
 
         public enum Field {
             public static let background = Gray._900

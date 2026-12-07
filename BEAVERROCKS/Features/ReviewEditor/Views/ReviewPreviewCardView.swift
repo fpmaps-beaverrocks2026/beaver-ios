@@ -54,7 +54,7 @@ struct ReviewPreviewCardView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 걸작 · 호평은 주요색(라임), 보통은 밝은 회색, 혹평은 어두운 회색 박스.
+    /// 걸작 · 호평은 주요색(빨강), 보통은 밝은 회색, 혹평은 어두운 회색 박스.
     private var scoreBackground: Color {
         switch grade {
         case .masterpiece, .acclaimed: BeaverUI.ColorToken.primaryLight
@@ -63,7 +63,7 @@ struct ReviewPreviewCardView: View {
         }
     }
 
-    /// 라임 · 밝은 박스 위 글자는 어두운 색, 어두운 박스 위 글자는 밝은 색.
+    /// 주요색 박스 위 글자는 흰색, 밝은 박스 위 글자는 어두운 색, 어두운 박스 위 글자는 밝은 색.
     private var scoreForeground: Color {
         switch grade {
         case .masterpiece, .acclaimed: BeaverUI.ColorToken.Button.primaryText

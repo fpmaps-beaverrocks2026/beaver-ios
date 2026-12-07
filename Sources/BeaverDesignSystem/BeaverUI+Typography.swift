@@ -113,6 +113,19 @@ extension BeaverUI {
         public static let shelfHeading = Self(style: .medium, size: FontSize._20,
             lineHeight: LineHeight._20, letterSpacing: LetterSpacing._20, relativeTo: .title3)
 
+        /// 굵기와 줄 간격은 두고 글자 크기만 바꿉니다 (줄 높이는 같은 비율로 바뀝니다).
+        public func size(_ newSize: CGFloat) -> Self {
+            let ratio = newSize / size
+            return Self(style: style, size: newSize, lineHeight: lineHeight * ratio,
+                        letterSpacing: letterSpacing * ratio, relativeTo: relativeTo)
+        }
+
+        /// 줄 높이만 바꿉니다 (예: 시안처럼 촘촘한 본문).
+        public func lineHeight(_ newLineHeight: CGFloat) -> Self {
+            Self(style: style, size: size, lineHeight: newLineHeight,
+                 letterSpacing: letterSpacing, relativeTo: relativeTo)
+        }
+
         /// 현재 크기와 간격을 유지하면서 글자 굵기를 바꿉니다.
         public func weight(_ style: FontStyle) -> Self {
             Self(style: style, size: size, lineHeight: lineHeight,
