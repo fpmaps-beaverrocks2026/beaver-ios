@@ -7,6 +7,7 @@ struct ReviewPreviewCardView: View {
     let grade: ReviewGrade
     let text: String
     let tags: [ReviewTag]
+    var byline = "나 · 방금"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -22,7 +23,7 @@ struct ReviewPreviewCardView: View {
                     Text(grade.title)
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                    Text("나 · 방금 · \(grade.summary)")
+                    Text("\(byline) · \(grade.summary)")
                         .beaverTypography(.caption1)
                         .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
                 }

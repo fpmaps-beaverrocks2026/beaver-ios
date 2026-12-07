@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "boothReviews",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "gameNo", "order": "ASCENDING" },
+        { "fieldPath": "updatedAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

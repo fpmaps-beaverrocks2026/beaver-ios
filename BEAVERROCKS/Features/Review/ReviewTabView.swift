@@ -1,24 +1,138 @@
 import BeaverDesignSystem
+import ComposableArchitecture
 import SwiftUI
 
-/// 평론 탭. 평론은 부스 간판을 찍어 부스를 찾은 뒤 남기므로, 간판 스캔으로 안내한다.
 struct ReviewTabView: View {
-    /// 「간판 찍으러 가기」를 누르면 간판 스캔 탭으로 바꾼다.
     let onScan: () -> Void
+    @State private var store = Store(initialState: ReviewListFeature.State()) { ReviewListFeature() }
 
     var body: some View {
         NavigationStack {
-            ContentUnavailableView {
-                Label("부스 평론", systemImage: "pencil.tip")
-            } description: {
-                Text("부스 간판을 찍으면 그 부스에 평론을 남길 수 있어요.")
-            } actions: {
-                Button("간판 찍으러 가기") { onScan() }
-                    .primaryButton()
-                    .padding(.horizontal, BeaverUI.Spacing._24)
+            ReviewListView(store: store, onScan: onScan)
+                .navigationDestination(for: CatalogGame.self) { game in
+                    BoothReviewListView(game: game)
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("간판 찍으러 가기", systemImage: "camera", action: onScan)
+                            .labelStyle(.iconOnly)
+                    }
+                }
+        }
+    }
+}
+
+private struct BoothReviewListView: View {
+    @State private var store: StoreOf<ReviewListFeature>
+
+    init(game: CatalogGame) {
+        _store = State(initialValue: Store(initialState: ReviewListFeature.State(game: game)) { ReviewListFeature() })
+    }
+
+    var body: some View {
+        ReviewListView(store: store)
+    }
+}
+
+private struct ReviewListView: View {
+    let store: StoreOf<ReviewListFeature>
+    var onScan: (() -> Void)? = nil
+
+    var body: some View {
+        Group {
+            if store.reviews.isEmpty {
+                emptyState
+            } else {
+                reviewList
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(BeaverUI.ColorToken.neutralDark)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(BeaverUI.ColorToken.neutralDark)
+        .navigationTitle(store.game?.titleKo ?? "부스 평론")
+        .onAppear { store.send(.refresh) }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        if store.loadFailed {
+            ContentUnavailableView {
+                Label("평론을 불러오지 못했어요", systemImage: "exclamationmark.circle")
+            } actions: {
+                Button("다시 시도") { store.send(.refresh) }
+            }
+        } else if store.isLoading || !store.didLoad {
+            ProgressView("평론 불러오는 중")
+        } else {
+            ContentUnavailableView {
+                Label("아직 남긴 평론이 없어요", systemImage: "pencil.tip")
+            } actions: {
+                if let onScan {
+                    Button("간판 찍으러 가기", action: onScan)
+                        .primaryButton()
+                        .padding(.horizontal, BeaverUI.Spacing._24)
+                }
+            }
+        }
+    }
+
+    private var reviewList: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 16) {
+                ForEach(store.reviews) { published in
+                    let review = published.review
+                    VStack(alignment: .leading, spacing: 8) {
+                        if store.game == nil {
+                            boothTitle(for: review.gameNo)
+                        }
+                        ReviewPreviewCardView(
+                            score: review.score,
+                            grade: review.grade,
+                            text: review.text,
+                            tags: review.tags,
+                            byline: "익명 · \(review.date.formatted(.relative(presentation: .named)))"
+                        )
+                    }
+                }
+                if store.isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                } else {
+                    if store.loadFailed {
+                        Text("평론을 불러오지 못했어요")
+                            .beaverTypography(.caption1)
+                    }
+                    if store.nextCursor != nil {
+                        Button("평론 더 보기") { store.send(.loadMore) }
+                            .frame(maxWidth: .infinity)
+                    } else if store.loadFailed {
+                        Button("다시 시도") { store.send(.refresh) }
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .padding(BeaverUI.Spacing._24)
+        }
+        .refreshable {
+            // 새로 고침 도중 화면을 벗어나도 요청 결과로 로딩 상태를 정리한다.
+            await Task { await store.send(.refresh).finish() }.value
+        }
+    }
+
+    @ViewBuilder
+    private func boothTitle(for gameNo: Int) -> some View {
+        if let game = Catalog.bundled.games.first(where: { $0.no == gameNo }) {
+            NavigationLink(value: game) {
+                HStack {
+                    Text(game.titleKo)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .accessibilityHidden(true)
+                }
+            }
+            .beaverTypography(.body1.weight(.bold))
+        } else {
+            Text("\(gameNo)번 부스")
+                .beaverTypography(.body1.weight(.bold))
         }
     }
 }

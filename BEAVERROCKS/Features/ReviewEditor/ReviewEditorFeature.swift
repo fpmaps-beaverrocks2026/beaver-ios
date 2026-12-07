@@ -19,6 +19,8 @@ struct ReviewEditorFeature {
         var text = ""
         /// 고른 좋았던 점.
         var tags: Set<ReviewTag> = [.fun, .controls]
+        var isSubmitting = false
+        var submissionFailed = false
         /// 내가 남긴 평론. 같은 부스에 다시 쓰면 덮어쓴다.
         @Shared(.reviews) var reviews
 
@@ -43,7 +45,7 @@ struct ReviewEditorFeature {
 
         /// 앞뒤 공백을 뺀 글이 10자 이상일 때만 등록할 수 있다.
         var canSubmit: Bool {
-            text.trimmingCharacters(in: .whitespacesAndNewlines).count >= ReviewEditorFeature.minimumTextLength
+            !isSubmitting && text.trimmingCharacters(in: .whitespacesAndNewlines).count >= ReviewEditorFeature.minimumTextLength
         }
     }
 
@@ -52,6 +54,8 @@ struct ReviewEditorFeature {
         case closeButtonTapped
         case tagToggled(ReviewTag)
         case submitButtonTapped
+        case publishSucceeded(Review)
+        case publishFailed
         case delegate(Delegate)
 
         /// 부모가 처리할 일.
@@ -64,6 +68,7 @@ struct ReviewEditorFeature {
 
     @Dependency(\.dismiss) var dismiss
     @Dependency(\.date.now) var now
+    @Dependency(\.reviewClient) var reviewClient
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -82,6 +87,7 @@ struct ReviewEditorFeature {
                 return .none
 
             case .closeButtonTapped:
+                guard !state.isSubmitting else { return .none }
                 return .run { _ in await dismiss() }
 
             case let .tagToggled(tag):
@@ -101,11 +107,29 @@ struct ReviewEditorFeature {
                     tags: state.orderedTags,
                     date: now
                 )
+                state.isSubmitting = true
+                state.submissionFailed = false
+                return .run { send in
+                    do {
+                        try await reviewClient.publish(review)
+                        await send(.publishSucceeded(review))
+                    } catch {
+                        await send(.publishFailed)
+                    }
+                }
+
+            case let .publishSucceeded(review):
+                state.isSubmitting = false
                 state.$reviews.withLock { $0[id: review.id] = review }
                 return .run { send in
                     await send(.delegate(.submitted(review)))
                     await dismiss()
                 }
+
+            case .publishFailed:
+                state.isSubmitting = false
+                state.submissionFailed = true
+                return .none
 
             case .delegate:
                 return .none

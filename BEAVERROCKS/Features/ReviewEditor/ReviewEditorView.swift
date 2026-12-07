@@ -59,7 +59,19 @@ struct ReviewEditorView: View {
                         .disabled(!store.canSubmit)
                         .opacity(store.canSubmit ? 1 : 0.4)
                         .padding(.top, 32)
+
+                    if store.isSubmitting {
+                        ProgressView("평론 등록 중")
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 12)
+                    } else if store.submissionFailed {
+                        Text("평론을 등록하지 못했어요. 잠시 후 다시 시도해 주세요.")
+                            .beaverTypography(.caption1)
+                            .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                            .padding(.top, 12)
+                    }
                 }
+                .disabled(store.isSubmitting)
                 .padding(.horizontal, BeaverUI.Spacing._24)
                 .padding(.bottom, 32)
             }
@@ -70,10 +82,12 @@ struct ReviewEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(role: .close) { store.send(.closeButtonTapped) }
+                        .disabled(store.isSubmitting)
                 }
             }
             .tint(BeaverUI.ColorToken.neutralPrimary)
         }
+        .interactiveDismissDisabled(store.isSubmitting)
         .presentationBackground(BeaverUI.ColorToken.neutralDark)
     }
 

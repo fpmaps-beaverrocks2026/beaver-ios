@@ -71,9 +71,14 @@ struct ReviewEditorFeatureTests {
         } withDependencies: {
             $0.date.now = now
             $0.dismiss = DismissEffect { dismissed.setValue(true) }
+            $0.reviewClient.publish = { _ in }
         }
         let expected = Review(gameNo: game.no, score: 92, text: "손맛이 좋은 게임이에요", tags: [.fun, .controls], date: now)
         await store.send(.submitButtonTapped) {
+            $0.isSubmitting = true
+        }
+        await store.receive(\.publishSucceeded, expected) {
+            $0.isSubmitting = false
             $0.$reviews.withLock { $0 = [expected] }
         }
         await store.receive(\.delegate.submitted, expected)
@@ -98,12 +103,37 @@ struct ReviewEditorFeatureTests {
         } withDependencies: {
             $0.date.now = now
             $0.dismiss = DismissEffect {}
+            $0.reviewClient.publish = { _ in }
         }
         let updated = Review(gameNo: game.no, score: 80, text: old.text, tags: [.sound], date: now)
         await store.send(.submitButtonTapped) {
+            $0.isSubmitting = true
+        }
+        await store.receive(\.publishSucceeded, updated) {
+            $0.isSubmitting = false
             $0.$reviews.withLock { $0 = [updated] }
         }
         await store.receive(\.delegate.submitted, updated)
         #expect(reviews.count == 1)
+    }
+
+    @Test func 서버_등록이_실패하면_입력을_보존하고_다시_등록할_수_있다() async {
+        var state = ReviewEditorFeature.State(game: game)
+        state.text = "손맛이 좋은 게임이에요"
+        let store = TestStore(initialState: state) {
+            ReviewEditorFeature()
+        } withDependencies: {
+            $0.date.now = now
+            $0.reviewClient.publish = { _ in throw URLError(.notConnectedToInternet) }
+        }
+
+        await store.send(.submitButtonTapped) { $0.isSubmitting = true }
+        await store.receive(\.publishFailed) {
+            $0.isSubmitting = false
+            $0.submissionFailed = true
+        }
+        #expect(store.state.text == state.text)
+        #expect(store.state.canSubmit)
+        #expect(store.state.reviews[id: game.no] == nil)
     }
 }
