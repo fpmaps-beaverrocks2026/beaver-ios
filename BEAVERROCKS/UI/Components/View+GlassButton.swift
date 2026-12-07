@@ -2,7 +2,7 @@ import BeaverDesignSystem
 import SwiftUI
 
 extension View {
-    /// 주요 버튼 ("간판으로 부스 찾기", "이 부스 평론하기"). iOS 기본 `.glassProminent`에 BeaverUI 주요색(라임) 틴트와 어두운 글자, 가로 꽉 채움.
+    /// 주요 버튼 ("간판으로 부스 찾기", "이 부스 평론하기"). iOS 기본 `.glassProminent`에 BeaverUI 주요색(빨강) 틴트와 흰 글자, 가로 꽉 채움.
     func primaryButton() -> some View {
         self
             .buttonStyle(.glassProminent)

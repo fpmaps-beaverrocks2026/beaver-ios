@@ -9,6 +9,10 @@ import SwiftUI
 /// 미리보기가 뷰파인더를 꽉 채우므로 그 정사각형은 뷰파인더 가운데에 놓인다.
 struct ScannerStageView: View {
     let store: StoreOf<ScanFeature>
+    /// 뷰파인더 모서리. 화면을 꽉 채울 때는 0.
+    var cornerRadius: CGFloat = Theme.viewfinderRadius
+    /// 화면을 꽉 채울 때 상태 표시가 상태 바 · 내비게이션 바에 가리지 않게 띄울 여백.
+    var overlayInsets = EdgeInsets()
 
     /// 버튼으로 확정해 인식이 끝났는지 (체크와 「간판 인식 완료」 알약을 띄운다).
     private var isRecognized: Bool {
@@ -29,7 +33,7 @@ struct ScannerStageView: View {
                 overlays(in: proxy.size)
             }
         }
-        .clipShape(.rect(cornerRadius: Theme.viewfinderRadius))
+        .clipShape(.rect(cornerRadius: cornerRadius))
         .animation(.snappy, value: isRecognized)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(caption))
@@ -41,7 +45,7 @@ struct ScannerStageView: View {
     @ViewBuilder
     private var content: some View {
         if showsPreview {
-            CameraPreview(session: CameraService.shared.session)
+            CameraPreview()
         } else {
             Image(systemName: "camera.fill")
                 .font(.system(size: 44))
@@ -75,59 +79,19 @@ struct ScannerStageView: View {
 
     // MARK: - 뷰파인더 위 표시
 
-    /// 뷰파인더 가장자리에 겹치는 표시: 상태 알약 · 플래시 버튼 · 읽은 글자 · 안내 알약.
+    /// 뷰파인더 아래쪽에 겹치는 읽은 글자(디버그). 상태는 스캔 화면 제목 아래 문구와 결과 시트가 알려준다.
     private func overlays(in size: CGSize) -> some View {
         ZStack {
-            HStack(alignment: .top) {
-                // 확정하면 결과 시트가 아래를 덮으므로 완료 표시는 위에 둔다.
-                if isRecognized {
-                    GlassPillView(text: "간판 인식 완료", systemImage: "checkmark", tinted: true)
-                        .transition(.scale(scale: 0.8).combined(with: .opacity))
-                } else {
-                    GlassPillView(text: statusText, showsDot: store.isSearching)
-                }
-                Spacer()
-                if store.isRunning, showsPreview {
-                    flashButton
-                }
-            }
-            .padding(12)
-            .frame(maxHeight: .infinity, alignment: .top)
-
             VStack(spacing: 8) {
                 if store.showsOCR, !store.ocrLines.isEmpty {
                     OCRDebugView(lines: store.ocrLines)
                 }
-                if store.isSearching {
-                    GlassPillView(text: "간판 하나만 화면에 담아주세요")
-                        .transition(.opacity)
-                }
             }
             .padding(.horizontal, 12)
-            .padding(.bottom, 16)
+            .padding(.bottom, 16 + overlayInsets.bottom)
             .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .frame(width: size.width, height: size.height)
-    }
-
-    /// 켜지면 주요색(라임) `.glassProminent`, 꺼지면 `.glass`.
-    @ViewBuilder
-    private var flashButton: some View {
-        let button = Button {
-            store.send(.torchButtonTapped)
-        } label: {
-            Image(systemName: store.isTorchOn ? "bolt.fill" : "bolt.slash.fill")
-                .font(.system(size: 16))
-                .frame(width: 20, height: 20)
-        }
-        .buttonBorderShape(.circle)
-        .accessibilityLabel(store.isTorchOn ? "플래시 끄기" : "플래시 켜기")
-
-        if store.isTorchOn {
-            button.buttonStyle(.glassProminent).foregroundStyle(BeaverUI.ColorToken.Button.primaryText)
-        } else {
-            button.buttonStyle(.glass).foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-        }
     }
 
     /// 왼쪽 위 상태 알약 문구.

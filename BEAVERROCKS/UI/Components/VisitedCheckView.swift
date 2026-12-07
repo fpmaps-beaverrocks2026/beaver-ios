@@ -1,7 +1,7 @@
 import BeaverDesignSystem
 import SwiftUI
 
-/// 방문한 부스에 붙는 작은 주요색(라임) 체크.
+/// 방문한 부스에 붙는 작은 주요색(빨강) 체크.
 struct VisitedCheckView: View {
     /// 원 지름(pt). 체크 표시는 그 절반 크기.
     var size: CGFloat = 18

@@ -1,9 +1,23 @@
 import ComposableArchitecture
 import Foundation
 
-/// 부스 상세 (모달 시트). 상세 화면은 방문을 기록하지 않는다.
+/// 부스 상세. 대표 카드 · 게임 소개 아래에 「다른 비버들의 평론 · 내 평론 · 게임 안내」 탭을 둔다.
+/// 방문은 「방문했어요」 버튼을 눌렀을 때만 기록한다.
 @Reducer
 struct GameDetailFeature {
+    /// 상세 화면 가운데 탭.
+    nonisolated enum Tab: CaseIterable, Hashable, Sendable {
+        case othersReviews, myReview, gameInfo
+
+        var title: String {
+            switch self {
+            case .othersReviews: "다른 비버들의 평론"
+            case .myReview: "내 평론"
+            case .gameInfo: "게임 안내"
+            }
+        }
+    }
+
     @ObservableState
     struct State: Equatable {
         /// 보여줄 부스(게임).
@@ -12,8 +26,14 @@ struct GameDetailFeature {
         var matchPercent: Int?
         /// 긴 설명을 펼쳤는지.
         var showsFullDescription = false
+        /// 고른 탭.
+        var selectedTab = Tab.othersReviews
+        /// 다른 비버들이 이 부스에 남긴 평론.
+        var reviewList: ReviewListFeature.State
         /// 평론 작성 화면.
         @Presents var reviewEditor: ReviewEditorFeature.State?
+        /// 게임 안내 탭에서 소개 영상을 재생 중인지 (썸네일을 누르면 그 자리에서 재생한다).
+        var isPlayingVideo = false
         /// 잠깐 띄우는 알림 (평론 등록).
         var toastMessage: String?
         /// 방문 여부 · 방문 순서를 읽는다.
@@ -24,24 +44,34 @@ struct GameDetailFeature {
         init(game: CatalogGame, matchPercent: Int? = nil) {
             self.game = game
             self.matchPercent = matchPercent
+            self.reviewList = ReviewListFeature.State(game: game)
         }
 
-        /// 게임 소개 영상 주소. 카탈로그에 YouTube ID가 없으면 nil.
+        /// 게임 소개 영상을 화면 안에서 재생하는 주소. 카탈로그에 YouTube ID가 없으면 nil.
         var videoURL: URL? {
-            game.youtubeId.flatMap { URL(string: "https://www.youtube.com/watch?v=\($0)") }
+            game.youtubeId.flatMap {
+                URL(string: "https://www.youtube.com/embed/\($0)?playsinline=1&autoplay=1&rel=0&modestbranding=1")
+            }
         }
 
         /// 이 부스에 남긴 내 평론.
         var myReview: Review? { reviews[id: game.no] }
+
+        /// 방문한 부스인지.
+        var isVisited: Bool { visitLog.isVisited(game) }
     }
 
-    enum Action {
+    enum Action: BindableAction {
+        case binding(BindingAction<State>)
         case closeButtonTapped
         case descriptionToggleButtonTapped
         case reviewButtonTapped
         case showOnMapButtonTapped
         case videoButtonTapped
+        /// 「방문했어요」.
+        case visitedButtonTapped
         case toastDismissed
+        case reviewList(ReviewListFeature.Action)
         case reviewEditor(PresentationAction<ReviewEditorFeature.Action>)
         case delegate(Delegate)
 
@@ -54,16 +84,27 @@ struct GameDetailFeature {
     }
 
     @Dependency(\.dismiss) var dismiss
-    @Dependency(\.openURL) var openURL
     @Dependency(\.continuousClock) var clock
+    @Dependency(\.date.now) var now
 
     nonisolated private enum CancelID {
         case toast
     }
 
     var body: some Reducer<State, Action> {
+        BindingReducer()
+        Scope(state: \.reviewList, action: \.reviewList) {
+            ReviewListFeature()
+        }
         Reduce { state, action in
             switch action {
+            case .binding, .reviewList:
+                return .none
+            case .visitedButtonTapped:
+                let now = now
+                let game = state.game
+                state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+                return .none
             case .closeButtonTapped:
                 return .run { _ in await dismiss() }
             case .descriptionToggleButtonTapped:
@@ -75,8 +116,9 @@ struct GameDetailFeature {
             case .showOnMapButtonTapped:
                 return .send(.delegate(.showOnMapRequested(state.game)))
             case .videoButtonTapped:
-                guard let url = state.videoURL else { return .none }
-                return .run { _ in await openURL(url) }
+                guard state.videoURL != nil else { return .none }
+                state.isPlayingVideo = true
+                return .none
             case .reviewEditor(.presented(.delegate(.submitted))):
                 state.toastMessage = "평론을 등록했어요"
                 return .run { [clock] send in

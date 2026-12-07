@@ -28,8 +28,41 @@ nonisolated final class CameraService: NSObject, AVCaptureVideoDataOutputSampleB
     private var requestedZoom: CGFloat = 1
 
     /// 이 기기에 카메라가 있는지 (시뮬레이터는 false).
-    static var hasCamera: Bool {
-        AVCaptureDevice.default(for: .video) != nil
+    /// 장치 조회는 수십 ms가 걸릴 수 있어 한 번만 하고, 앱을 켤 때 `prewarm()`이 메인 스레드 밖에서 미리 채운다.
+    static let hasCamera: Bool = AVCaptureDevice.default(for: .video) != nil
+
+    /// 세션에 붙일 미리보기 레이어들. 메인 스레드에서만 만진다.
+    @MainActor private var pendingPreviews: [AVCaptureVideoPreviewLayer] = []
+
+    /// 권한이 이미 있으면 세션 설정(렌즈 고르기 · 출력 붙이기)을 미리 해 둔다.
+    /// 스캔 화면을 처음 열 때 설정 시간만큼 기다리지 않게 앱을 켤 때 부른다.
+    func prewarm() {
+        guard Self.hasCamera, AVCaptureDevice.authorizationStatus(for: .video) == .authorized else { return }
+        sessionQueue.async { self.configureIfNeeded() }
+    }
+
+    /// 미리보기 레이어를 세션에 붙인다 (메인 스레드).
+    ///
+    /// 세션을 설정하거나 켜는 동안 레이어에 세션을 넣으면 메인 스레드가 세션 잠금을 기다리며 멈춘다.
+    /// 그래서 세션 큐의 앞선 작업(설정 · 시작)이 끝난 뒤에 붙인다.
+    @MainActor
+    func attachPreview(_ layer: AVCaptureVideoPreviewLayer) {
+        guard layer.session == nil else { return }
+        pendingPreviews.append(layer)
+        // 이미 돌고 있으면 바로 붙이고, 아니면 `start()`가 세션을 켠 뒤 붙인다.
+        sessionQueue.async {
+            guard self.session.isRunning else { return }
+            DispatchQueue.main.async { self.flushPendingPreviews() }
+        }
+    }
+
+    @MainActor
+    private func flushPendingPreviews() {
+        let layers = pendingPreviews
+        pendingPreviews.removeAll()
+        for layer in layers where layer.session == nil {
+            layer.session = session
+        }
     }
 
     /// 카메라 권한을 확인하고, 아직 묻지 않았으면 요청한다.
@@ -54,6 +87,7 @@ nonisolated final class CameraService: NSObject, AVCaptureVideoDataOutputSampleB
             self.configureIfNeeded()
             if !self.session.isRunning { self.session.startRunning() }
             self.applyZoom(animated: false)
+            DispatchQueue.main.async { self.flushPendingPreviews() }
         }
     }
 

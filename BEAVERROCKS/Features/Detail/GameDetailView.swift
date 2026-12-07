@@ -2,272 +2,278 @@ import BeaverDesignSystem
 import ComposableArchitecture
 import SwiftUI
 
-/// 부스 상세 (모달 시트). 기본 내비게이션 바(닫기·제목·공유), 대표 이미지, 소개, 태그, 통계, 평론하기, 바로가기 목록 순으로 스크롤한다.
+/// 부스 상세. 대표 카드 → 게임 소개 → 탭(다른 비버들의 평론 · 내 평론 · 게임 안내) 순으로 스크롤하고,
+/// 아래쪽에 「방문했어요」와 탭에 맞는 주요 버튼을 띄운다.
+///
+/// 내비게이션 스택 안에 놓는다 (지도 · 나의 기록은 밀어 넣고, 시트로 열 때는 `GameDetailSheet`를 쓴다).
 struct GameDetailView: View {
     @Bindable var store: StoreOf<GameDetailFeature>
-    /// 대표 이미지는 시트가 열린 뒤 메인 스레드 밖에서 디코딩한다 (열 때 끊기지 않게).
-    @State private var art: UIImage?
 
     private var game: CatalogGame { store.game }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Group {
-                        hero
-                            .padding(.top, 8)
-                        summary
-                            .padding(.top, 24)
-                        introduction
-                            .padding(.top, 20)
-                        tags
-                            .padding(.top, 16)
-                        if !statItems.isEmpty {
-                            stats
-                                .padding(.top, 24)
-                        }
-                        Button(store.myReview == nil ? "이 부스 평론하기" : "내 평론 고치기") {
-                            store.send(.reviewButtonTapped)
-                        }
-                            .primaryButton()
-                            .padding(.top, 24)
-                    }
-                    .padding(.horizontal, BeaverUI.Spacing._24)
-
-                    links
-                        .padding(.top, 12)
-                }
-                .padding(.bottom, 40)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                BoothBannerCard(game: game, style: .hero)
+                    .padding(.top, BeaverUI.Spacing._8)
+                introduction
+                    .padding(.top, BeaverUI.Spacing._24)
+                UnderlineTabBar(tabs: GameDetailFeature.Tab.allCases, title: \.title, selection: $store.selectedTab)
+                    .padding(.top, BeaverUI.Spacing._24)
+                tabContent
+                    .padding(.top, BeaverUI.Spacing._10)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .background(BeaverUI.ColorToken.neutralDark)
-            .navigationTitle("부스 정보")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(role: .close) { store.send(.closeButtonTapped) }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: store.videoURL?.absoluteString ?? "\(game.titleKo) · 부스 \(game.booth)",
-                              subject: Text(game.titleKo),
-                              message: Text("\(game.titleKo) · 부스 \(game.booth)"))
-                }
-            }
-            // 툴바 아이콘은 주요색 대신 본문 색으로.
-            .tint(BeaverUI.ColorToken.neutralPrimary)
+            .padding(.horizontal, BeaverUI.Spacing._16)
+            .padding(.bottom, BeaverUI.Spacing._24)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(BeaverUI.ColorToken.Surface.background)
+        .safeAreaInset(edge: .bottom) { actionBar }
+        .navigationTitle(game.titleKo)
+        .navigationBarTitleDisplayMode(.inline)
+        // 툴바 아이콘은 주요색 대신 본문 색으로.
+        .tint(BeaverUI.ColorToken.Text.primary)
         .toast(store.toastMessage)
         .sheet(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
             ReviewEditorView(store: editorStore)
         }
-        .presentationDetents([.large])
-        .presentationBackground(BeaverUI.ColorToken.neutralDark)
+        .task { await store.send(.reviewList(.refresh)).finish() }
     }
 
-    // MARK: - 대표 이미지
+    // MARK: - 게임 소개
 
-    /// 화면 맨 위 대표 이미지 (높이 300). 읽기 전에는 `BeaverUI.ColorPrimitive.Grayscale._900` 바탕만 보인다.
-    private var hero: some View {
-        BeaverUI.ColorPrimitive.Grayscale._900
-            .frame(height: 300)
-            .overlay {
-                if let art {
-                    Image(uiImage: art)
-                        .resizable()
-                        .scaledToFill()
-                        .transition(.opacity)
-                }
-            }
-            .clipShape(.rect(cornerRadius: Theme.heroRadius))
-            .accessibilityHidden(true)
-            .task(id: game.art) {
-                guard let path = Bundle.main.path(forResource: game.art, ofType: nil),
-                      let image = await UIImage(contentsOfFile: path)?.byPreparingForDisplay()
-                else { return }
-                withAnimation(.easeOut(duration: 0.2)) { art = image }
-            }
-    }
-
-    // MARK: - 요약
-
-    /// 부스 번호 · 국가, 방문 배지, 게임 이름, 영문 이름 · 팀.
-    private var summary: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("부스 \(game.booth) · \(game.country)")
-                    .beaverTypography(.caption1.weight(.semibold))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
-                Spacer()
-                if store.visitLog.isVisited(game) {
-                    Label("방문 완료", systemImage: "checkmark")
-                        .labelStyle(VisitedBadgeLabelStyle())
-                        .transition(.opacity)
-                }
-            }
-            Text(game.titleKo)
-                .beaverTypography(.title1.weight(.bold))
-                .foregroundStyle(.white)
-                .padding(.top, 8)
-            Text(game.titleEn == game.titleKo ? game.teamKo : "\(game.titleEn) · \(game.teamKo)")
-                .beaverTypography(.body2.weight(.regular))
-                .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// 핵심 한 줄 + 설명. 긴 설명은 처음에 네 줄만 보여준다.
+    /// 「게임 소개」 제목 + 핵심 한 줄 + 설명. 긴 설명은 처음에 세 줄만 보여준다.
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(game.coreKo)
-                .beaverTypography(.body1.weight(.semibold))
-                .foregroundStyle(.white)
-            Text(game.descKo)
-                .beaverTypography(.body2.weight(.regular))
-                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary.opacity(0.72))
-                .lineLimit(store.showsFullDescription ? nil : 4)
-            if game.descKo.count > 120 {
+        VStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
+            Text("게임 소개")
+                .beaverTypography(.caption1.weight(.medium))
+                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .accessibilityAddTraits(.isHeader)
+            Text([game.coreKo, game.descKo].filter { !$0.isEmpty }.joined(separator: "\n"))
+                // Hi-Fi: 16pt, 줄 높이 19.2로 촘촘하게.
+                .beaverTypography(.body2.weight(.regular).lineHeight(19.2))
+                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .lineLimit(store.showsFullDescription ? nil : 3)
+            if game.descKo.count > 80 {
                 Button(store.showsFullDescription ? "접기" : "더 보기") {
                     store.send(.descriptionToggleButtonTapped, animation: .snappy)
                 }
-                .beaverTypography(.caption1.weight(.semibold))
-                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                .frame(minHeight: Theme.touchMinimum)
+                .beaverTypography(.caption1.weight(.medium))
+                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                // 시안의 촘촘한 간격을 지키면서 누르는 영역은 넉넉히 둔다.
+                .contentShape(.rect.inset(by: -12))
             }
         }
     }
 
-    /// 장르 · 플랫폼 · 어린이 이용 칩. 넘치면 가로로 스크롤한다.
-    private var tags: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                ForEach(game.genres, id: \.self) { genre in
-                    ChipView(text: genre)
+    // MARK: - 탭
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch store.selectedTab {
+        case .othersReviews: othersReviews
+        case .myReview: myReview
+        case .gameInfo: gameInfo
+        }
+    }
+
+    /// 다른 비버들이 남긴 평론 목록.
+    @ViewBuilder
+    private var othersReviews: some View {
+        let list = store.reviewList
+        if list.reviews.isEmpty {
+            if list.loadFailed {
+                VStack(spacing: BeaverUI.Spacing._8) {
+                    ReviewPlaceholderCardView(message: "평론을 불러오지 못했어요", showsStars: false)
+                    Button("다시 시도") { store.send(.reviewList(.refresh)) }
+                        .buttonStyle(.capsuleSecondary)
                 }
-                ChipView(text: game.platform)
-                ChipView(text: game.childFriendly ? "어린이 이용 가능" : "어린이 이용 주의",
-                         systemImage: "figure.and.child.holdinghands")
+            } else if list.isLoading || !list.didLoad {
+                ProgressView("평론 불러오는 중")
+                    .frame(maxWidth: .infinity, minHeight: 120)
+            } else {
+                ReviewPlaceholderCardView(message: "아직 이 부스에 남긴 평론이 없어요.\n첫 평론을 남겨보세요!", showsStars: false)
+            }
+        } else {
+            LazyVStack(spacing: BeaverUI.Spacing._12) {
+                ForEach(list.reviews) { published in
+                    ReviewCardView(review: published.review, author: "익명 비버")
+                }
+                if list.isLoading {
+                    ProgressView().frame(maxWidth: .infinity)
+                } else if list.nextCursor != nil {
+                    Button("평론 더 보기") { store.send(.reviewList(.loadMore)) }
+                        .buttonStyle(.capsuleSecondary)
+                }
             }
         }
-        .scrollIndicators(.hidden)
-        .scrollClipDisabled()
     }
 
-    // MARK: - 통계
+    /// 내가 남긴 평론, 없으면 빈 별과 안내.
+    @ViewBuilder
+    private var myReview: some View {
+        if let review = store.myReview {
+            ReviewCardView(review: review, author: "나")
+        } else {
+            ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼으로 평론을 작성하고 공유해보세요!")
+        }
+    }
 
-    /// 실제 값이 있는 칸만 보여준다 (평점·예상 플레이 시간은 데이터가 생기면 추가).
-    private var statItems: [(value: String, label: String)] {
-        var items: [(String, String)] = []
+    /// 게임 소개 영상 · 게임 정보.
+    private var gameInfo: some View {
+        VStack(alignment: .leading, spacing: BeaverUI.Spacing._24) {
+            if store.videoURL != nil {
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                    sectionTitle("게임 소개 영상")
+                    video
+                        .frame(height: 136)
+                        .clipShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
+                }
+            }
+
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                sectionTitle("게임 정보")
+                VStack(spacing: 0) {
+                    ForEach(infoItems, id: \.label) { item in
+                        InfoRowView(label: item.label, value: item.value)
+                    }
+                }
+            }
+        }
+    }
+
+    /// 소개 영상. 썸네일을 누르면 그 자리에서 재생한다.
+    @ViewBuilder
+    private var video: some View {
+        if store.isPlayingVideo, let url = store.videoURL {
+            InlineVideoPlayerView(url: url)
+                .accessibilityLabel("게임 소개 영상")
+        } else {
+            Button {
+                store.send(.videoButtonTapped)
+            } label: {
+                GameArtBackgroundView(art: game.art)
+                    .overlay { Color.black.opacity(0.35) }
+                    .overlay {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 28))
+                            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                    }
+                    .contentShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("게임 소개 영상 재생")
+        }
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .beaverTypography(.caption1.weight(.medium))
+            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 게임 안내 탭의 정보 줄. 값이 있는 것만 보여준다.
+    private var infoItems: [(label: String, value: String)] {
+        var items: [(String, String)] = [
+            ("팀", game.team),
+            ("장르", game.genres.joined(separator: ", ")),
+            ("플랫폼", game.platform),
+            ("어린이 이용", game.childFriendly ? "가능" : "주의"),
+        ]
         if let order = store.visitLog.visitOrder(of: game) {
-            items.append(("\(order)번째", "방문 순서"))
+            items.append(("방문 순서", "\(order)번째"))
         }
         if let percent = store.matchPercent {
-            items.append(("\(percent)%", "간판 일치도"))
+            items.append(("간판 일치도", "\(percent)%"))
         }
-        if let review = store.myReview {
-            items.append(("\(review.score)점", "내 평론 · \(review.grade.title)"))
-        }
-        return items
+        return items.filter { !$0.1.isEmpty }
     }
 
-    /// 통계 칸들을 세로 구분선으로 나눠 한 줄에 보여준다.
-    private var stats: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(statItems.enumerated()), id: \.offset) { index, item in
-                if index > 0 {
-                    BeaverUI.ColorPrimitive.Grayscale._600.frame(width: 1, height: 40)
+    // MARK: - 아래쪽 버튼
+
+    /// 「방문했어요」 + 탭에 맞는 주요 버튼.
+    private var actionBar: some View {
+        HStack(spacing: BeaverUI.Spacing._8) {
+            Button {
+                store.send(.visitedButtonTapped, animation: .snappy)
+            } label: {
+                if store.isVisited {
+                    Label("방문 완료", systemImage: "checkmark")
+                } else {
+                    Text("방문했어요")
                 }
-                VStack(spacing: 2) {
-                    Text(item.value)
-                        .beaverTypography(.title2.weight(.bold))
-                        .foregroundStyle(.white)
-                        .monospacedDigit()
-                    Text(item.label)
-                        .beaverTypography(.caption1)
-                        .foregroundStyle(BeaverUI.ColorToken.neutralPrimary.opacity(0.66))
+            }
+            .buttonStyle(.capsuleSecondary)
+            .disabled(store.isVisited)
+
+            if store.selectedTab == .myReview {
+                Button {
+                    store.send(.reviewButtonTapped)
+                } label: {
+                    Label(store.myReview == nil ? "내 평론 남기기" : "내 평론 수정하기", systemImage: "pencil.and.scribble")
                 }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.capsulePrimary)
+            } else {
+                Button {
+                    store.send(.showOnMapButtonTapped)
+                } label: {
+                    Label("부스 찾아가기", systemImage: "figure.walk")
+                }
+                .buttonStyle(.capsulePrimary)
             }
         }
-        .padding(.vertical, 20)
-        .background(BeaverUI.ColorPrimitive.Grayscale._700, in: .rect(cornerRadius: Theme.panelRadius))
-    }
-
-    // MARK: - 바로가기
-
-    /// 지도에서 보기 · 게임 소개 영상 바로가기 줄.
-    private var links: some View {
-        VStack(spacing: 0) {
-            LinkRowView(title: "지도에서 이 부스 보기", systemImage: "mappin", trailingImage: "chevron.right") {
-                store.send(.showOnMapButtonTapped)
-            }
-            if store.videoURL != nil {
-                BeaverUI.ColorPrimitive.Grayscale._800.frame(height: 1).padding(.leading, 64)
-                LinkRowView(title: "게임 소개 영상", systemImage: "play.rectangle", trailingImage: "arrow.up.right") {
-                    store.send(.videoButtonTapped)
-                }
-            }
-        }
+        .padding(.horizontal, BeaverUI.Spacing._16)
+        .padding(.vertical, BeaverUI.Spacing._8)
     }
 }
 
-/// 상세 화면 목록 한 줄: 아이콘 24 → 글자 → 오른쪽 화살표.
-private struct LinkRowView: View {
-    /// 줄 글자.
-    let title: String
-    /// 왼쪽 아이콘 (SF Symbol).
-    let systemImage: String
-    /// 오른쪽 화살표 모양. 앱 안 이동은 `chevron.right`, 바깥 링크는 `arrow.up.right`.
-    let trailingImage: String
-    /// 줄을 눌렀을 때.
-    let action: () -> Void
+/// 게임 안내 탭의 「이름 — 값」 한 줄.
+private struct InfoRowView: View {
+    let label: String
+    let value: String
 
     var body: some View {
-        Button {
-            action()
-        } label: {
-            HStack(spacing: 16) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 20))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
-                    .frame(width: 24, height: 24)
-                Text(title)
-                    .beaverTypography(.body1.weight(.medium))
-                    .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                Spacer()
-                Image(systemName: trailingImage)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
-            }
-            .padding(.horizontal, BeaverUI.Spacing._24)
-            .padding(.vertical, 16)
-            .contentShape(.rect)
+        HStack(alignment: .firstTextBaseline) {
+            Text(label)
+                .foregroundStyle(BeaverUI.ColorToken.Text.tertiary)
+            Spacer(minLength: BeaverUI.Spacing._16)
+            Text(value)
+                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .multilineTextAlignment(.trailing)
         }
-        .buttonStyle(.plain)
+        .beaverTypography(.caption1.weight(.regular))
+        .padding(.vertical, BeaverUI.Spacing._10)
+        .overlay(alignment: .bottom) {
+            BeaverUI.ColorPrimitive.Grayscale._800.frame(height: 1)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// "방문 완료" 배지: 주요색 테두리 캡슐 + 체크.
-private struct VisitedBadgeLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 4) {
-            configuration.icon
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(BeaverUI.ColorToken.primaryLight)
-            configuration.title
-                .beaverTypography(.caption2.weight(.semibold))
-                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+/// 시트로 여는 부스 상세 (스캔 화면). 내비게이션 스택과 닫기 버튼을 붙인다.
+struct GameDetailSheet: View {
+    let store: StoreOf<GameDetailFeature>
+
+    var body: some View {
+        NavigationStack {
+            GameDetailView(store: store)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(role: .close) { store.send(.closeButtonTapped) }
+                    }
+                }
         }
-        .padding(.horizontal, 10)
-        .frame(height: 26)
-        .overlay(Capsule().strokeBorder(BeaverUI.ColorToken.primaryLight, lineWidth: 1))
+        .presentationDetents([.large])
+        .presentationBackground(BeaverUI.ColorToken.Surface.background)
     }
 }
 
 #Preview {
-    GameDetailView(store: Store(initialState: GameDetailFeature.State(game: Catalog.bundled.games[0], matchPercent: 92)) {
-        GameDetailFeature()
-    })
+    NavigationStack {
+        GameDetailView(store: Store(initialState: GameDetailFeature.State(game: Catalog.bundled.games[0], matchPercent: 92)) {
+            GameDetailFeature()
+        })
+    }
     .preferredColorScheme(.dark)
 }

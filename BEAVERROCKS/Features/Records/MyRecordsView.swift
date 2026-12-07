@@ -48,9 +48,9 @@ struct MyRecordsView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .background(BeaverUI.ColorToken.neutralDark)
-        }
-        .sheet(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
-            GameDetailView(store: detailStore)
+            .navigationDestination(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
+                GameDetailView(store: detailStore)
+            }
         }
     }
 

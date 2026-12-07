@@ -3,8 +3,6 @@ import SwiftUI
 
 /// AVCaptureVideoPreviewLayer를 SwiftUI에 붙인다. 세로 화면 고정, 꽉 채움(aspect fill).
 struct CameraPreview: UIViewRepresentable {
-    /// 미리보기로 그릴 카메라 세션 (`CameraService.session`).
-    let session: AVCaptureSession
 
     /// 레이어 자체가 미리보기 레이어인 UIView. 크기가 바뀌면 레이어도 함께 따라간다.
     final class PreviewView: UIView {
@@ -23,11 +21,13 @@ struct CameraPreview: UIViewRepresentable {
     /// 세션을 연결하고, 뷰파인더를 꽉 채우도록(넘치는 부분은 잘림) 설정한다.
     func makeUIView(context: Context) -> PreviewView {
         let view = PreviewView()
-        view.previewLayer.session = session
+        view.backgroundColor = .black
         view.previewLayer.videoGravity = .resizeAspectFill
+        // 세션은 설정 · 시작이 끝난 뒤 붙인다 (그동안 메인 스레드가 멈추지 않게).
+        CameraService.shared.attachPreview(view.previewLayer)
         return view
     }
 
-    /// 세션은 바뀌지 않으므로 갱신할 것이 없다.
+    /// 세션은 `CameraService`가 붙이므로 갱신할 것이 없다.
     func updateUIView(_ uiView: PreviewView, context: Context) {}
 }

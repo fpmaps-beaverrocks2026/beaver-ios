@@ -2,8 +2,8 @@ import BeaverDesignSystem
 import ComposableArchitecture
 import SwiftUI
 
-/// 간판 스캔 화면. 찾는 중에는 제목 + 뷰파인더 + 주요 버튼을, 결과가 나오면
-/// 뷰파인더 아래쪽에 겹쳐 올라오는 유리 결과 시트를 보여준다.
+/// 간판 스캔 화면. 화면을 꽉 채운 카메라 위에 제목 · 촬영 틀을 두고, 간판 하나가 잡히면 부스 카드를 띄운다.
+/// 결과가 나오면 아래쪽에 겹쳐 올라오는 유리 결과 시트를 보여준다.
 struct ScanView: View {
     @Bindable var store: StoreOf<ScanFeature>
     /// 앱이 백그라운드로 가면 카메라를 멈추는 데 쓴다.
@@ -13,11 +13,21 @@ struct ScanView: View {
         NavigationStack {
             content
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) { menu.tint(BeaverUI.ColorToken.neutralPrimary) }
+                    // Hi-Fi: 유리 배경 없는 흰 화살표. 홈(지도)으로 돌아간다.
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("홈으로 돌아가기", systemImage: "chevron.left") { store.send(.homeButtonTapped) }
+                            .labelStyle(.iconOnly)
+                            .tint(BeaverUI.ColorToken.Text.primary)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                    if store.isRunning, store.phase != .cameraDenied, store.phase != .cameraUnavailable {
+                        ToolbarItem(placement: .topBarTrailing) { flashButton }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) { menu.tint(BeaverUI.ColorToken.Text.primary) }
                 }
         }
         .sheet(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
-            GameDetailView(store: detailStore)
+            GameDetailSheet(store: detailStore)
         }
         .sheet(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
             ReviewEditorView(store: editorStore)
@@ -45,73 +55,93 @@ struct ScanView: View {
         }
     }
 
-    /// 제목 · 뷰파인더 · 주요 버튼, 결과가 나오면 아래쪽에 겹치는 결과 시트.
+    /// 화면을 꽉 채운 카메라 위에 제목 · 촬영 틀 · 잡힌 부스 카드를 겹친다. 결과가 나오면 아래쪽에 결과 시트를 띄운다.
     private var content: some View {
-        ZStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 0) {
-                if store.isSearching {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("부스 간판을 찍어주세요")
-                            .beaverTypography(.title2.weight(.bold))
-                            .foregroundStyle(.white)
+        GeometryReader { proxy in
+            ZStack(alignment: .bottom) {
+                ScannerStageView(store: store, cornerRadius: 0, overlayInsets: proxy.safeAreaInsets)
+                    .ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    VStack(spacing: BeaverUI.Spacing._8) {
+                        Text("지금 계신 부스를 촬영해주세요")
+                            .beaverTypography(.title1.weight(.bold))
+                            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                             .accessibilityAddTraits(.isHeader)
-                        Text("간판 하나를 화면에 담으면 평론을 남길 수 있어요")
-                            .beaverTypography(.body2.weight(.regular))
-                            .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
-                    }
-                    .padding(.top, 24)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-
-                ScannerStageView(store: store)
-                    .frame(minHeight: 220, maxHeight: 400)
-                    .layoutPriority(1)
-                    .padding(.top, 24)
-
-                if store.isSearching {
-                    VStack(spacing: 12) {
-                        // 간판 하나가 단독으로 잡혔을 때만 켜진다. 누르면 그 부스로 확정한다.
-                        Button("간판으로 부스 찾기") {
-                            store.send(.findBoothButtonTapped, animation: .snappy)
-                        }
-                        .primaryButton()
-                        .disabled(store.soloGame == nil)
-                        .animation(.snappy, value: store.soloGame)
                         Text(hint)
-                            .beaverTypography(.caption1)
-                            .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
-                            .multilineTextAlignment(.center)
+                            .beaverTypography(.body2.weight(.regular))
+                            .foregroundStyle(BeaverUI.ColorToken.Text.primary.opacity(0.85))
                             .contentTransition(.opacity)
                             .animation(.default, value: hint)
                     }
-                    .padding(.top, 24)
-                    .transition(.opacity)
+                    .multilineTextAlignment(.center)
+                    .shadow(color: .black.opacity(0.5), radius: 6)
+                    .padding(.top, BeaverUI.Spacing._24)
+
+                    CornerBracketFrame()
+                        .stroke(BeaverUI.ColorToken.Text.primary, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        // 결과 시트가 올라오면 틀을 숨긴다.
+                        .opacity(store.isSearching ? 1 : 0)
+                        .aspectRatio(1.1, contentMode: .fit)
+                        .padding(.horizontal, BeaverUI.Spacing._16)
+                        .padding(.vertical, BeaverUI.Spacing._24)
+                        .frame(maxHeight: .infinity)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+
+                    if store.isSearching {
+                        VStack(spacing: BeaverUI.Spacing._8) {
+                            if let game = store.soloGame {
+                                // 카드를 누르면 그 부스로 확정하고, 「여기서 출발」은 지도에서 보여준다.
+                                BoothBannerCard(game: game) {
+                                    StartHereButton { store.send(.startHereButtonTapped) }
+                                }
+                                .onTapGesture { store.send(.findBoothButtonTapped, animation: .snappy) }
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityHint("부스를 확정합니다")
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                            }
+                            BeaverUI.UnderlinedButton("홈으로 돌아가기") { store.send(.homeButtonTapped) }
+                        }
+                        .padding(.bottom, BeaverUI.Spacing._8)
+                        .transition(.opacity)
+                    }
                 }
+                .padding(.horizontal, BeaverUI.Spacing._16)
+                .animation(.snappy, value: store.soloGame)
 
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, BeaverUI.Spacing._24)
-
-            if !store.isSearching {
-                ScanSheetView(
-                    phase: store.phase,
-                    onReview: { _ in store.send(.reviewButtonTapped) },
-                    onShowRecognized: { _ in store.send(.showRecognizedButtonTapped) },
-                    onSelectCandidate: { store.send(.candidateSelected($0)) },
-                    onRestart: { store.send(.restartButtonTapped, animation: .snappy) },
-                    onSearch: { store.send(.searchButtonTapped) },
-                    onOpenSettings: { store.send(.openSettingsButtonTapped) }
-                )
-                .padding(.horizontal, 8)
-                // 탭 바에 붙지 않게 띄운다.
-                .padding(.bottom, 12)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                if !store.isSearching {
+                    ScanSheetView(
+                        phase: store.phase,
+                        onReview: { _ in store.send(.reviewButtonTapped) },
+                        onShowRecognized: { _ in store.send(.showRecognizedButtonTapped) },
+                        onSelectCandidate: { store.send(.candidateSelected($0)) },
+                        onRestart: { store.send(.restartButtonTapped, animation: .snappy) },
+                        onSearch: { store.send(.searchButtonTapped) },
+                        onOpenSettings: { store.send(.openSettingsButtonTapped) }
+                    )
+                    .padding(.horizontal, 8)
+                    // 탭 바에 붙지 않게 띄운다.
+                    .padding(.bottom, 12)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
         }
         .animation(.snappy, value: store.isSearching)
         .animation(.snappy, value: store.signs)
-        .background(BeaverUI.ColorToken.neutralDark)
+        .background(BeaverUI.ColorToken.Surface.background)
         .toast(store.toastMessage)
+    }
+
+    /// 플래시 버튼. 켜지면 주요색으로 채운다.
+    private var flashButton: some View {
+        Button {
+            store.send(.torchButtonTapped)
+        } label: {
+            Label(store.isTorchOn ? "플래시 끄기" : "플래시 켜기",
+                  systemImage: store.isTorchOn ? "bolt.fill" : "bolt.slash.fill")
+        }
+        .tint(store.isTorchOn ? BeaverUI.ColorToken.primaryLight : BeaverUI.ColorToken.Text.primary)
     }
 
     /// 버튼으로 확정해 인식이 끝난 게임 (성공 햅틱 트리거).
@@ -119,13 +149,12 @@ struct ScanView: View {
         if case .recognized(let game) = store.phase { game } else { nil }
     }
 
-    /// 주요 버튼 아래 안내 문구. 지금 상황에서 사용자가 할 일을 한 줄로 알려준다.
+    /// 제목 아래 안내 문구. 지금 상황에서 사용자가 할 일을 한 줄로 알려준다.
     private var hint: String {
         if store.phase == .starting { return "카메라를 켜고 있어요" }
-        if let game = store.soloGame { return "‘\(game.titleKo)’ 간판이 잡혔어요 · 버튼을 눌러 부스를 확인하세요" }
         if store.trackedGames.count > 1 { return "간판이 \(store.trackedGames.count)개 보여요 · 하나만 화면에 담아주세요" }
         if store.showsSteadyHint { return "잠깐 멈춰주세요. 흔들리면 글자를 읽기 어려워요" }
-        return "간판 하나가 잡히면 버튼이 켜져요"
+        return "부스 간판이 잘 보이게 찍으면 출발 위치를 찾을 수 있어요"
     }
 
     /// 내비게이션 바 오른쪽 더 보기 메뉴: 목록 검색 · 다시 스캔 · 확대 · 읽은 글자 보기.

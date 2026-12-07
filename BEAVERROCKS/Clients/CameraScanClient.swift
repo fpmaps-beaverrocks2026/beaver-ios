@@ -35,15 +35,16 @@ nonisolated struct CameraScanClient: Sendable {
 }
 
 extension CameraScanClient: DependencyKey {
+    /// 실행기(`CameraScanEngine.shared`)는 매처 색인을 만드느라 느리므로 의존성을 읽을 때 만들지 않고,
+    /// 실제로 쓸 때(대부분 메인 스레드 밖) 꺼낸다. 앱을 켤 때 `CameraScanEngine.prewarm()`이 미리 만든다.
     static var liveValue: CameraScanClient {
-        let engine = CameraScanEngine.shared
-        return CameraScanClient(
+        CameraScanClient(
             hasCamera: { CameraService.hasCamera },
-            events: { engine.events() },
-            setPaused: { engine.setPaused($0) },
-            restart: { engine.restart() },
-            setZoom: { engine.camera.setZoom(CGFloat($0)) },
-            setTorch: { engine.camera.setTorch($0) }
+            events: { CameraScanEngine.shared.events() },
+            setPaused: { CameraScanEngine.shared.setPaused($0) },
+            restart: { CameraScanEngine.shared.restart() },
+            setZoom: { CameraService.shared.setZoom(CGFloat($0)) },
+            setTorch: { CameraService.shared.setTorch($0) }
         )
     }
 
@@ -70,6 +71,16 @@ extension DependencyValues {
 nonisolated final class CameraScanEngine: @unchecked Sendable {
     /// 매처 색인을 앱이 살아 있는 동안 한 번만 만든다.
     static let shared = CameraScanEngine(catalog: .bundled)
+
+    /// 앱을 켤 때 메인 스레드 밖에서 매처 색인 · 카메라 장치 조회 · 세션 설정을 미리 해 둔다.
+    /// 스캔 탭을 처음 열 때 이 작업들이 메인 스레드에서 돌며 화면이 멈추던 것을 막는다.
+    static func prewarm() {
+        Task.detached(priority: .utility) {
+            _ = CameraService.hasCamera
+            _ = CameraScanEngine.shared
+            CameraService.shared.prewarm()
+        }
+    }
 
     /// 후면 카메라. 미리보기와 같은 세션을 쓴다.
     let camera = CameraService.shared

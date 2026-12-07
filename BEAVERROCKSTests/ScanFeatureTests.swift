@@ -216,4 +216,22 @@ struct ScanFeatureTests {
             $0.showsSteadyHint = false
         }
     }
+
+    @Test func 여기서_출발은_방문을_기록하고_지도에서_보여달라고_부모에게_알린다() async {
+        var state = ScanFeature.State()
+        state.phase = .scanning
+        state.signs = [sign(25)]
+        let store = makeStore(initialState: state)
+        let game = games[24]
+        await store.send(.startHereButtonTapped) {
+            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+        }
+        await store.receive(\.delegate.showOnMapRequested)
+    }
+
+    @Test func 홈으로_돌아가기는_부모에게_알린다() async {
+        let store = makeStore()
+        await store.send(.homeButtonTapped)
+        await store.receive(\.delegate.homeRequested)
+    }
 }

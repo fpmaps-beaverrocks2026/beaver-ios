@@ -50,4 +50,39 @@ struct GameDetailFeatureTests {
         await store.send(.closeButtonTapped)
         #expect(dismissed)
     }
+
+    @Test func 방문했어요를_누르면_처음_한_번만_방문을_기록한다() async {
+        let now = Date(timeIntervalSinceReferenceDate: 1_000)
+        let store = TestStore(initialState: GameDetailFeature.State(game: game)) {
+            GameDetailFeature()
+        } withDependencies: {
+            $0.date.now = now
+        }
+        await store.send(.visitedButtonTapped) {
+            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+        }
+        #expect(store.state.isVisited)
+        await store.send(.visitedButtonTapped)
+        #expect(store.state.visitLog.visitDate(of: game) == now)
+    }
+
+    @Test func 소개_영상은_앱_안에서_재생한다() async throws {
+        let withVideo = try #require(Catalog.bundled.games.first { $0.youtubeId != nil })
+        let store = TestStore(initialState: GameDetailFeature.State(game: withVideo)) {
+            GameDetailFeature()
+        }
+        await store.send(.videoButtonTapped) {
+            $0.isPlayingVideo = true
+        }
+        #expect(store.state.videoURL?.absoluteString.contains("youtube.com/embed/") == true)
+    }
+
+    @Test func 탭을_고르면_고른_탭이_바뀐다() async {
+        let store = TestStore(initialState: GameDetailFeature.State(game: game)) {
+            GameDetailFeature()
+        }
+        await store.send(.binding(.set(\.selectedTab, .myReview))) {
+            $0.selectedTab = .myReview
+        }
+    }
 }
