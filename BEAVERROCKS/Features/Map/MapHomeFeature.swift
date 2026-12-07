@@ -6,8 +6,53 @@ import Foundation
 /// 검색창에 부스 번호 · 게임 · 팀 이름을 입력하면 결과 목록을 보여주고, 고른 부스를 지도에서 강조한다.
 /// 다른 탭에서 「지도에서 이 부스 보기」를 고를 때도 같은 방법으로 보여준다.
 /// 위쪽 안내 카드를 누르면 부스 상세를 연다. 여기서 연 부스는 방문으로 기록하지 않는다.
+/// 아래쪽 시트에서 부스(장르로 거르기)와 편의시설을 둘러본다.
 @Reducer
 struct MapHomeFeature {
+    /// 아래쪽 시트의 구분.
+    nonisolated enum SheetTab: CaseIterable, Hashable, Sendable {
+        case booths, facilities
+
+        var title: String {
+            switch self {
+            case .booths: "부스"
+            case .facilities: "편의시설"
+            }
+        }
+    }
+
+    /// 부스 목록 필터. 전체 또는 장르 하나.
+    nonisolated enum BoothFilter: Hashable, Sendable {
+        case all
+        case genre(String)
+
+        var title: String {
+            switch self {
+            case .all: "전체"
+            case let .genre(genre): genre
+            }
+        }
+
+        /// 칩으로 보여줄 필터: 전체 + 부스가 많은 장르 순 6개.
+        static let options: [BoothFilter] = {
+            let counts = Catalog.bundled.games.flatMap(\.genres).reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
+            let genres = counts.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(6).map(\.key)
+            return [.all] + genres.map(BoothFilter.genre)
+        }()
+    }
+
+    /// 부스 목록 정렬 (칩 앞 정렬 버튼).
+    nonisolated enum BoothSort: CaseIterable, Hashable, Sendable {
+        case boothNumber, title
+
+        var title: String {
+            switch self {
+            case .boothNumber: "부스 번호순"
+            case .title: "이름순"
+            }
+        }
+    }
+
     @ObservableState
     struct State: Equatable {
         /// 검색창에 입력한 글자.
@@ -22,6 +67,26 @@ struct MapHomeFeature {
         @Presents var detail: GameDetailFeature.State?
         /// 방문 기록 (검색 결과의 방문 표시).
         @Shared(.visitLog) var visitLog
+        /// 아래쪽 시트에서 고른 구분.
+        var sheetTab = SheetTab.booths
+        /// 부스 목록 필터.
+        var boothFilter = BoothFilter.all
+        /// 부스 목록 정렬.
+        var boothSort = BoothSort.boothNumber
+        /// 편의시설 필터.
+        var facilityFilter = FacilityCategory.all
+
+        /// 시트의 부스 목록 (필터 적용).
+        var filteredGames: [CatalogGame] {
+            let games = switch boothFilter {
+            case .all: Catalog.bundled.games
+            case let .genre(genre): Catalog.bundled.games.filter { $0.genres.contains(genre) }
+            }
+            switch boothSort {
+            case .boothNumber: return games.sorted { $0.no < $1.no }
+            case .title: return games.sorted { $0.titleKo.localizedStandardCompare($1.titleKo) == .orderedAscending }
+            }
+        }
 
         /// 강조할 지도 공간(IMDF unit) id. 부스 자리가 아직 카탈로그에 없으면 nil.
         var focusedUnitID: UUID? {
@@ -47,6 +112,8 @@ struct MapHomeFeature {
         case showBooth(CatalogGame)
         /// 안내 카드를 눌렀을 때. 부스 상세를 연다.
         case focusCardTapped
+        /// 시트의 부스 카드를 눌렀을 때. 부스 상세를 연다.
+        case boothCardTapped(CatalogGame)
         /// 안내 카드의 닫기. 강조를 끈다.
         case clearFocusButtonTapped
         case detail(PresentationAction<GameDetailFeature.Action>)
@@ -77,6 +144,10 @@ struct MapHomeFeature {
 
             case .focusCardTapped:
                 guard let game = state.focusedGame else { return .none }
+                state.detail = GameDetailFeature.State(game: game)
+                return .none
+
+            case let .boothCardTapped(game):
                 state.detail = GameDetailFeature.State(game: game)
                 return .none
 

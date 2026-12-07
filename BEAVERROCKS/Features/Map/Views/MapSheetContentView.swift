@@ -1,0 +1,187 @@
+import BeaverDesignSystem
+import ComposableArchitecture
+import SwiftUI
+
+/// 지도 시트 내용: 부스 · 편의시설 토글 아래에 고른 목록을 보여준다.
+///
+/// 필터를 바꾸면 목록을 처음으로 되돌리고 새 카드가 살짝 밀려 들어오며 나타난다 (App Store · 지도 앱의 필터 전환과 같은 방식).
+/// 개수는 숫자가 굴러가듯 바뀐다.
+struct MapSheetContentView: View {
+    @Bindable var store: StoreOf<MapHomeFeature>
+    /// 시트를 펼쳤는지. 접힌 동안에는 세로 목록이 스크롤되지 않고 시트가 끌린다.
+    let isExpanded: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            SegmentedToggle(options: MapHomeFeature.SheetTab.allCases, title: \.title,
+                            selection: $store.sheetTab.animation(.smooth(duration: 0.3)))
+                .padding(.horizontal, BeaverUI.Spacing._16)
+
+            ZStack(alignment: .top) {
+                switch store.sheetTab {
+                case .booths:
+                    booths.transition(.opacity)
+                case .facilities:
+                    facilities.transition(.opacity)
+                }
+            }
+        }
+        .padding(.top, BeaverUI.Spacing._8)
+    }
+
+    // MARK: - 부스
+
+    private var booths: some View {
+        let games = store.filteredGames
+        return VStack(alignment: .leading, spacing: BeaverUI.Spacing._16) {
+            SheetSectionHeader(title: "놓치면 아쉬운 부스", count: games.count)
+            FilterChipRow(options: MapHomeFeature.BoothFilter.options, title: \.title, selection: $store.boothFilter) {
+                sortMenu
+            }
+            .padding(.horizontal, BeaverUI.Spacing._16)
+
+            // 카드 두 줄을 가로로 넘겨 본다. 필터 · 정렬이 바뀌면 처음부터 다시 보여준다.
+            ScrollView(.horizontal) {
+                LazyHGrid(rows: [GridItem(.fixed(Self.cardHeight), spacing: BeaverUI.Spacing._12),
+                                 GridItem(.fixed(Self.cardHeight))],
+                          spacing: BeaverUI.Spacing._8) {
+                    ForEach(games) { game in
+                        BoothBannerCard(game: game, height: Self.cardHeight) {
+                            StartHereButton { store.send(.searchResultSelected(game)) }
+                        }
+                        .frame(width: Self.cardWidth)
+                        .contentShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
+                        .onTapGesture { store.send(.boothCardTapped(game)) }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint("부스 정보를 엽니다")
+                    }
+                }
+                .scrollTargetLayout()
+                .padding(.horizontal, BeaverUI.Spacing._16)
+            }
+            .scrollIndicators(.hidden)
+            .scrollTargetBehavior(.viewAligned)
+            // 가로 스크롤은 세로로 늘어나므로 카드 두 줄 높이로 고정한다.
+            .frame(height: Self.cardHeight * 2 + BeaverUI.Spacing._12)
+            .id(ListIdentity(filter: store.boothFilter, sort: store.boothSort))
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: 32)),
+                                    removal: .opacity))
+        }
+    }
+
+    /// Hi-Fi 부스 카드 크기 (278 × 120).
+    private static let cardWidth: CGFloat = 278
+    private static let cardHeight: CGFloat = 120
+
+    /// 칩 앞 원형 정렬 버튼 (Hi-Fi의 필터 아이콘).
+    private var sortMenu: some View {
+        Menu {
+            Picker("정렬", selection: $store.boothSort.animation(.smooth(duration: 0.32))) {
+                ForEach(MapHomeFeature.BoothSort.allCases, id: \.self) { sort in
+                    Text(sort.title).tag(sort)
+                }
+            }
+        } label: {
+            Image(systemName: "line.3.horizontal.decrease")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .frame(width: FilterChipLabel.height, height: FilterChipLabel.height)
+                .background(BeaverUI.ColorToken.Chip.filterBackground, in: .circle)
+                .contentShape(.circle)
+        }
+        .accessibilityLabel("정렬")
+    }
+
+    /// 필터 · 정렬이 바뀌면 목록을 새로 만든다 (스크롤 위치 초기화 + 전환 효과).
+    private struct ListIdentity: Hashable {
+        let filter: MapHomeFeature.BoothFilter
+        let sort: MapHomeFeature.BoothSort
+    }
+
+    // MARK: - 편의시설
+
+    private var facilities: some View {
+        let items = Facility.bundled.filter { store.facilityFilter == .all || $0.category == store.facilityFilter }
+        let sections = FacilityCategory.allCases.filter { $0 != .all }
+            .compactMap { category -> (FacilityCategory, [Facility])? in
+                let rows = items.filter { $0.category == category }
+                return rows.isEmpty ? nil : (category, rows)
+            }
+        return VStack(alignment: .leading, spacing: BeaverUI.Spacing._16) {
+            SheetSectionHeader(title: "필요한 편의시설 찾기", count: items.count)
+            FilterChipRow(options: FacilityCategory.allCases, title: \.title, selection: $store.facilityFilter)
+                .padding(.horizontal, BeaverUI.Spacing._16)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                    if sections.isEmpty {
+                        Text("편의시설 정보를 준비하고 있어요")
+                            .beaverTypography(.body2.weight(.regular))
+                            .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 80)
+                    }
+                    ForEach(sections, id: \.0) { category, rows in
+                        Text(category.title)
+                            .beaverTypography(.body1.size(17).weight(.medium))
+                            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, BeaverUI.Spacing._8)
+                        ForEach(rows) { FacilityRowView(facility: $0) }
+                    }
+                }
+                .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.bottom, BeaverUI.Spacing._16)
+            }
+            .scrollIndicators(.hidden)
+            // 접힌 동안에는 목록 대신 시트가 끌리게 한다.
+            .scrollDisabled(!isExpanded)
+            .id(store.facilityFilter)
+            .transition(.opacity)
+        }
+    }
+}
+
+/// 시트 구역 제목과 오른쪽 「총 n개」.
+private struct SheetSectionHeader: View {
+    let title: String
+    let count: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .beaverTypography(.body1.size(17).weight(.medium))
+                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            Text("총 \(count)개")
+                .beaverTypography(.body2.weight(.regular))
+                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .contentTransition(.numericText(value: Double(count)))
+        }
+        .padding(.horizontal, BeaverUI.Spacing._16)
+    }
+}
+
+/// 편의시설 한 줄: 테두리 상자 안에 이름 + 찾아가는 길.
+struct FacilityRowView: View {
+    let facility: Facility
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: BeaverUI.Spacing._8) {
+            Text(facility.name)
+                .beaverTypography(.body1.size(17).weight(.medium))
+                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+            if let direction = facility.direction {
+                Text(direction)
+                    .beaverTypography(.caption1.weight(.regular))
+                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .lineLimit(1)
+        .padding(.horizontal, BeaverUI.Spacing._16)
+        .frame(minHeight: 44)
+        .overlay(RoundedRectangle(cornerRadius: 12)
+            .strokeBorder(BeaverUI.ColorToken.Surface.outline, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+}

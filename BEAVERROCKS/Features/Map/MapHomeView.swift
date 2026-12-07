@@ -4,71 +4,158 @@ import IndoorMapComponents
 import SwiftUI
 
 /// 지도 홈. 패키지 `IndoorMapComponents`의 `SetecIndoorMapView`를 그대로 쓴다(좌표 보정 없음).
-/// 화면 끝까지 지도를 그리고, 검색창에 가려지는 높이는 `viewportInsets`로 비운다.
-/// 검색어가 있으면 검색창 아래에 결과 목록을, 부스를 고르면 안내 카드를 띄운다.
+/// 화면 끝까지 지도를 그리고, 검색창과 아래쪽 시트에 가려지는 높이는 `viewportInsets`로 비운다.
+/// 검색어가 있으면 검색창 아래에 결과 목록을, 부스를 고르면 안내 카드를 띄운다. 부스 상세는 밀어 넣어 연다.
 struct MapHomeView: View {
     @Bindable var store: StoreOf<MapHomeFeature>
     /// 검색창 키보드 상태. 스토어의 `isSearchFocused`와 맞춘다.
     @FocusState private var isSearchFocused: Bool
+    /// 아래쪽 시트를 펼쳤는지.
+    @State private var isSheetExpanded = false
+    /// 확대 · 축소 버튼 요청.
+    @State private var zoomRequest = IndoorMapZoomRequest.none
+
+    /// 접힌 시트 높이 (탭 바 위로 보이는 부분).
+    private let collapsedSheetHeight: CGFloat = 286
 
     var body: some View {
-        GeometryReader { geometry in
-            let insets = geometry.safeAreaInsets
-            SetecIndoorMapView(
-                viewportInsets: .init(
-                    top: insets.top + Theme.searchBarHeight,
-                    left: 0,
-                    bottom: insets.bottom,
-                    right: 0
-                ),
-                highlightedUnitID: store.focusedUnitID,
-                focusTrigger: store.focusRevision
-            )
-            // 검색창 바깥(지도)을 누르면 키보드를 내린다. 지도 자체의 탭·이동은 그대로 둔다.
-            .simultaneousGesture(TapGesture().onEnded { store.send(.mapTapped) }, isEnabled: store.isSearchFocused)
-            .overlay(alignment: .top) {
-                VStack(spacing: BeaverUI.Spacing._10) {
-                    searchBar
-                    if !store.searchResults.isEmpty {
-                        searchResults
-                            .transition(.opacity)
-                    } else if let game = store.focusedGame {
-                        focusCard(game)
-                            .transition(.move(edge: .top).combined(with: .opacity))
+        NavigationStack {
+            GeometryReader { geometry in
+                let insets = geometry.safeAreaInsets
+                let expandedSheetHeight = max(collapsedSheetHeight,
+                                              geometry.size.height - Theme.searchBarHeight - BeaverUI.Spacing._16)
+                SetecIndoorMapView(
+                    viewportInsets: .init(
+                        top: insets.top + Theme.searchBarHeight,
+                        left: 0,
+                        bottom: insets.bottom + collapsedSheetHeight,
+                        right: 0
+                    ),
+                    highlightedUnitID: store.focusedUnitID,
+                    focusTrigger: store.focusRevision,
+                    zoomRequest: zoomRequest
+                )
+                // 검색창 바깥(지도)을 누르면 키보드를 내린다. 지도 자체의 탭·이동은 그대로 둔다.
+                .simultaneousGesture(TapGesture().onEnded { store.send(.mapTapped) }, isEnabled: store.isSearchFocused)
+                .overlay(alignment: .bottomLeading) {
+                    // 접힌 시트 바로 위 왼쪽에 확대 · 축소 버튼.
+                    zoomControl
+                        .padding(.leading, BeaverUI.Spacing._16)
+                        .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._16)
+                        .opacity(isSheetExpanded ? 0 : 1)
+                }
+                .overlay(alignment: .bottom) {
+                    MapBottomSheet(collapsedHeight: collapsedSheetHeight,
+                                   expandedHeight: expandedSheetHeight,
+                                   bottomInset: insets.bottom,
+                                   allowsContentDrag: store.sheetTab == .booths,
+                                   isExpanded: $isSheetExpanded) {
+                        MapSheetContentView(store: store, isExpanded: isSheetExpanded)
                     }
                 }
-                // 좌우 여백은 기본 탭 바와 같게 맞춘다.
-                .padding(.horizontal, Theme.floatingBarSide)
-                .padding(.top, insets.top)
-                .animation(.snappy, value: store.focusedGame)
-                .animation(.snappy, value: store.searchResults.isEmpty)
+                .overlay(alignment: .top) {
+                    VStack(spacing: BeaverUI.Spacing._10) {
+                        searchBar
+                        if !store.searchResults.isEmpty {
+                            searchResults
+                                .transition(.opacity)
+                        } else if let game = store.focusedGame {
+                            focusCard(game)
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                        }
+                    }
+                    // 좌우 여백은 기본 탭 바와 같게 맞춘다.
+                    .padding(.horizontal, Theme.floatingBarSide)
+                    .padding(.top, insets.top)
+                    .animation(.snappy, value: store.focusedGame)
+                    .animation(.snappy, value: store.searchResults.isEmpty)
+                }
+                .ignoresSafeArea(.container, edges: .vertical)
             }
-            .ignoresSafeArea(.container, edges: .vertical)
+            // 키보드가 올라와도 지도 크기가 바뀌지 않게 한다 (바뀌면 보이는 범위가 달라진다).
+            .ignoresSafeArea(.keyboard)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
+                GameDetailView(store: detailStore)
+            }
         }
-        // 키보드가 올라와도 지도 크기가 바뀌지 않게 한다 (바뀌면 보이는 범위가 달라진다).
-        .ignoresSafeArea(.keyboard)
         .bind($store.isSearchFocused, to: $isSearchFocused)
-        .sheet(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
-            GameDetailView(store: detailStore)
+        // 지도에서 부스를 고르면 시트를 접어 지도가 보이게 한다.
+        .onChange(of: store.focusRevision) {
+            withAnimation(.smooth(duration: 0.35)) { isSheetExpanded = false }
         }
     }
 
-    /// 지도 위에 떠 있는 유리 캡슐 검색창.
+    /// 지도 위에 떠 있는 유리 캡슐 검색창. 오른쪽 마이크는 검색창을 열어 키보드 받아쓰기를 쓰게 한다.
     private var searchBar: some View {
         HStack(spacing: BeaverUI.Spacing._10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._300)
-            TextField("게임, 부스 이름 검색", text: $store.query)
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+            TextField("가고싶은 부스를 입력하세요", text: $store.query)
                 .beaverTypography(.body1.weight(.regular))
-                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                 .submitLabel(.search)
                 .focused($isSearchFocused)
                 .onSubmit { store.send(.searchSubmitted) }
+            if store.query.isEmpty {
+                Button {
+                    isSearchFocused = true
+                } label: {
+                    Image(systemName: "mic")
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                        .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityLabel("받아쓰기로 검색")
+                .accessibilityHint("검색창을 열어요. 키보드의 마이크로 말해 보세요")
+            } else {
+                Button {
+                    store.query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                        .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("검색어 지우기")
+            }
         }
-        .padding(.horizontal, 18)
+        .padding(.leading, 18)
+        .padding(.trailing, 6)
         .frame(height: Theme.searchBarHeight)
         .glassEffect(.regular.interactive(), in: .capsule)
+    }
+
+    /// 지도 확대 · 축소 버튼 (Hi-Fi: 위 +, 아래 -, 가운데 구분선의 유리 상자).
+    private var zoomControl: some View {
+        VStack(spacing: 0) {
+            zoomButton(systemImage: "plus", label: "확대", scale: 2)
+            Rectangle()
+                .fill(BeaverUI.ColorToken.Text.primary.opacity(0.25))
+                .frame(width: 28, height: 1)
+            zoomButton(systemImage: "minus", label: "축소", scale: 0.5)
+        }
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 14))
+        .sensoryFeedback(.impact(weight: .light), trigger: zoomRequest)
+    }
+
+    private func zoomButton(systemImage: String, label: String, scale: Double) -> some View {
+        Button {
+            zoomRequest = IndoorMapZoomRequest(id: zoomRequest.id + 1, scale: scale)
+        } label: {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .regular))
+                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .frame(width: 48, height: 40)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     /// 검색창 아래 결과 목록. 길면 패널 안에서 스크롤한다.

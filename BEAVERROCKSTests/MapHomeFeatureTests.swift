@@ -98,4 +98,17 @@ struct MapHomeFeatureTests {
             $0.focusRevision = 2
         }
     }
+
+    @Test func 시트의_부스_카드를_누르면_상세를_열고_장르_필터로_목록을_거른다() async throws {
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        await store.send(.boothCardTapped(game)) {
+            $0.detail = GameDetailFeature.State(game: game)
+        }
+        let genre = try #require(game.genres.first)
+        await store.send(.binding(.set(\.boothFilter, .genre(genre)))) {
+            $0.boothFilter = .genre(genre)
+        }
+        #expect(store.state.filteredGames.contains(game))
+        #expect(store.state.filteredGames.allSatisfy { $0.genres.contains(genre) })
+    }
 }
