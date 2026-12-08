@@ -6,17 +6,28 @@ nonisolated struct Review: Codable, Equatable, Identifiable, Sendable {
     let gameNo: Int
     /// 점수 (0~100).
     var score: Int
-    /// 한 줄 평 (10~200자).
+    /// 한 줄 평. 이전 버전에서 작성된 평론은 최대 200자다.
     var text: String
     /// 좋았던 점.
     var tags: [ReviewTag]
     /// 남긴 시각.
     var date: Date
+    var authorName: String? = nil
+    var monitorConsent: Bool? = nil
+    var saveReceipt: ReviewSaveReceipt? = nil
 
     var id: Int { gameNo }
 
+    var displayAuthor: String { authorName.flatMap { $0.isEmpty ? nil : $0 } ?? "익명" }
+
     /// 점수에 따른 등급.
     var grade: ReviewGrade { ReviewGrade(score: score) }
+}
+
+/// Firestore가 저장 트랜잭션에 응답했다는 기기 내 기록.
+nonisolated struct ReviewSaveReceipt: Codable, Equatable, Sendable {
+    let projectID: String
+    let documentPath: String
 }
 
 /// 점수 등급. 90 이상 걸작, 75 이상 호평, 50 이상 보통, 50 미만 혹평.

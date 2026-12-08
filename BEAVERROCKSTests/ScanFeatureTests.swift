@@ -234,4 +234,22 @@ struct ScanFeatureTests {
         await store.send(.homeButtonTapped)
         await store.receive(\.delegate.homeRequested)
     }
+
+    @Test func 스캔에서_작성한_평론은_완료_화면이_닫힌_후_같은_부스_상세를_연다() async {
+        let game = games[0]
+        var state = ScanFeature.State()
+        state.phase = .recognized(game)
+        state.reviewEditor = ReviewEditorFeature.State(game: game)
+        state.matchPercents[game.no] = 87
+        let store = makeStore(initialState: state)
+
+        await store.send(\.reviewEditor.delegate.browseReviews) {
+            $0.reviewBoothToOpen = game
+            $0.reviewEditor = nil
+        }
+        await store.send(.reviewEditorCoverDismissed) {
+            $0.reviewBoothToOpen = nil
+            $0.detail = GameDetailFeature.State(game: game, matchPercent: 87)
+        }
+    }
 }

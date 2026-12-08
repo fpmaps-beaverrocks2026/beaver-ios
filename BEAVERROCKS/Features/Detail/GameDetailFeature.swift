@@ -34,8 +34,6 @@ struct GameDetailFeature {
         @Presents var reviewEditor: ReviewEditorFeature.State?
         /// 게임 안내 탭에서 소개 영상을 재생 중인지 (썸네일을 누르면 그 자리에서 재생한다).
         var isPlayingVideo = false
-        /// 잠깐 띄우는 알림 (평론 등록).
-        var toastMessage: String?
         /// 방문 여부 · 방문 순서를 읽는다.
         @Shared(.visitLog) var visitLog
         /// 내가 남긴 평론.
@@ -66,11 +64,11 @@ struct GameDetailFeature {
         case closeButtonTapped
         case descriptionToggleButtonTapped
         case reviewButtonTapped
+        case boothReviewsVisible
         case showOnMapButtonTapped
         case videoButtonTapped
         /// 「방문했어요」.
         case visitedButtonTapped
-        case toastDismissed
         case reviewList(ReviewListFeature.Action)
         case reviewEditor(PresentationAction<ReviewEditorFeature.Action>)
         case delegate(Delegate)
@@ -84,12 +82,7 @@ struct GameDetailFeature {
     }
 
     @Dependency(\.dismiss) var dismiss
-    @Dependency(\.continuousClock) var clock
     @Dependency(\.date.now) var now
-
-    nonisolated private enum CancelID {
-        case toast
-    }
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -113,22 +106,22 @@ struct GameDetailFeature {
             case .reviewButtonTapped:
                 state.reviewEditor = ReviewEditorFeature.State(game: state.game)
                 return .none
+            case .boothReviewsVisible:
+                guard state.selectedTab == .othersReviews, !state.reviewList.isLoading else { return .none }
+                return .send(.reviewList(.refresh))
             case .showOnMapButtonTapped:
                 return .send(.delegate(.showOnMapRequested(state.game)))
             case .videoButtonTapped:
                 guard state.videoURL != nil else { return .none }
                 state.isPlayingVideo = true
                 return .none
-            case .reviewEditor(.presented(.delegate(.submitted))):
-                state.toastMessage = "평론을 등록했어요"
-                return .run { [clock] send in
-                    try await clock.sleep(for: .seconds(2))
-                    await send(.toastDismissed)
-                }
-                .cancellable(id: CancelID.toast, cancelInFlight: true)
-            case .toastDismissed:
-                state.toastMessage = nil
-                return .none
+            case .reviewEditor(.presented(.delegate(.continueExploring))):
+                state.reviewEditor = nil
+                return .run { _ in await dismiss() }
+            case .reviewEditor(.presented(.delegate(.browseReviews))):
+                state.reviewEditor = nil
+                state.selectedTab = .othersReviews
+                return .send(.reviewList(.refresh))
             case .reviewEditor, .delegate:
                 return .none
             }

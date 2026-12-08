@@ -2,151 +2,233 @@ import BeaverDesignSystem
 import ComposableArchitecture
 import SwiftUI
 
-/// 평론 남기기. 위에서부터 게임 줄, 「내 점수」와 미리보기 카드, 0~100 슬라이더, 한 줄 평, 좋았던 점 태그,
-/// 「평론 등록하기」 순으로 둔다. 미리보기 카드는 다른 관람객에게 보일 모습이다.
 struct ReviewEditorView: View {
     @Bindable var store: StoreOf<ReviewEditorFeature>
-    /// 한 줄 평 입력 중인지. 바깥을 누르면 키보드를 내린다.
-    @FocusState private var isTextFocused: Bool
+    @FocusState private var commentFocused: Bool
 
     var body: some View {
-        NavigationStack {
+        Group {
+            if let saved = store.savedReview {
+                ReviewCompletionView(
+                    game: store.game,
+                    review: saved.review,
+                    receipt: saved.receipt,
+                    onBack: { store.send(.closeButtonTapped) },
+                    onContinue: { store.send(.continueButtonTapped) },
+                    onBrowse: { store.send(.browseReviewsButtonTapped) }
+                )
+                .transition(.opacity)
+            } else {
+                editor
+                    .transition(.opacity)
+            }
+        }
+        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+        .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
+        .animation(.easeInOut(duration: 0.28), value: store.savedReview != nil)
+        .interactiveDismissDisabled(store.isSubmitting && !store.isTakingLonger)
+    }
+
+    private var editor: some View {
+        VStack(spacing: 0) {
+            Text("평론 남기기")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .overlay(alignment: .leading) {
+                    ReviewEditorBackButton { store.send(.closeButtonTapped) }
+                        .disabled(store.isSubmitting && !store.isTakingLonger)
+                }
+                .padding(.horizontal, 16)
+
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    GameRowView(game: store.game) { EmptyView() }
-                        .padding(.top, 8)
-
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("내 점수")
-                            .beaverTypography(.body1.weight(.bold))
-                            .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                        Spacer()
-                        Text("다른 관람객에게 이렇게 보여요")
-                            .beaverTypography(.caption1)
-                            .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
+                VStack(alignment: .leading, spacing: 16) {
+                    boothSummary
+                        .padding(.bottom, 12)
+                    form
+                    Toggle(isOn: $store.monitorConsent) {
+                        Text("행사 부스 모니터에 닉네임과 평론이 공개되는 데 동의해요.")
+                            .font(.caption)
                     }
-                    .padding(.top, 28)
-
-                    ReviewPreviewCardView(
-                        score: Int(store.score.rounded()),
-                        grade: store.grade,
-                        text: store.text,
-                        tags: store.orderedTags
-                    )
-                    .padding(.top, 12)
-
-                    Slider(value: $store.score, in: 0...100, step: 1) {
-                        Text("점수")
-                    } minimumValueLabel: {
-                        Text("0")
-                    } maximumValueLabel: {
-                        Text("100")
-                    }
-                    .beaverTypography(.caption1)
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
-                    .tint(BeaverUI.ColorToken.primaryLight)
-                    .accessibilityValue("\(Int(store.score.rounded()))점, \(store.grade.title)")
-                    .padding(.top, 20)
-
-                    textEditor
-                        .padding(.top, 28)
-
-                    tagPicker
-                        .padding(.top, 28)
-
-                    Button(store.isEditing ? "평론 고치기" : "평론 등록하기") { store.send(.submitButtonTapped) }
-                        .primaryButton()
-                        .disabled(!store.canSubmit)
-                        .opacity(store.canSubmit ? 1 : 0.4)
-                        .padding(.top, 32)
-
-                    if store.isSubmitting {
-                        ProgressView("평론 등록 중")
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 12)
-                    } else if store.submissionFailed {
-                        Text("평론을 등록하지 못했어요. 잠시 후 다시 시도해 주세요.")
-                            .beaverTypography(.caption1)
-                            .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                            .padding(.top, 12)
-                    }
+                    .toggleStyle(MonitorConsentToggleStyle())
                 }
                 .disabled(store.isSubmitting)
-                .padding(.horizontal, BeaverUI.Spacing._24)
-                .padding(.bottom, 32)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 20)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(BeaverUI.ColorToken.neutralDark)
-            .navigationTitle("평론 남기기")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(role: .close) { store.send(.closeButtonTapped) }
-                        .disabled(store.isSubmitting)
-                }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                footer
             }
-            .tint(BeaverUI.ColorToken.neutralPrimary)
-        }
-        .interactiveDismissDisabled(store.isSubmitting)
-        .presentationBackground(BeaverUI.ColorToken.neutralDark)
-    }
-
-    /// 한 줄 평 입력 (높이 80, 최대 200자).
-    private var textEditor: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("한 줄 평")
-                    .beaverTypography(.body1.weight(.bold))
-                    .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                Spacer()
-                Text("\(store.text.count)/\(ReviewEditorFeature.maximumTextLength)")
-                    .beaverTypography(.caption1)
-                    .monospacedDigit()
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
-            }
-            TextField(
-                "이 게임은 어땠나요? \(ReviewEditorFeature.minimumTextLength)자 이상 남겨 주세요",
-                text: $store.text,
-                axis: .vertical
-            )
-            .lineLimit(3...4)
-            .focused($isTextFocused)
-            .beaverTypography(.body2.weight(.regular))
-            .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-            .padding(14)
-            .frame(minHeight: 80, alignment: .topLeading)
-            .background(BeaverUI.ColorPrimitive.Grayscale._700, in: .rect(cornerRadius: Theme.panelRadius))
         }
     }
 
-    /// 좋았던 점 칩 (여러 개 선택).
-    private var tagPicker: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("좋았던 점")
-                .beaverTypography(.body1.weight(.bold))
-                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                ForEach(ReviewTag.allCases) { tag in
-                    let isOn = store.tags.contains(tag)
-                    Button(tag.title) { store.send(.tagToggled(tag)) }
-                        .beaverTypography(.caption1.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: Theme.touchMinimum)
-                        .foregroundStyle(isOn ? BeaverUI.ColorToken.Button.primaryText : BeaverUI.ColorToken.neutralPrimary)
-                        .background(
-                            isOn ? BeaverUI.ColorToken.primaryLight : BeaverUI.ColorPrimitive.Grayscale._700,
-                            in: .capsule
-                        )
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isOn ? .isSelected : [])
+    private var boothSummary: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(store.game.titleKo)
+                .font(.headline)
+            Text(store.game.bannerSubtitle)
+                .font(.subheadline)
+                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+            Text(store.game.coreKo)
+                .font(.caption)
+                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("이 부스 방문 경험은 어땠나요?")
+                .font(.body.weight(.medium))
+            ratingPicker
+                .padding(.bottom, 14)
+            Text("한줄 평을 작성해주세요.")
+                .font(.body.weight(.medium))
+            commentField
+            TextField("평론가 이름 (선택)", text: $store.authorName)
+                .font(.subheadline)
+                .textInputAutocapitalization(.never)
+                .submitLabel(.done)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 46)
+                .background(fieldBackground)
+        }
+        .padding(22)
+        .background(BeaverUI.ColorToken.Surface.card, in: .rect(cornerRadius: BeaverUI.Radius.bookSearch))
+    }
+
+    private var ratingPicker: some View {
+        HStack(spacing: 3) {
+            ForEach(1...StarRatingView.maximum, id: \.self) { star in
+                Button {
+                    store.stars = star
+                } label: {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 34))
+                        .foregroundStyle(star <= store.stars ? BeaverUI.ColorToken.Rating.filled : BeaverUI.ColorToken.Rating.empty)
+                        .frame(maxWidth: 44, minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("별점 \(star)점")
+                .accessibilityAddTraits(star == store.stars ? .isSelected : [])
+            }
+            Text("\(store.stars)/\(StarRatingView.maximum)")
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .padding(.leading, 5)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var commentField: some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            TextField("내용을 입력하세요.", text: $store.text, axis: .vertical)
+                .font(.subheadline)
+                .lineLimit(3, reservesSpace: true)
+                .focused($commentFocused)
+                .accessibilityLabel("한줄 평")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("\(store.text.count)/\(ReviewEditorFeature.maximumTextLength)")
+                .font(.caption2)
+                .monospacedDigit()
+                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+        }
+        .padding(15)
+        .background(fieldBackground)
+    }
+
+    private var fieldBackground: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(BeaverUI.ColorToken.Surface.background)
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(BeaverUI.ColorToken.Surface.outline) }
+    }
+
+    private var footer: some View {
+        VStack(spacing: 8) {
+            if store.isTakingLonger {
+                Text("Firebase 응답을 기다리고 있어요. 아직 저장 여부를 확인하지 못했어요.")
+                    .font(.caption)
+                    .foregroundStyle(.white)
+            } else if let error = store.submissionError {
+                Text(error.message)
+                    .font(.caption)
+                    .foregroundStyle(.white)
+            } else if store.text.count > ReviewEditorFeature.maximumTextLength {
+                Text("한줄 평을 100자 이내로 줄여 주세요.")
+                    .font(.caption)
+                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+            }
+            Button {
+                commentFocused = false
+                store.send(.submitButtonTapped)
+            } label: {
+                if store.isSubmitting {
+                    HStack(spacing: 8) {
+                        ProgressView().tint(.white)
+                        Text("Firebase에 저장 중…")
+                    }
+                } else {
+                    Text("평론 남기기")
                 }
             }
+            .buttonStyle(CapsuleActionButtonStyle(kind: store.canSubmit ? .primary : .secondary))
+            .disabled(!store.canSubmit)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
+        .background(BeaverUI.ColorToken.Surface.background)
+    }
+}
+
+struct ReviewEditorBackButton: View {
+    var circled = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.left")
+                .font(.system(size: 19, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .background(circled ? BeaverUI.ColorToken.Surface.card : .clear, in: .circle)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("뒤로")
+    }
+}
+
+private extension ReviewSaveError {
+    var message: String {
+        switch self {
+        case .configuration: "앱의 Firebase 설정을 확인해 주세요."
+        case .authentication: "Firebase 로그인에 실패했어요. 익명 로그인 설정을 확인해 주세요."
+        case .permissionDenied: "Firebase가 평론 저장을 거부했어요. Firestore 보안 규칙을 확인해 주세요."
+        case .unavailable: "Firebase 서버에 연결하지 못했어요. 연결 상태와 프로젝트 설정을 확인해 주세요."
+        case .alreadySaving: "이전에 요청한 평론의 저장 결과를 기다리고 있어요."
+        case .unknown: "Firebase에 평론을 저장하지 못했어요. 잠시 후 다시 시도해 주세요."
         }
     }
 }
 
-#Preview {
-    ReviewEditorView(store: Store(initialState: ReviewEditorFeature.State(game: Catalog.bundled.games[0])) {
-        ReviewEditorFeature()
-    })
-    .preferredColorScheme(.dark)
+private struct MonitorConsentToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: configuration.isOn ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(configuration.isOn ? BeaverUI.ColorToken.primaryLight : .white)
+                    .accessibilityHidden(true)
+                configuration.label
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
+    }
 }

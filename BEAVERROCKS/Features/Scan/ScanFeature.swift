@@ -54,8 +54,7 @@ struct ScanFeature {
         @Presents var detail: GameDetailFeature.State?
         /// 결과 시트에서 연 평론 작성 화면.
         @Presents var reviewEditor: ReviewEditorFeature.State?
-        /// 잠깐 띄우는 알림 (평론 등록).
-        var toastMessage: String?
+        var reviewBoothToOpen: CatalogGame?
         /// 방문 기록. 간판을 확정하거나 후보를 고르면 여기에 남긴다.
         @Shared(.visitLog) var visitLog
 
@@ -119,9 +118,9 @@ struct ScanFeature {
         case searchResultSelected(CatalogGame)
         /// 카메라 권한이 없을 때 「설정에서 카메라 허용하기」.
         case openSettingsButtonTapped
-        case toastDismissed
         case detail(PresentationAction<GameDetailFeature.Action>)
         case reviewEditor(PresentationAction<ReviewEditorFeature.Action>)
+        case reviewEditorCoverDismissed
         case delegate(Delegate)
 
         /// 부모가 처리할 일.
@@ -135,13 +134,12 @@ struct ScanFeature {
     }
 
     nonisolated private enum CancelID {
-        case session, toast
+        case session
     }
 
     @Dependency(\.cameraScanClient) var camera
     @Dependency(\.date.now) var now
     @Dependency(\.openURL) var openURL
-    @Dependency(\.continuousClock) var clock
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -253,16 +251,19 @@ struct ScanFeature {
                 state.detail = nil
                 return .send(.delegate(.showOnMapRequested(game)))
 
-            case .reviewEditor(.presented(.delegate(.submitted))):
-                state.toastMessage = "평론을 등록했어요"
-                return .run { [clock] send in
-                    try await clock.sleep(for: .seconds(2))
-                    await send(.toastDismissed)
-                }
-                .cancellable(id: CancelID.toast, cancelInFlight: true)
+            case .reviewEditor(.presented(.delegate(.continueExploring))):
+                state.reviewEditor = nil
+                return .send(.restartButtonTapped)
 
-            case .toastDismissed:
-                state.toastMessage = nil
+            case .reviewEditor(.presented(.delegate(.browseReviews))):
+                state.reviewBoothToOpen = state.reviewEditor?.game
+                state.reviewEditor = nil
+                return .none
+
+            case .reviewEditorCoverDismissed:
+                guard let game = state.reviewBoothToOpen else { return .none }
+                state.reviewBoothToOpen = nil
+                state.detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
                 return .none
 
             case .detail, .reviewEditor, .delegate:

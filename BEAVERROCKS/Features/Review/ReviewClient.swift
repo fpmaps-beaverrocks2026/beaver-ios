@@ -4,6 +4,7 @@ import Foundation
 nonisolated struct PublishedReview: Equatable, Identifiable, Sendable {
     let id: String
     let review: Review
+    var isMine = false
 }
 
 nonisolated struct ReviewCursor: Equatable, Sendable {
@@ -17,9 +18,13 @@ nonisolated struct ReviewPage: Equatable, Sendable {
     let nextCursor: ReviewCursor?
 }
 
+nonisolated enum ReviewSaveError: Error, Equatable, Sendable {
+    case configuration, authentication, permissionDenied, unavailable, alreadySaving, unknown
+}
+
 @DependencyClient
 nonisolated struct ReviewClient: Sendable {
-    var publish: @Sendable (Review) async throws -> Void
+    var publish: @Sendable (Review) async throws -> ReviewSaveReceipt
     var fetchPage: @Sendable (_ gameNo: Int?, _ cursor: ReviewCursor?) async throws -> ReviewPage
 }
 
@@ -31,7 +36,7 @@ extension ReviewClient: DependencyKey {
 
     static let testValue = Self()
     static let previewValue = Self(
-        publish: { _ in },
+        publish: { review in ReviewSaveReceipt(projectID: "preview", documentPath: "boothReviews/preview_\(review.gameNo)") },
         fetchPage: { _, _ in ReviewPage(reviews: [], nextCursor: nil) }
     )
 }

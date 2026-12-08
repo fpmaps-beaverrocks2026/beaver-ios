@@ -14,6 +14,7 @@ final class FirestoreReviewService {
 
     private var configuredApp: FirebaseApp?
     private var authenticationTask: Task<String, Error>?
+    private var pendingWrites: Set<String> = []
 
     private init() {}
 
@@ -27,29 +28,59 @@ final class FirestoreReviewService {
         }
     }
 
-    func publish(_ review: Review) async throws {
-        let app = try firebaseApp()
-        let uid = try await authorID(for: Auth.auth(app: app))
+    func publish(_ review: Review) async throws -> ReviewSaveReceipt {
+        guard let app = try? firebaseApp(), let projectID = app.options.projectID else {
+            throw ReviewSaveError.configuration
+        }
+        let uid: String
+        do {
+            uid = try await authorID(for: Auth.auth(app: app))
+        } catch {
+            let detail = error as NSError
+            Self.logger.error("Review sign-in failed in \(projectID, privacy: .public): \(detail.domain, privacy: .public) \(detail.code).")
+            if detail.code == AuthErrorCode.networkError.rawValue { throw ReviewSaveError.unavailable }
+            throw ReviewSaveError.authentication
+        }
         try Task.checkCancellation()
 
         let firestore = Firestore.firestore(app: app)
         let document = firestore.collection("boothReviews").document("\(uid)_\(review.gameNo)")
+        guard pendingWrites.insert(document.path).inserted else { throw ReviewSaveError.alreadySaving }
+        defer { pendingWrites.remove(document.path) }
         // 트랜잭션으로 서버의 응답을 확인한다. 오프라인 큐에 들어간 상태에서는 등록 완료를 표시하지 않는다.
-        _ = try await firestore.runTransaction { transaction, _ in
-            transaction.setData([
-                "authorUID": uid,
-                "gameNo": review.gameNo,
-                "score": review.score,
-                "text": review.text,
-                "tags": review.tags.map(\.rawValue),
-                "updatedAt": FieldValue.serverTimestamp(),
-            ], forDocument: document)
-            return nil
+        do {
+            _ = try await firestore.runTransaction { transaction, _ in
+                transaction.setData([
+                    "authorUID": uid,
+                    "gameNo": review.gameNo,
+                    "score": review.score,
+                    "text": review.text,
+                    "tags": review.tags.map(\.rawValue),
+                    "updatedAt": FieldValue.serverTimestamp(),
+                    "authorName": review.authorName ?? "",
+                    "monitorConsent": review.monitorConsent ?? false,
+                ], forDocument: document)
+                return nil
+            }
+        } catch {
+            let detail = error as NSError
+            Self.logger.error("Review write failed in \(projectID, privacy: .public): \(detail.domain, privacy: .public) \(detail.code).")
+            switch error {
+            case FirestoreErrorCode.permissionDenied, FirestoreErrorCode.unauthenticated:
+                throw ReviewSaveError.permissionDenied
+            case FirestoreErrorCode.unavailable, FirestoreErrorCode.deadlineExceeded:
+                throw ReviewSaveError.unavailable
+            default:
+                throw ReviewSaveError.unknown
+            }
         }
+        Self.logger.notice("Firestore acknowledged review for booth \(review.gameNo) in \(projectID, privacy: .public).")
+        return ReviewSaveReceipt(projectID: projectID, documentPath: document.path)
     }
 
     func fetchPage(gameNo: Int?, cursor: ReviewCursor?) async throws -> ReviewPage {
-        let firestore = Firestore.firestore(app: try firebaseApp())
+        let app = try firebaseApp()
+        let firestore = Firestore.firestore(app: app)
         var query: Query = firestore.collection("boothReviews")
         if let gameNo {
             query = query.whereField("gameNo", isEqualTo: gameNo)
@@ -66,9 +97,10 @@ final class FirestoreReviewService {
         }
 
         let documents = try await query.getDocuments(source: .server).documents
+        let currentUID = Auth.auth(app: app).currentUser?.uid
         let reviews = try documents.map { document in
             let data = try document.data(as: ReviewDocument.self)
-            return PublishedReview(id: document.documentID, review: data.review)
+            return PublishedReview(id: document.documentID, review: data.review, isMine: data.authorUID == currentUID)
         }
         let nextCursor: ReviewCursor?
         if documents.count == Self.pageSize, let last = documents.last,
@@ -100,16 +132,19 @@ final class FirestoreReviewService {
         #if DEBUG && targetEnvironment(simulator)
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-ReviewFirebaseEmulator") {
+            let environment = ProcessInfo.processInfo.environment
+            let authPort = environment["REVIEW_FIREBASE_AUTH_PORT"].flatMap(Int.init) ?? 9099
+            let firestorePort = environment["REVIEW_FIRESTORE_PORT"].flatMap(Int.init) ?? 8080
             let options = FirebaseOptions(googleAppID: "1:1234567890:ios:1234567890abcdef", gcmSenderID: "1234567890")
             options.projectID = "demo-beaverrocks-reviews"
             options.apiKey = "local-emulator-key"
             let app = try configureFirebaseApp(options: options)
 
             let auth = Auth.auth(app: app)
-            auth.useEmulator(withHost: "127.0.0.1", port: 9099)
+            auth.useEmulator(withHost: "127.0.0.1", port: authPort)
             let firestore = Firestore.firestore(app: app)
             let settings = firestore.settings
-            settings.host = "127.0.0.1:8080"
+            settings.host = "127.0.0.1:\(firestorePort)"
             settings.isSSLEnabled = false
             settings.cacheSettings = MemoryCacheSettings()
             firestore.settings = settings
@@ -141,13 +176,17 @@ final class FirestoreReviewService {
 }
 
 private nonisolated struct ReviewDocument: Decodable {
+    let authorUID: String
     let gameNo: Int
     let score: Int
     let text: String
     let tags: [ReviewTag]
     let updatedAt: Timestamp
+    let authorName: String?
+    let monitorConsent: Bool?
 
     var review: Review {
-        Review(gameNo: gameNo, score: score, text: text, tags: tags, date: updatedAt.dateValue())
+        Review(gameNo: gameNo, score: score, text: text, tags: tags, date: updatedAt.dateValue(),
+               authorName: authorName.flatMap { $0.isEmpty ? nil : $0 }, monitorConsent: monitorConsent)
     }
 }

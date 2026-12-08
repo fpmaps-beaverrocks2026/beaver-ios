@@ -8,6 +8,7 @@ import SwiftUI
 /// 내비게이션 스택 안에 놓는다 (지도 · 나의 기록은 밀어 넣고, 시트로 열 때는 `GameDetailSheet`를 쓴다).
 struct GameDetailView: View {
     @Bindable var store: StoreOf<GameDetailFeature>
+    @Environment(\.scenePhase) private var scenePhase
 
     private var game: CatalogGame { store.game }
 
@@ -33,11 +34,18 @@ struct GameDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         // 툴바 아이콘은 주요색 대신 본문 색으로.
         .tint(BeaverUI.ColorToken.Text.primary)
-        .toast(store.toastMessage)
-        .sheet(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
+        .fullScreenCover(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
             ReviewEditorView(store: editorStore)
         }
-        .task { await store.send(.reviewList(.refresh)).finish() }
+        .onAppear { store.send(.boothReviewsVisible) }
+        .onChange(of: store.selectedTab) { _, _ in store.send(.boothReviewsVisible) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.send(.boothReviewsVisible) }
+        }
+        .refreshable {
+            guard store.selectedTab == .othersReviews else { return }
+            await Task { await store.send(.reviewList(.refresh)).finish() }.value
+        }
     }
 
     // MARK: - 게임 소개
@@ -81,7 +89,8 @@ struct GameDetailView: View {
     @ViewBuilder
     private var othersReviews: some View {
         let list = store.reviewList
-        if list.reviews.isEmpty {
+        let others = list.reviews.filter { !$0.isMine }
+        if others.isEmpty {
             if list.loadFailed {
                 VStack(spacing: BeaverUI.Spacing._8) {
                     ReviewPlaceholderCardView(message: "평론을 불러오지 못했어요", showsStars: false)
@@ -96,8 +105,8 @@ struct GameDetailView: View {
             }
         } else {
             LazyVStack(spacing: BeaverUI.Spacing._12) {
-                ForEach(list.reviews) { published in
-                    ReviewCardView(review: published.review, author: "익명 비버")
+                ForEach(others) { published in
+                    ReviewCardView(review: published.review, author: published.review.authorName ?? "익명 비버")
                 }
                 if list.isLoading {
                     ProgressView().frame(maxWidth: .infinity)
@@ -114,9 +123,19 @@ struct GameDetailView: View {
     private var myReview: some View {
         if let review = store.myReview {
             ReviewCardView(review: review, author: "나")
+            Text(saveStatus(for: review))
+                .beaverTypography(.caption2.weight(.regular))
+                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .padding(.top, BeaverUI.Spacing._8)
         } else {
             ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼으로 평론을 작성하고 공유해보세요!")
         }
+    }
+
+    private func saveStatus(for review: Review) -> String {
+        guard let receipt = review.saveReceipt else { return "이 기기의 저장 기록이에요. 공유하려면 평론을 다시 등록해 주세요." }
+        if receipt.projectID.hasPrefix("demo-") { return "로컬 에뮬레이터에 저장했어요." }
+        return "Firebase 저장을 확인했어요."
     }
 
     /// 게임 소개 영상 · 게임 정보.
