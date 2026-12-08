@@ -47,8 +47,9 @@ struct ReviewEditorView: View {
                         .padding(.bottom, 12)
                     form
                     Toggle(isOn: $store.monitorConsent) {
-                        Text("행사 부스 모니터에 닉네임과 평론이 공개되는 데 동의해요.")
+                        Text("행사 당일 비버롹스 앱 부스의 대형 모니터에 내 닉네임과 평론을 실시간으로 공개하는 데 동의해요.")
                             .font(.caption)
+                            .multilineTextAlignment(.leading)
                     }
                     .toggleStyle(MonitorConsentToggleStyle())
                 }

@@ -21,7 +21,9 @@ Xcode의 `BEAVERROCKS` 스킴에서 Run 인자 `-ReviewFirebaseEmulator`를 추�
 
 `boothReviews` 문서는 `authorUID_gameNo`를 ID로 사용한다. Firebase UID가 같은 사용자는 한 부스에 평론 하나를 작성하거나 수정할 수 있다. `updatedAt`은 서버 시각이며 목록은 최신순으로 표시한다.
 
-작성 화면의 별점 1~5점은 `score`에 20~100점으로 저장한다. 기존 문서도 같은 `score` 필드로 읽는다. `authorName`은 선택 닉네임이며, `monitorConsent`는 행사 부스 모니터 공개 동의다. 필드가 없는 기존 문서는 익명으로 표시하고 부스 모니터용 데이터에는 `monitorConsent == true`인 문서만 사용한다. 팀 Firebase에서 새 앱으로 등록하려면 업데이트된 Firestore 규칙이 필요하다.
+작성 화면의 별점 1~5점은 `score`에 20~100점으로 저장한다. 기존 문서도 같은 `score` 필드로 읽는다. `authorName`은 선택 닉네임이며, 값이 없으면 익명으로 표시한다. 팀 Firebase에서 새 앱으로 등록하려면 업데이트된 Firestore 규칙이 필요하다.
+
+`monitorConsent`는 행사 당일 비버롹스 앱 부스의 대형 모니터에 닉네임과 평론을 실시간으로 표시하는 데 대한 동의다. 앱의 평론 목록은 동의 여부와 관계없이 평론을 보여준다. 행사 모니터는 여러 부스의 평론 중 `monitorConsent == true`인 문서만 구독해 표시한다. 값이 `false`거나 없는 평론은 모니터 목록에서 제외한다.
 
 ## 서버 저장 확인
 

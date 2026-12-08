@@ -13,6 +13,7 @@ nonisolated struct Review: Codable, Equatable, Identifiable, Sendable {
     /// 남긴 시각.
     var date: Date
     var authorName: String? = nil
+    /// 행사 당일 비버롹스 앱 부스의 대형 모니터에 닉네임과 평론을 표시하는 데 대한 동의.
     var monitorConsent: Bool? = nil
     var saveReceipt: ReviewSaveReceipt? = nil
 
