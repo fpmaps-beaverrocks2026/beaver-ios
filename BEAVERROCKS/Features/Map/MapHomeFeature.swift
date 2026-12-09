@@ -7,6 +7,7 @@ import Foundation
 /// 다른 탭에서 「지도에서 이 부스 보기」를 고를 때도 같은 방법으로 보여준다.
 /// 위쪽 안내 카드를 누르면 부스 상세를 연다. 여기서 연 부스는 방문으로 기록하지 않는다.
 /// 아래쪽 시트에서 부스(장르로 거르기)와 편의시설을 둘러본다.
+/// 부스 상세의 「부스 찾아가기」와 시트 카드의 「여기서 출발」은 길안내(`RouteFeature`)를 연다.
 @Reducer
 struct MapHomeFeature {
     /// 아래쪽 시트의 구분.
@@ -65,6 +66,8 @@ struct MapHomeFeature {
         var focusRevision = 0
         /// 안내 카드로 연 부스 상세.
         @Presents var detail: GameDetailFeature.State?
+        /// 길안내.
+        @Presents var route: RouteFeature.State?
         /// 방문 기록 (검색 결과의 방문 표시).
         @Shared(.visitLog) var visitLog
         /// 아래쪽 시트에서 고른 구분.
@@ -114,9 +117,12 @@ struct MapHomeFeature {
         case focusCardTapped
         /// 시트의 부스 카드를 눌렀을 때. 부스 상세를 연다.
         case boothCardTapped(CatalogGame)
+        /// 시트 부스 카드의 「여기서 출발」. 그 부스에서 가까운 부스를 추천하는 길안내를 연다.
+        case startHereTapped(CatalogGame)
         /// 안내 카드의 닫기. 강조를 끈다.
         case clearFocusButtonTapped
         case detail(PresentationAction<GameDetailFeature.Action>)
+        case route(PresentationAction<RouteFeature.Action>)
     }
 
     var body: some Reducer<State, Action> {
@@ -155,10 +161,32 @@ struct MapHomeFeature {
                 state.focusedGame = nil
                 return .none
 
-            // 이미 지도 위에 있으므로 상세만 닫고 그 부스로 카메라를 맞춘다.
+            // 상세의 「부스 찾아가기」: 상세를 닫고 그 부스로 가는 길안내를 연다 (출발 위치부터 찍는다).
             case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
                 state.detail = nil
                 focus(game, in: &state)
+                state.route = RouteFeature.State(destination: game)
+                return .none
+
+            case let .startHereTapped(game):
+                focus(game, in: &state)
+                state.route = RouteFeature.State(start: game)
+                return .none
+
+            case .route(.presented(.delegate(.close))):
+                state.route = nil
+                return .none
+
+            // 도착하면 길안내를 닫고 그 부스 상세의 내 평론을 연다 (Hi-Fi 「도착 완료 눌렀을 경우」).
+            case let .route(.presented(.delegate(.arrived(game)))):
+                state.route = nil
+                focus(game, in: &state)
+                var detail = GameDetailFeature.State(game: game)
+                detail.selectedTab = .myReview
+                state.detail = detail
+                return .none
+
+            case .route:
                 return .none
 
             case .detail:
@@ -167,6 +195,9 @@ struct MapHomeFeature {
         }
         .ifLet(\.$detail, action: \.detail) {
             GameDetailFeature()
+        }
+        .ifLet(\.$route, action: \.route) {
+            RouteFeature()
         }
     }
 

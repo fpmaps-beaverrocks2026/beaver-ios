@@ -78,6 +78,9 @@ struct MapHomeView: View {
             .navigationDestination(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
                 GameDetailView(store: detailStore)
             }
+            .fullScreenCover(item: $store.scope(state: \.route, action: \.route)) { routeStore in
+                RouteView(store: routeStore)
+            }
         }
         .bind($store.isSearchFocused, to: $isSearchFocused)
         // 지도에서 부스를 고르면 시트를 접어 지도가 보이게 한다.
