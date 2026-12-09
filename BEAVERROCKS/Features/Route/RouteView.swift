@@ -7,7 +7,6 @@ import SwiftUI
 /// 출발 위치를 정하는 동안에는 간판 스캔 화면을 꽉 채워 덮는다.
 struct RouteView: View {
     @Bindable var store: StoreOf<RouteFeature>
-    @State private var zoomRequest = IndoorMapZoomRequest.none
 
     var body: some View {
         GeometryReader { geometry in
@@ -15,14 +14,11 @@ struct RouteView: View {
             SetecIndoorMapView(
                 viewportInsets: .init(top: insets.top + Self.headerHeight, left: 0,
                                       bottom: insets.bottom + Self.footerHeight, right: 0),
-                highlightedUnitID: highlightedGame?.unitId.flatMap(UUID.init(uuidString:)),
+                highlightedUnitID: highlightedGame?.mapUnitID,
                 focusTrigger: highlightedGame?.no ?? 0,
-                zoomRequest: zoomRequest
+                booths: EventBooth.mapBooths,
+                exhibitionHall: highlightedGame?.eventBooth?.hall
             )
-            .overlay(alignment: .leading) {
-                zoomControl
-                    .padding(.leading, BeaverUI.Spacing._16)
-            }
             .overlay(alignment: .top) {
                 header
                     .padding(.top, insets.top)
@@ -146,7 +142,7 @@ struct RouteView: View {
         ScrollView(.horizontal) {
             HStack(spacing: BeaverUI.Spacing._4) {
                 ForEach(store.passingGames) { game in
-                    Text(game.booth)
+                    Text(game.displayBooth)
                         .beaverTypography(.caption2, scaling: .fixed)
                         .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                         .padding(.horizontal, BeaverUI.Spacing._8)
@@ -247,32 +243,5 @@ struct RouteView: View {
         .frame(height: 120)
         .id(store.direction)
         .transition(.opacity)
-    }
-
-    /// 지도 확대 · 축소 (지도 홈과 같은 모양).
-    private var zoomControl: some View {
-        VStack(spacing: 0) {
-            zoomButton(systemImage: "plus", label: "확대", scale: 2)
-            Rectangle()
-                .fill(BeaverUI.ColorToken.Text.primary.opacity(0.25))
-                .frame(width: 28, height: 1)
-            zoomButton(systemImage: "minus", label: "축소", scale: 0.5)
-        }
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 12))
-        .sensoryFeedback(.impact(weight: .light), trigger: zoomRequest)
-    }
-
-    private func zoomButton(systemImage: String, label: String, scale: Double) -> some View {
-        Button {
-            zoomRequest = IndoorMapZoomRequest(id: zoomRequest.id + 1, scale: scale)
-        } label: {
-            Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .regular))
-                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                .frame(width: 49, height: 34)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 }
