@@ -19,7 +19,8 @@ struct ReviewCompletionView: View {
                         .labelStyle(.iconOnly)
                         .font(.system(size: 19))
                         .frame(width: 44, height: 44)
-                        .buttonStyle(.plain)
+                        .contentShape(.rect)
+                        .buttonStyle(PressScaleButtonStyle())
                 }
                 .padding(.horizontal, 14)
 
@@ -49,8 +50,10 @@ struct ReviewCompletionView: View {
                         .underline()
                         .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
                         .frame(minHeight: 44)
+                        .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                // 글자 링크는 크기를 그대로 두고 어두워지기만 한다.
+                .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)

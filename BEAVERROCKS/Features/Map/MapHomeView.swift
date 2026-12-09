@@ -12,6 +12,7 @@ struct MapHomeView: View {
     @State private var isSheetExpanded = false
     /// 확대 · 축소 버튼 요청.
     @State private var zoomRequest = IndoorMapZoomRequest.none
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 접힌 시트 높이 (탭 바 위로 보이는 부분).
     private let collapsedSheetHeight: CGFloat = 286
@@ -48,31 +49,33 @@ struct MapHomeView: View {
                                    isExpanded: $isSheetExpanded) {
                         MapSheetContentView(store: store, isExpanded: isSheetExpanded)
                     }
-                    // Hi-Fi: 시트는 화면 양옆 16씩 띄운 떠 있는 카드다.
-                    .padding(.horizontal, Theme.mapFloatingSide)
+                    // '나의 찾기'처럼 화면 양옆에 8만 띄워 거의 꽉 채운다.
+                    .padding(.horizontal, MapBottomSheet<EmptyView>.sideGap)
                 }
                 .overlay(alignment: .top) {
                     VStack(spacing: BeaverUI.Spacing._10) {
                         searchBar
                         if let game = store.focusedGame {
                             focusCard(game)
-                                .transition(.move(edge: .top).combined(with: .opacity))
+                                // 검색창 아래에서 내려오듯 나타나고, 사라질 때는 더 빨리 흐려진다.
+                                .transition(.arrive(from: .top, reduceMotion: reduceMotion))
                         }
                     }
                     // Hi-Fi: 좌우 16, 상태 막대 아래 16.
                     .padding(.horizontal, Theme.mapFloatingSide)
                     .padding(.top, searchTop(insets))
-                    .animation(.snappy, value: store.focusedGame)
+                    // 다른 부스로 바뀌면 카드 내용만 바꾼다 (튀지 않게).
+                    .motion(Motion.settle, value: store.focusedGame)
                 }
                 .ignoresSafeArea(.container, edges: .vertical)
                 .overlay {
                     // 검색 화면은 지도 전체를 덮는다 (Hi-Fi 「검색 시작」).
                     if let searchStore = store.scope(state: \.search, action: \.search.presented) {
                         SearchView(store: searchStore)
-                            .transition(.opacity)
+                            .transition(.swapFade)
                     }
                 }
-                .animation(.smooth(duration: 0.25), value: store.search == nil)
+                .motion(Motion.swap, value: store.search == nil)
             }
             // 키보드가 올라와도 지도 크기가 바뀌지 않게 한다 (바뀌면 보이는 범위가 달라진다).
             .ignoresSafeArea(.keyboard)
@@ -92,7 +95,7 @@ struct MapHomeView: View {
         }
         // 지도에서 부스를 고르면 시트를 접어 지도가 보이게 한다.
         .onChange(of: store.focusRevision) {
-            withAnimation(.smooth(duration: 0.35)) { isSheetExpanded = false }
+            withAnimation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion)) { isSheetExpanded = false }
         }
     }
 
@@ -121,7 +124,7 @@ struct MapHomeView: View {
             .frame(height: Theme.searchBarHeight)
             .contentShape(.capsule)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GlassContentButtonStyle())
         .glassEffect(.regular.interactive(), in: .capsule)
         .accessibilityLabel("부스 검색")
         .accessibilityHint("검색 화면을 엽니다")
@@ -155,7 +158,7 @@ struct MapHomeView: View {
                 .frame(width: 49, height: 34)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GlassContentButtonStyle())
         .accessibilityLabel(label)
     }
 
@@ -167,7 +170,8 @@ struct MapHomeView: View {
             } label: {
                 focusCardLabel(game)
             }
-            .buttonStyle(.plain)
+            // 넓은 카드는 조금만 줄인다.
+            .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
             .accessibilityHint("부스 정보를 엽니다")
             Button {
                 store.send(.clearFocusButtonTapped)
@@ -176,7 +180,9 @@ struct MapHomeView: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
                     .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
+                    .contentShape(.rect)
             }
+            .buttonStyle(PressScaleButtonStyle())
             .accessibilityLabel("부스 표시 끄기")
         }
         .padding(.leading, 12)

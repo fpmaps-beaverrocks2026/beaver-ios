@@ -31,7 +31,8 @@ extension BeaverUI {
                     .frame(width: 44, height: 44)
                     .contentShape(.circle)
             }
-            .buttonStyle(PressOpacityButtonStyle())
+            // 눌림 반응은 반응형 유리가 맡는다. 아이콘까지 흐려지면 같은 반응이 두 번 겹친다.
+            .buttonStyle(GlassContentButtonStyle())
             .glassEffect(.regular.interactive(), in: .circle)
         }
     }
@@ -68,12 +69,26 @@ extension BeaverUI {
     }
 }
 
-/// 눌렀을 때와 사용할 수 없을 때 버튼을 흐리게 보여 줍니다.
+/// 눌렀을 때와 사용할 수 없을 때 버튼을 흐리게 보여 줍니다 (iOS 기본 글자 버튼과 같은 반응).
+///
+/// 누르는 순간에는 바로 흐려지고(0.07초), 손을 떼면 천천히 돌아옵니다(0.26초).
 struct PressOpacityButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .animation(configuration.isPressed ? .easeOut(duration: 0.07) : .smooth(duration: 0.26),
+                       value: configuration.isPressed)
+    }
+}
+
+/// 반응형 유리 위에 놓인 버튼. 눌림 반응은 유리가 맡고, 사용할 수 없을 때만 흐리게 보여 줍니다.
+struct GlassContentButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(isEnabled ? 1 : 0.4)
     }
 }

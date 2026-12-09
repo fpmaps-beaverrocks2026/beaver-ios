@@ -35,10 +35,9 @@ struct CapsuleActionButtonStyle: ButtonStyle {
                     }
             }
             .contentShape(.capsule)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .brightness(configuration.isPressed ? -0.06 : 0)
+            // 넓은 버튼은 조금만 줄인다 (같은 비율이면 가장자리가 너무 많이 움직인다).
+            .modifier(PressableModifier(isPressed: configuration.isPressed, pressedScale: 0.97))
             .opacity(isEnabled ? 1 : 0.6)
-            .animation(.smooth(duration: 0.18), value: configuration.isPressed)
     }
 }
 

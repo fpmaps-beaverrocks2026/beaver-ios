@@ -35,7 +35,8 @@ struct ScanSheetView: View {
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassEffect(.regular, in: .rect(cornerRadius: BeaverUI.Radius.bottomSheet))
-        .animation(.snappy, value: phase)
+        // 단계가 바뀌면 시트 높이가 바뀐다 (여러 값이 한 스프링으로 함께 움직인다).
+        .motion(Motion.morph, value: phase)
     }
 
     /// 단계별 시트 내용: 인식 결과 · 후보 목록 · 카메라 권한 없음 · 카메라 없음.

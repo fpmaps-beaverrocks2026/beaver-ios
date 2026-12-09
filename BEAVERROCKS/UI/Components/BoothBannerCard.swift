@@ -13,9 +13,53 @@ struct BoothBannerCard<Accessory: View>: View {
     /// 글자 배치. 목록 카드는 위쪽, 상세 위의 큰 카드는 아래쪽에 둔다.
     var style: Style = .card
     /// 오른쪽 아래에 놓을 버튼 (예: `StartHereButton`).
-    @ViewBuilder var accessory: Accessory
+    let accessory: Accessory
+    /// 카드를 눌렀을 때 할 일 (`onTap`). 있으면 카드 전체가 버튼이 된다.
+    private var action: (() -> Void)?
+    /// 카드 버튼의 화면 읽기 힌트.
+    private var hint: String?
+    /// 카드가 눌려 있는지. 오른쪽 아래 버튼까지 함께 줄이려고 버튼 바깥에서 반응시킨다.
+    @State private var isPressed = false
+
+    init(game: CatalogGame, status: String? = nil, height: CGFloat = 120, style: Style = .card,
+         @ViewBuilder accessory: () -> Accessory) {
+        self.game = game
+        self.status = status
+        self.height = height
+        self.style = style
+        self.accessory = accessory()
+    }
 
     var body: some View {
+        if let action {
+            // 오른쪽 아래 버튼은 카드 버튼 안에 넣지 않고 위에 얹는다 (버튼 안의 버튼은 따로 눌리지도, 읽히지도 않는다).
+            Button(action: action) { card }
+                .buttonStyle(PressReportingButtonStyle(isPressed: $isPressed))
+                .accessibilityHint(hint ?? "")
+                .overlay(alignment: .bottomTrailing) { accessoryLayer }
+                // 카드와 얹힌 버튼이 함께 줄어든다. 넓은 카드라 조금만 줄인다.
+                .modifier(PressableModifier(isPressed: isPressed, pressedScale: 0.98))
+        } else {
+            card
+                .overlay(alignment: .bottomTrailing) { accessoryLayer }
+        }
+    }
+
+    /// 카드 전체를 누를 수 있게 한다. 누르는 순간 카드가 어두워지며 살짝 줄어든다.
+    func onTap(hint: String, perform action: @escaping () -> Void) -> Self {
+        var copy = self
+        copy.action = action
+        copy.hint = hint
+        return copy
+    }
+
+    private var accessoryLayer: some View {
+        accessory
+            .padding(BeaverUI.Spacing._16)
+    }
+
+    /// 대표 이미지 · 어두운 덮개 · 제목.
+    private var card: some View {
         GameArtBackgroundView(art: game.art)
             .frame(height: height)
             .overlay {
@@ -44,10 +88,6 @@ struct BoothBannerCard<Accessory: View>: View {
                 }
                 .padding(BeaverUI.Spacing._16)
                 .accessibilityElement(children: .combine)
-            }
-            .overlay(alignment: .bottomTrailing) {
-                accessory
-                    .padding(BeaverUI.Spacing._16)
             }
             .clipShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
             .contentShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
@@ -129,7 +169,7 @@ struct GameArtBackgroundView: View {
                 guard let path = Bundle.main.path(forResource: art, ofType: nil),
                       let decoded = await UIImage(contentsOfFile: path)?.byPreparingForDisplay()
                 else { return }
-                withAnimation(.easeOut(duration: 0.2)) { image = decoded }
+                withAnimation(Motion.reveal) { image = decoded }
             }
     }
 }

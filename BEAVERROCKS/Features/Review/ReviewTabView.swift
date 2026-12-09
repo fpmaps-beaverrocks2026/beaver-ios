@@ -39,13 +39,17 @@ private struct ReviewListView: View {
     var onScan: (() -> Void)? = nil
 
     var body: some View {
-        Group {
+        // 불러오는 중 → 목록처럼 내용이 바뀌면 움직이지 않고 밝기만 바뀐다 (두 화면이 같은 자리에서 겹친다).
+        ZStack {
             if store.reviews.isEmpty {
                 emptyState
+                    .transition(.swapFade)
             } else {
                 reviewList
+                    .transition(.swapFade)
             }
         }
+        .motion(Motion.swap, value: store.reviews.isEmpty)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(BeaverUI.ColorToken.neutralDark)
         .navigationTitle(store.game?.titleKo ?? "부스 평론")

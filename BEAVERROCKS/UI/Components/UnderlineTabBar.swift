@@ -48,7 +48,8 @@ struct UnderlineTabBar<Tab: Hashable>: View {
                     Rectangle().fill(BeaverUI.ColorToken.Text.primary)
                         .frame(width: width, height: 2)
                         .offset(x: width * CGFloat(selectedIndex))
-                        .animation(.snappy(duration: 0.3), value: selectedIndex)
+                        // 탭으로 바뀐 상태라 튀지 않고 멈춘다.
+                        .motion(Motion.settle, value: selectedIndex)
                 }
             }
             .frame(height: 2)
