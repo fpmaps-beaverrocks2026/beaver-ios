@@ -21,6 +21,8 @@ struct ReviewListFeature {
 
     @Dependency(\.reviewClient) var reviewClient
 
+    nonisolated private enum CancelID: Hashable { case request(Int?) }
+
     var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
@@ -28,7 +30,7 @@ struct ReviewListFeature {
                 return load(&state, after: nil)
 
             case .loadMore:
-                guard let cursor = state.nextCursor else { return .none }
+                guard !state.isLoading, let cursor = state.nextCursor else { return .none }
                 return load(&state, after: cursor)
 
             case let .pageLoaded(page, append):
@@ -50,7 +52,6 @@ struct ReviewListFeature {
     }
 
     private func load(_ state: inout State, after cursor: ReviewCursor?) -> Effect<Action> {
-        guard !state.isLoading else { return .none }
         state.isLoading = true
         state.loadFailed = false
         let gameNo = state.game?.no
@@ -59,8 +60,9 @@ struct ReviewListFeature {
                 let page = try await reviewClient.fetchPage(gameNo, cursor)
                 await send(.pageLoaded(page, append: cursor != nil))
             } catch {
-                await send(.loadFailed)
+                if !Task.isCancelled { await send(.loadFailed) }
             }
         }
+        .cancellable(id: CancelID.request(gameNo), cancelInFlight: true)
     }
 }

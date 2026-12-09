@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import BEAVERROCKS
 
-/// `GameDetailFeature`: 설명 펼치기, 평론 작성 열기와 등록 알림, 지도 요청을 부모에게 알리기, 닫기.
+/// `GameDetailFeature`: 부스 상세와 평론 목록 동작.
 @MainActor
 @Suite("부스 상세")
 struct GameDetailFeatureTests {
@@ -20,22 +20,47 @@ struct GameDetailFeatureTests {
         await store.receive(\.delegate.showOnMapRequested)
     }
 
-    @Test func 평론을_등록하면_토스트를_잠깐_띄운다() async {
-        let clock = TestClock()
+    @Test func 등록_완료_화면에서_둘러보기를_누르면_같은_부스의_평론을_조회한다() async {
         var state = GameDetailFeature.State(game: game)
+        state.selectedTab = .myReview
         state.reviewEditor = ReviewEditorFeature.State(game: game)
+        let expectedGameNo = game.no
         let store = TestStore(initialState: state) {
             GameDetailFeature()
         } withDependencies: {
-            $0.continuousClock = clock
+            $0.reviewClient.fetchPage = { gameNo, _ in
+                #expect(gameNo == expectedGameNo)
+                return ReviewPage(reviews: [], nextCursor: nil)
+            }
         }
-        let review = Review(gameNo: game.no, score: 90, text: "열 글자가 넘는 평론", tags: [.fun], date: .distantPast)
-        await store.send(\.reviewEditor.delegate.submitted, review) {
-            $0.toastMessage = "평론을 등록했어요"
+
+        await store.send(\.reviewEditor.delegate.browseReviews) {
+            $0.reviewEditor = nil
+            $0.selectedTab = .othersReviews
         }
-        await clock.advance(by: .seconds(2))
-        await store.receive(\.toastDismissed) {
-            $0.toastMessage = nil
+        await store.receive(\.reviewList.refresh) { $0.reviewList.isLoading = true }
+        await store.receive(\.reviewList.pageLoaded) {
+            $0.reviewList.isLoading = false
+            $0.reviewList.didLoad = true
+        }
+    }
+
+    @Test func 이미_본_부스의_평론_탭으로_돌아오면_서버를_다시_조회한다() async {
+        var state = GameDetailFeature.State(game: game)
+        state.reviewList.didLoad = true
+        let review = Review(gameNo: game.no, score: 100, text: "새 평론", tags: [], date: .now)
+        let published = PublishedReview(id: "another_author", review: review)
+        let store = TestStore(initialState: state) {
+            GameDetailFeature()
+        } withDependencies: {
+            $0.reviewClient.fetchPage = { _, _ in ReviewPage(reviews: [published], nextCursor: nil) }
+        }
+
+        await store.send(.boothReviewsVisible)
+        await store.receive(\.reviewList.refresh) { $0.reviewList.isLoading = true }
+        await store.receive(\.reviewList.pageLoaded) {
+            $0.reviewList.isLoading = false
+            $0.reviewList.reviews = [published]
         }
     }
 

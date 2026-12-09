@@ -89,7 +89,7 @@ private struct ReviewListView: View {
                             grade: review.grade,
                             text: review.text,
                             tags: review.tags,
-                            byline: "익명 · \(review.date.formatted(.relative(presentation: .named)))"
+                            byline: "\(review.displayAuthor) · \(review.date.formatted(.relative(presentation: .named)))"
                         )
                     }
                 }

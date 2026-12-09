@@ -29,7 +29,9 @@ struct ScanView: View {
         .sheet(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
             GameDetailSheet(store: detailStore)
         }
-        .sheet(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
+        .fullScreenCover(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor), onDismiss: {
+            store.send(.reviewEditorCoverDismissed)
+        }) { editorStore in
             ReviewEditorView(store: editorStore)
         }
         .sheet(isPresented: $store.isSearchPresented) {
@@ -130,7 +132,6 @@ struct ScanView: View {
         .animation(.snappy, value: store.isSearching)
         .animation(.snappy, value: store.signs)
         .background(BeaverUI.ColorToken.Surface.background)
-        .toast(store.toastMessage)
     }
 
     /// 플래시 버튼. 켜지면 주요색으로 채운다.

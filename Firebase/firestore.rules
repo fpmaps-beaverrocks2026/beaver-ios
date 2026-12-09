@@ -15,15 +15,18 @@ service cloud.firestore {
       let review = request.resource.data;
       return request.auth != null
              && review.keys().hasAll(['authorUID', 'gameNo', 'score', 'text', 'tags', 'updatedAt'])
-             && review.keys().hasOnly(['authorUID', 'gameNo', 'score', 'text', 'tags', 'updatedAt'])
+             && review.keys().hasOnly(['authorUID', 'gameNo', 'score', 'text', 'tags', 'updatedAt', 'authorName', 'monitorConsent'])
              && review.authorUID == request.auth.uid
              && review.gameNo is int && review.gameNo > 0
              && reviewID == request.auth.uid + '_' + string(review.gameNo)
              && review.score is int && review.score >= 0 && review.score <= 100
-             && review.text is string && review.text.size() >= 10 && review.text.size() <= 4096
+             && review.text is string && review.text.size() <= 4096
+             && !review.text.matches('[[:space:]\\p{Z}]*')
              && review.tags is list
              && review.tags.hasOnly(['fun', 'graphics', 'sound', 'controls', 'story', 'originality'])
              && review.tags.size() == review.tags.toSet().size()
+             && (!('authorName' in review) || (review.authorName is string && review.authorName.size() <= 1024))
+             && (!('monitorConsent' in review) || review.monitorConsent is bool)
              && review.updatedAt == request.time;
     }
   }
