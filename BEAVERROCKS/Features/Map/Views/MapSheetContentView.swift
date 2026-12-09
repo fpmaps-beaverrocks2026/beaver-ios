@@ -47,7 +47,7 @@ struct MapSheetContentView: View {
                           spacing: BeaverUI.Spacing._8) {
                     ForEach(games) { game in
                         BoothBannerCard(game: game, height: Self.cardHeight) {
-                            StartHereButton { store.send(.searchResultSelected(game)) }
+                            StartHereButton { store.send(.startHereTapped(game)) }
                         }
                         .frame(width: Self.cardWidth)
                         .contentShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
