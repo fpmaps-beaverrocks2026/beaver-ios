@@ -42,7 +42,8 @@ struct MapHomeView: View {
                     zoomControl
                         .padding(.leading, Theme.mapFloatingSide)
                         .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._20)
-                        .opacity(isSheetExpanded ? 0 : 1)
+                        .opacity(isSheetExpanded || isSearchFocused ? 0 : 1)
+                        .allowsHitTesting(!isSearchFocused)
                 }
                 .overlay(alignment: .bottom) {
                     MapBottomSheet(collapsedHeight: collapsedSheetHeight,
@@ -54,6 +55,10 @@ struct MapHomeView: View {
                     }
                     // Hi-Fi: 시트는 화면 양옆 16씩 띄운 떠 있는 카드다.
                     .padding(.horizontal, Theme.mapFloatingSide)
+                    // 검색어를 입력하는 동안에는 시트를 아래로 내려 숨긴다. 지도를 누르면 키보드와 함께 다시 올라온다.
+                    .offset(y: isSearchFocused ? collapsedSheetHeight + insets.bottom : 0)
+                    .opacity(isSearchFocused ? 0 : 1)
+                    .allowsHitTesting(!isSearchFocused)
                 }
                 .overlay(alignment: .top) {
                     VStack(spacing: BeaverUI.Spacing._10) {
@@ -83,6 +88,11 @@ struct MapHomeView: View {
         }
         .bind($store.isSearchFocused, to: $isSearchFocused)
         // 지도에서 부스를 고르면 시트를 접어 지도가 보이게 한다.
+        .animation(.smooth(duration: 0.3), value: isSearchFocused)
+        // 검색을 시작하면 펼쳐 둔 시트도 접어 둔다.
+        .onChange(of: isSearchFocused) { _, focused in
+            if focused { isSheetExpanded = false }
+        }
         .onChange(of: store.focusRevision) {
             withAnimation(.smooth(duration: 0.35)) { isSheetExpanded = false }
         }
