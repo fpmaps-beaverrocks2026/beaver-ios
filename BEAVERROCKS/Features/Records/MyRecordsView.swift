@@ -84,7 +84,7 @@ struct MyRecordsView: View {
                 } label: {
                     StampCellView(game: game, isVisited: store.visitLog.isVisited(game))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
             }
         }
     }

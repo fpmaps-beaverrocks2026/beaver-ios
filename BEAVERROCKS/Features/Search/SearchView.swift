@@ -7,6 +7,7 @@ import SwiftUI
 struct SearchView: View {
     @Bindable var store: StoreOf<SearchFeature>
     @FocusState private var isFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._16) {
@@ -20,7 +21,8 @@ struct SearchView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .animation(.smooth(duration: 0.25), value: store.phase)
+            // 최근 검색어 · 추천어 · 결과가 바뀔 때는 움직이지 않고 밝기만 바꾼다 (입력할 때마다 일어나는 일이라 짧고 조용하게).
+            .motion(Motion.swap, value: store.phase)
         }
         // Hi-Fi: 상태 막대 바로 아래 (66 = 62 + 4).
         .padding(.top, BeaverUI.Spacing._4)
@@ -79,7 +81,7 @@ struct SearchView: View {
                     ForEach(store.recentSearches, id: \.self) { term in
                         RecentSearchChip(term: term,
                                          onTap: { store.send(.recentTapped(term)) },
-                                         onRemove: { store.send(.recentRemoved(term), animation: .smooth) })
+                                         onRemove: { store.send(.recentRemoved(term), animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) })
                     }
                 }
             }
@@ -110,7 +112,8 @@ struct SearchView: View {
                                 .frame(maxWidth: .infinity, minHeight: 35, alignment: .leading)
                                 .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        // 목록 줄은 크기를 바꾸지 않고 눌린 동안만 어두워진다.
+                        .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
                     }
                 }
                 .padding(.horizontal, BeaverUI.Spacing._16)
@@ -127,7 +130,7 @@ struct SearchView: View {
         let games = store.results
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._16) {
             FilterChipRow(options: store.genreOptions, title: \.title,
-                          selection: $store.genreFilter.animation(.smooth(duration: 0.3))) {
+                          selection: $store.genreFilter) {
                 sortMenu
             }
             .padding(.horizontal, BeaverUI.Spacing._16)
@@ -147,7 +150,8 @@ struct SearchView: View {
                             } label: {
                                 SearchResultCard(game: game)
                             }
-                            .buttonStyle(PressScaleButtonStyle())
+                            // 넓은 카드는 조금만 줄인다.
+                            .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
                             .accessibilityHint("부스 정보를 엽니다")
                         }
                     }
@@ -157,7 +161,7 @@ struct SearchView: View {
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.immediately)
                 .id(ResultIdentity(filter: store.genreFilter, sort: store.sort))
-                .transition(.opacity)
+                .transition(.swapFade)
             }
         }
     }
@@ -165,7 +169,7 @@ struct SearchView: View {
     /// 칩 앞 원형 정렬 버튼 (지도 시트와 같은 모양).
     private var sortMenu: some View {
         Menu {
-            Picker("정렬", selection: $store.sort.animation(.smooth(duration: 0.3))) {
+            Picker("정렬", selection: $store.sort.animation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion))) {
                 ForEach(SearchFeature.ResultSort.allCases, id: \.self) { sort in
                     Text(sort.title).tag(sort)
                 }
@@ -202,7 +206,7 @@ private struct RecentSearchChip: View {
                     .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                     .lineLimit(1)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
             Button(action: onRemove) {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .semibold))
@@ -210,7 +214,7 @@ private struct RecentSearchChip: View {
                     .frame(width: 20, height: 20)
                     .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
             .accessibilityLabel("\(term) 지우기")
         }
         .padding(.horizontal, BeaverUI.Spacing._12)

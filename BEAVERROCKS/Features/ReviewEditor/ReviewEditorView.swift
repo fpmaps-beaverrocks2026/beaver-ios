@@ -17,15 +17,15 @@ struct ReviewEditorView: View {
                     onContinue: { store.send(.continueButtonTapped) },
                     onBrowse: { store.send(.browseReviewsButtonTapped) }
                 )
-                .transition(.opacity)
+                .transition(.swapFade)
             } else {
                 editor
-                    .transition(.opacity)
+                    .transition(.swapFade)
             }
         }
         .foregroundStyle(BeaverUI.ColorToken.Text.primary)
         .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
-        .animation(.easeInOut(duration: 0.28), value: store.savedReview != nil)
+        .motion(Motion.swap, value: store.savedReview != nil)
         .interactiveDismissDisabled(store.isSubmitting && !store.isTakingLonger)
     }
 
@@ -112,16 +112,20 @@ struct ReviewEditorView: View {
                         .frame(maxWidth: 44, minHeight: 44)
                         .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
                 .accessibilityLabel("별점 \(star)점")
                 .accessibilityAddTraits(star == store.stars ? .isSelected : [])
             }
             Text("\(store.stars)/\(StarRatingView.maximum)")
                 .font(.caption.weight(.semibold))
                 .monospacedDigit()
+                .contentTransition(.numericText(value: Double(store.stars)))
                 .padding(.leading, 5)
                 .accessibilityHidden(true)
         }
+        // 별을 고르면 색과 숫자가 튀지 않고 바뀌고, 고를 때마다 가볍게 딸깍인다.
+        .motion(Motion.settle, value: store.stars)
+        .sensoryFeedback(.selection, trigger: store.stars)
     }
 
     private var commentField: some View {
@@ -196,7 +200,7 @@ struct ReviewEditorBackButton: View {
                 .background(circled ? BeaverUI.ColorToken.Surface.card : .clear, in: .circle)
                 .contentShape(.circle)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityLabel("뒤로")
     }
 }
@@ -222,14 +226,18 @@ private struct MonitorConsentToggleStyle: ToggleStyle {
             HStack(spacing: 6) {
                 Image(systemName: configuration.isOn ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(configuration.isOn ? BeaverUI.ColorToken.primaryLight : .white)
+                    // 체크 표시는 기본 심볼 바꾸기 효과로 바뀐다.
+                    .contentTransition(.symbolEffect(.replace))
                     .accessibilityHidden(true)
                 configuration.label
                 Spacer(minLength: 0)
             }
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(.rect)
+            .motion(Motion.settle, value: configuration.isOn)
         }
-        .buttonStyle(.plain)
+        // 글자가 든 줄이라 크기는 그대로 두고 어두워지기만 한다.
+        .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
         .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
     }
 }

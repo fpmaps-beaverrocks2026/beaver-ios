@@ -8,6 +8,7 @@ struct ScanView: View {
     @Bindable var store: StoreOf<ScanFeature>
     /// 앱이 백그라운드로 가면 카메라를 멈추는 데 쓴다.
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -74,7 +75,7 @@ struct ScanView: View {
                             .beaverTypography(.body2.weight(.regular))
                             .foregroundStyle(BeaverUI.ColorToken.Text.primary.opacity(0.85))
                             .contentTransition(.opacity)
-                            .animation(.default, value: hint)
+                            .motion(Motion.swap, value: hint)
                     }
                     .multilineTextAlignment(.center)
                     .shadow(color: .black.opacity(0.5), radius: 6)
@@ -98,19 +99,21 @@ struct ScanView: View {
                                 BoothBannerCard(game: game) {
                                     StartHereButton { store.send(.startHereButtonTapped) }
                                 }
-                                .onTapGesture { store.send(.findBoothButtonTapped, animation: .snappy) }
-                                .accessibilityAddTraits(.isButton)
-                                .accessibilityHint("부스를 확정합니다")
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                                .onTap(hint: "부스를 확정합니다") {
+                                    store.send(.findBoothButtonTapped,
+                                               animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
+                                }
+                                // 간판이 잡히면 아래에서 살짝 떠오른다.
+                                .transition(.arrive(from: .bottom, reduceMotion: reduceMotion))
                             }
                             BeaverUI.UnderlinedButton("홈으로 돌아가기") { store.send(.homeButtonTapped) }
                         }
                         .padding(.bottom, BeaverUI.Spacing._8)
-                        .transition(.opacity)
+                        .transition(.swapFade)
                     }
                 }
                 .padding(.horizontal, BeaverUI.Spacing._16)
-                .animation(.snappy, value: store.soloGame)
+                .motion(Motion.settle, value: store.soloGame)
 
                 if !store.isSearching {
                     ScanSheetView(
@@ -118,19 +121,21 @@ struct ScanView: View {
                         onReview: { _ in store.send(.reviewButtonTapped) },
                         onShowRecognized: { _ in store.send(.showRecognizedButtonTapped) },
                         onSelectCandidate: { store.send(.candidateSelected($0)) },
-                        onRestart: { store.send(.restartButtonTapped, animation: .snappy) },
+                        onRestart: { store.send(.restartButtonTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) },
                         onSearch: { store.send(.searchButtonTapped) },
                         onOpenSettings: { store.send(.openSettingsButtonTapped) }
                     )
                     .padding(.horizontal, 8)
                     // 탭 바에 붙지 않게 띄운다.
                     .padding(.bottom, 12)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    // 올라온 길로 내려간다.
+                    .transition(.rise(reduceMotion: reduceMotion))
                 }
             }
         }
-        .animation(.snappy, value: store.isSearching)
-        .animation(.snappy, value: store.signs)
+        .motion(Motion.settle, value: store.isSearching)
+        // 간판 틀은 카메라를 따라 움직인다. 튀면 실제 간판보다 앞서 나가 보이니 감쇠 1.0으로 짧게 따라간다.
+        .motion(Motion.settle, value: store.signs)
         .background(BeaverUI.ColorToken.Surface.background)
     }
 
@@ -163,7 +168,7 @@ struct ScanView: View {
         Menu {
             Button("목록에서 찾기", systemImage: "magnifyingglass") { store.send(.searchButtonTapped) }
             Button("다시 스캔", systemImage: "arrow.clockwise") {
-                store.send(.restartButtonTapped, animation: .snappy)
+                store.send(.restartButtonTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
             }
             Picker("확대", selection: $store.zoom.sending(\.zoomSelected)) {
                 ForEach([1.0, 2.0, 3.0], id: \.self) { factor in

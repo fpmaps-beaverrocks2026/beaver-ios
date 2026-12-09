@@ -9,6 +9,7 @@ import SwiftUI
 struct GameDetailView: View {
     @Bindable var store: StoreOf<GameDetailFeature>
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var game: CatalogGame { store.game }
 
@@ -64,7 +65,9 @@ struct GameDetailView: View {
                 .lineLimit(store.showsFullDescription ? nil : 3)
             if game.descKo.count > 80 {
                 Button(store.showsFullDescription ? "접기" : "더 보기") {
-                    store.send(.descriptionToggleButtonTapped, animation: .snappy)
+                    // 사용자가 펼친 크기 변화라 `morph`.
+                    store.send(.descriptionToggleButtonTapped,
+                               animation: Motion.resolved(Motion.morph, reduceMotion: reduceMotion))
                 }
                 .beaverTypography(.caption1.weight(.medium))
                 .foregroundStyle(BeaverUI.ColorToken.Text.primary)
@@ -145,6 +148,8 @@ struct GameDetailView: View {
                 VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
                     sectionTitle("게임 소개 영상")
                     video
+                        // 썸네일에서 재생 화면으로 바뀔 때 움직이지 않고 밝기만 바뀐다.
+                        .motion(Motion.swap, value: store.isPlayingVideo)
                         .frame(height: 136)
                         .clipShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
                 }
@@ -180,7 +185,8 @@ struct GameDetailView: View {
                     }
                     .contentShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
             }
-            .buttonStyle(.plain)
+            // 넓은 썸네일이라 조금만 줄인다.
+            .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
             .accessibilityLabel("게임 소개 영상 재생")
         }
     }
@@ -215,7 +221,7 @@ struct GameDetailView: View {
     private var actionBar: some View {
         HStack(spacing: BeaverUI.Spacing._8) {
             Button {
-                store.send(.visitedButtonTapped, animation: .snappy)
+                store.send(.visitedButtonTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
             } label: {
                 if store.isVisited {
                     Label("방문 완료", systemImage: "checkmark")
