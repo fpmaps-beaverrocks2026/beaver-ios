@@ -21,10 +21,10 @@ struct MapHomeView: View {
             GeometryReader { geometry in
                 let insets = geometry.safeAreaInsets
                 let expandedSheetHeight = max(collapsedSheetHeight,
-                                              geometry.size.height - Theme.searchBarHeight - BeaverUI.Spacing._16)
+                                              geometry.size.height - Theme.searchBarHeight - BeaverUI.Spacing._16 * 2)
                 SetecIndoorMapView(
                     viewportInsets: .init(
-                        top: insets.top + Theme.searchBarHeight,
+                        top: searchTop(insets) + Theme.searchBarHeight,
                         left: 0,
                         bottom: insets.bottom + collapsedSheetHeight,
                         right: 0
@@ -34,10 +34,10 @@ struct MapHomeView: View {
                     zoomRequest: zoomRequest
                 )
                 .overlay(alignment: .bottomLeading) {
-                    // 접힌 시트 바로 위 왼쪽에 확대 · 축소 버튼.
+                    // 접힌 시트 바로 위 왼쪽에 확대 · 축소 버튼 (Hi-Fi: 시트와 20 띄움).
                     zoomControl
-                        .padding(.leading, BeaverUI.Spacing._16)
-                        .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._16)
+                        .padding(.leading, Theme.mapFloatingSide)
+                        .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._20)
                         .opacity(isSheetExpanded ? 0 : 1)
                 }
                 .overlay(alignment: .bottom) {
@@ -48,6 +48,8 @@ struct MapHomeView: View {
                                    isExpanded: $isSheetExpanded) {
                         MapSheetContentView(store: store, isExpanded: isSheetExpanded)
                     }
+                    // Hi-Fi: 시트는 화면 양옆 16씩 띄운 떠 있는 카드다.
+                    .padding(.horizontal, Theme.mapFloatingSide)
                 }
                 .overlay(alignment: .top) {
                     VStack(spacing: BeaverUI.Spacing._10) {
@@ -57,9 +59,9 @@ struct MapHomeView: View {
                                 .transition(.move(edge: .top).combined(with: .opacity))
                         }
                     }
-                    // 좌우 여백은 기본 탭 바와 같게 맞춘다.
-                    .padding(.horizontal, Theme.floatingBarSide)
-                    .padding(.top, insets.top)
+                    // Hi-Fi: 좌우 16, 상태 막대 아래 16.
+                    .padding(.horizontal, Theme.mapFloatingSide)
+                    .padding(.top, searchTop(insets))
                     .animation(.snappy, value: store.focusedGame)
                 }
                 .ignoresSafeArea(.container, edges: .vertical)
@@ -80,6 +82,13 @@ struct MapHomeView: View {
             .navigationDestination(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
                 GameDetailView(store: detailStore)
             }
+            .fullScreenCover(item: $store.scope(state: \.route, action: \.route)) { routeStore in
+                RouteView(store: routeStore)
+            }
+        }
+        // 검색 화면이 지도와 시트를 덮는다. 검색을 열면 펼쳐 둔 시트는 접어 둔다.
+        .onChange(of: store.search == nil) { _, closed in
+            if !closed { isSheetExpanded = false }
         }
         // 지도에서 부스를 고르면 시트를 접어 지도가 보이게 한다.
         .onChange(of: store.focusRevision) {
@@ -92,22 +101,23 @@ struct MapHomeView: View {
         Button {
             store.send(.searchBarTapped)
         } label: {
-            HStack(spacing: BeaverUI.Spacing._10) {
+            HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 20, weight: .regular))
+                    .font(.system(size: 17, weight: .regular))
                     .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
                 Text("가고싶은 부스를 입력하세요")
-                    .beaverTypography(.body1.weight(.regular))
+                    .beaverTypography(.body1.size(17).weight(.regular))
                     .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
                     .lineLimit(1)
                 Spacer(minLength: 0)
-                Image(systemName: "mic")
-                    .font(.system(size: 20, weight: .regular))
+                Image(systemName: "microphone")
+                    .font(.system(size: 17, weight: .regular))
                     .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
                     .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
             }
-            .padding(.leading, 18)
-            .padding(.trailing, 6)
+            // Hi-Fi: 왼쪽 12, 오른쪽 16. 오른쪽 아이콘은 44 터치 영역 안에서 16 안쪽에 오게 줄인다.
+            .padding(.leading, 12)
+            .padding(.trailing, 2)
             .frame(height: Theme.searchBarHeight)
             .contentShape(.capsule)
         }
@@ -117,7 +127,12 @@ struct MapHomeView: View {
         .accessibilityHint("검색 화면을 엽니다")
     }
 
-    /// 지도 확대 · 축소 버튼 (Hi-Fi: 위 +, 아래 -, 가운데 구분선의 유리 상자).
+    /// 검색창 위쪽 위치: 상태 막대 아래 16 (Hi-Fi 78 = 62 + 16).
+    private func searchTop(_ insets: EdgeInsets) -> CGFloat {
+        insets.top + BeaverUI.Spacing._16
+    }
+
+    /// 지도 확대 · 축소 버튼 (Hi-Fi: 49 × 34 칸 두 개, 위 +, 아래 -, 모서리 12의 유리 상자).
     private var zoomControl: some View {
         VStack(spacing: 0) {
             zoomButton(systemImage: "plus", label: "확대", scale: 2)
@@ -126,7 +141,7 @@ struct MapHomeView: View {
                 .frame(width: 28, height: 1)
             zoomButton(systemImage: "minus", label: "축소", scale: 0.5)
         }
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 14))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 12))
         .sensoryFeedback(.impact(weight: .light), trigger: zoomRequest)
     }
 
@@ -135,9 +150,9 @@ struct MapHomeView: View {
             zoomRequest = IndoorMapZoomRequest(id: zoomRequest.id + 1, scale: scale)
         } label: {
             Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .regular))
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                .frame(width: 48, height: 40)
+                .font(.system(size: 14, weight: .regular))
+                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                .frame(width: 49, height: 34)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

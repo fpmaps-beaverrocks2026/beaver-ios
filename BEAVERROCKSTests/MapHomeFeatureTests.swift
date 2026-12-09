@@ -49,7 +49,7 @@ struct MapHomeFeatureTests {
         #expect(!store.state.visitLog.isVisited(game))
     }
 
-    @Test func 검색_화면에서_상세의_지도_보기를_고르면_검색까지_닫고_부스를_강조한다() async {
+    @Test func 검색_화면에서_상세의_부스_찾아가기를_고르면_검색까지_닫고_길안내를_연다() async {
         var state = MapHomeFeature.State()
         state.search = SearchFeature.State()
         state.detail = GameDetailFeature.State(game: game)
@@ -60,6 +60,7 @@ struct MapHomeFeatureTests {
             $0.search = nil
             $0.focusedGame = game
             $0.focusRevision = 1
+            $0.route = RouteFeature.State(destination: game)
         }
     }
 
@@ -73,7 +74,7 @@ struct MapHomeFeatureTests {
         }
     }
 
-    @Test func 안내_카드를_누르면_상세를_열고_상세의_지도_보기는_상세만_닫는다() async {
+    @Test func 안내_카드를_누르면_상세를_열고_상세의_부스_찾아가기는_길안내를_연다() async {
         var state = MapHomeFeature.State()
         state.focusedGame = game
         let store = TestStore(initialState: state) { MapHomeFeature() }
@@ -84,6 +85,7 @@ struct MapHomeFeatureTests {
         await store.receive(\.detail.delegate.showOnMapRequested) {
             $0.detail = nil
             $0.focusRevision = 1
+            $0.route = RouteFeature.State(destination: game)
         }
         #expect(!store.state.visitLog.isVisited(game))
     }
@@ -114,5 +116,40 @@ struct MapHomeFeatureTests {
         }
         #expect(store.state.filteredGames.contains(game))
         #expect(store.state.filteredGames.allSatisfy { $0.genres.contains(genre) })
+    }
+
+    @Test func 여기서_출발은_추천_길안내를_열고_도착하면_내_평론_상세를_연다() async {
+        let destination = Catalog.bundled.games[1]
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        store.dependencies.date = .constant(Date(timeIntervalSince1970: 0))
+        await store.send(.startHereTapped(game)) {
+            $0.focusedGame = game
+            $0.focusRevision = 1
+            $0.route = RouteFeature.State(start: game)
+        }
+        await store.send(\.route.recommendationTapped, destination) {
+            $0.route?.destination = destination
+        }
+        await store.send(\.route.arrivedButtonTapped) {
+            $0.$visitLog.withLock { _ = $0.markVisited(destination, at: Date(timeIntervalSince1970: 0)) }
+        }
+        await store.receive(\.route.delegate.arrived) {
+            $0.route = nil
+            $0.focusedGame = destination
+            $0.focusRevision = 2
+            var detail = GameDetailFeature.State(game: destination)
+            detail.selectedTab = .myReview
+            $0.detail = detail
+        }
+    }
+
+    @Test func 길안내의_홈으로_돌아가기는_길안내만_닫는다() async {
+        var state = MapHomeFeature.State()
+        state.route = RouteFeature.State(start: game)
+        let store = TestStore(initialState: state) { MapHomeFeature() }
+        await store.send(\.route.closeButtonTapped)
+        await store.receive(\.route.delegate.close) {
+            $0.route = nil
+        }
     }
 }
