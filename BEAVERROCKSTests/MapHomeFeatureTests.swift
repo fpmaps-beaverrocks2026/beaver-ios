@@ -3,18 +3,15 @@ import Foundation
 import Testing
 @testable import BEAVERROCKS
 
-/// `MapHomeFeature`: 게임 검색, 부스 보여주기와 강조 끄기, 안내 카드로 상세 열기, 지도 공간 id 읽기.
+/// `MapHomeFeature`: 검색 화면 열고 닫기, 부스 보여주기와 강조 끄기, 안내 카드로 상세 열기, 지도 공간 id 읽기.
 @MainActor
 @Suite("지도 홈")
 struct MapHomeFeatureTests {
     let game = Catalog.bundled.games[0]
 
     @Test func 부스를_보여주면_키보드를_내리고_강조하며_닫기로_끈다() async {
-        var state = MapHomeFeature.State()
-        state.isSearchFocused = true
-        let store = TestStore(initialState: state) { MapHomeFeature() }
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
         await store.send(.showBooth(game)) {
-            $0.isSearchFocused = false
             $0.focusedGame = game
             $0.focusRevision = 1
         }
@@ -39,34 +36,42 @@ struct MapHomeFeatureTests {
         #expect(state.focusedUnitID == nil)
     }
 
-    @Test func 검색어가_비어_있으면_결과를_띄우지_않는다() {
-        var state = MapHomeFeature.State()
-        state.query = "   "
-        #expect(state.searchResults.isEmpty)
-        state.query = "\(game.no)"
-        #expect(state.searchResults == [game])
-    }
-
-    @Test func 검색_결과를_고르면_검색을_닫고_그_부스를_강조하되_방문으로_기록하지_않는다() async {
-        var state = MapHomeFeature.State()
-        state.query = game.titleKo
-        state.isSearchFocused = true
-        let store = TestStore(initialState: state) { MapHomeFeature() }
-        await store.send(.searchSubmitted)
-        await store.receive(\.searchResultSelected) {
-            $0.query = ""
-            $0.isSearchFocused = false
-            $0.focusedGame = game
-            $0.focusRevision = 1
+    @Test func 검색창을_누르면_검색_화면을_열고_결과_카드는_검색_위에_상세를_연다() async {
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        await store.send(.searchBarTapped) {
+            $0.search = SearchFeature.State()
         }
+        await store.send(\.search.resultTapped, game)
+        await store.receive(\.search.delegate.openBooth) {
+            $0.detail = GameDetailFeature.State(game: game)
+        }
+        #expect(store.state.search != nil)
         #expect(!store.state.visitLog.isVisited(game))
     }
 
-    @Test func 결과가_없을_때_검색을_눌러도_아무_일도_없다() async {
+    @Test func 검색_화면에서_상세의_부스_찾아가기를_고르면_검색까지_닫고_길안내를_연다() async {
         var state = MapHomeFeature.State()
-        state.query = "없는 게임 제목 zzz"
+        state.search = SearchFeature.State()
+        state.detail = GameDetailFeature.State(game: game)
         let store = TestStore(initialState: state) { MapHomeFeature() }
-        await store.send(.searchSubmitted)
+        await store.send(\.detail.showOnMapButtonTapped)
+        await store.receive(\.detail.delegate.showOnMapRequested) {
+            $0.detail = nil
+            $0.search = nil
+            $0.focusedGame = game
+            $0.focusRevision = 1
+            $0.route = RouteFeature.State(destination: game)
+        }
+    }
+
+    @Test func 빈_검색창의_닫기는_검색_화면을_닫는다() async {
+        var state = MapHomeFeature.State()
+        state.search = SearchFeature.State()
+        let store = TestStore(initialState: state) { MapHomeFeature() }
+        await store.send(\.search.clearButtonTapped)
+        await store.receive(\.search.delegate.close) {
+            $0.search = nil
+        }
     }
 
     @Test func 안내_카드를_누르면_상세를_열고_상세의_부스_찾아가기는_길안내를_연다() async {
@@ -85,13 +90,13 @@ struct MapHomeFeatureTests {
         #expect(!store.state.visitLog.isVisited(game))
     }
 
-    @Test func 다른_탭에서_부스를_보여줄_때_남아_있던_검색어를_비우고_같은_부스도_다시_초점을_맞춘다() async {
+    @Test func 다른_탭에서_부스를_보여줄_때_열려_있던_검색을_닫고_같은_부스도_다시_초점을_맞춘다() async {
         var state = MapHomeFeature.State()
-        state.query = "경계"
+        state.search = SearchFeature.State()
         let store = TestStore(initialState: state) { MapHomeFeature() }
 
         await store.send(.showBooth(game)) {
-            $0.query = ""
+            $0.search = nil
             $0.focusedGame = game
             $0.focusRevision = 1
         }
