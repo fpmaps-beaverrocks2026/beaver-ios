@@ -7,7 +7,8 @@ import SwiftUI
 /// - 손을 떼면 그때의 속도로 멈출 곳을 내다보고(projection) 가까운 높이를 고른 뒤, 그 속도를 이어받은 스프링으로 붙는다.
 /// - 높이를 바꾸지 않고 위치(offset)만 옮겨서, 끄는 동안 안쪽 목록을 다시 배치하지 않는다.
 ///
-/// 시트는 탭 바 뒤까지 이어지고(탭 바 유리 너머로 비친다), 펼쳤을 때 내용 끝은 탭 바 위에서 멈춘다.
+/// 시트는 화면 아래에서 16 띄운 떠 있는 카드다(Hi-Fi). 탭 바 뒤까지 이어지고(탭 바 유리 너머로 비친다),
+/// 펼쳤을 때 내용 끝은 탭 바 위에서 멈춘다. 아래 모서리는 시트를 끌어도 화면에 고정된 채로 둥글다.
 struct MapBottomSheet<Content: View>: View {
     /// 접혔을 때 보이는 높이 (탭 바 높이 제외).
     let collapsedHeight: CGFloat
@@ -26,8 +27,13 @@ struct MapBottomSheet<Content: View>: View {
     /// 이번 끌기가 세로 방향인지. 가로로 시작한 끌기(카드 넘기기)는 시트를 움직이지 않는다.
     @State private var isVerticalDrag: Bool?
 
-    /// 위쪽 모서리 (Hi-Fi 32).
-    static var cornerRadius: CGFloat { 32 }
+    /// 네 모서리 (Hi-Fi 28).
+    static var cornerRadius: CGFloat { 28 }
+    /// 화면 아래와 시트 사이 간격 (Hi-Fi 16).
+    static var bottomGap: CGFloat { 16 }
+
+    /// 시트 아래 끝에서 탭 바 위까지의 높이. 시트가 화면 아래에서 떠 있는 만큼 줄어든다.
+    private var coveredHeight: CGFloat { max(bottomInset - Self.bottomGap, 0) }
 
     /// 고무줄 저항이 걸린 뒤 더 늘어날 수 있는 최대 거리.
     private static var rubberBandLimit: CGFloat { 80 }
@@ -54,10 +60,10 @@ struct MapBottomSheet<Content: View>: View {
             content
                 .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
                 // 펼쳤을 때 내용 끝이 탭 바 위에서 멈추게 한다.
-                .padding(.bottom, bottomInset + overscroll)
+                .padding(.bottom, coveredHeight + overscroll)
         }
         // 위로 고무줄처럼 늘어나도 바닥이 드러나지 않게 아래로 여유를 둔다.
-        .frame(height: expandedHeight + bottomInset + overscroll, alignment: .top)
+        .frame(height: expandedHeight + coveredHeight + overscroll, alignment: .top)
         .background {
             // Hi-Fi: #242424 80% 위로 아래 지도가 흐리게 비친다.
             let shape = UnevenRoundedRectangle(topLeadingRadius: Self.cornerRadius,
@@ -68,6 +74,11 @@ struct MapBottomSheet<Content: View>: View {
         }
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: Self.cornerRadius, topTrailingRadius: Self.cornerRadius))
         .offset(y: overscroll + expandedHeight - visibleHeight)
+        // 시트를 옮겨도 아래 모서리는 화면에서 16 띄운 자리에 고정해 둥글게 자른다.
+        .frame(height: expandedHeight + coveredHeight + overscroll, alignment: .top)
+        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Self.cornerRadius,
+                                          bottomTrailingRadius: Self.cornerRadius))
+        .padding(.bottom, Self.bottomGap)
         .simultaneousGesture(dragGesture, isEnabled: dragsWholeSheet)
         .sensoryFeedback(.impact(weight: .light), trigger: isExpanded)
     }
@@ -76,7 +87,7 @@ struct MapBottomSheet<Content: View>: View {
     private var handle: some View {
         Capsule()
             .fill(BeaverUI.ColorToken.Surface.sheetHandle)
-            .frame(width: 56, height: 5)
+            .frame(width: 58, height: 5)
             .frame(maxWidth: .infinity, minHeight: 28)
             .contentShape(.rect)
             .onTapGesture { settle(expanded: !isExpanded, velocity: 0) }

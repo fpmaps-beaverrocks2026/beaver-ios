@@ -10,8 +10,10 @@ enum Theme {
     static let touchMinimum: CGFloat = 44
     /// iOS 기본 떠 있는 탭 바의 화면 좌우 여백. 화면 위에 떠 있는 바(지도 검색창)도 같은 여백을 쓴다.
     static let floatingBarSide: CGFloat = 21
-    /// 지도 검색창 높이 (Hi-Fi 46).
-    static let searchBarHeight: CGFloat = 46
+    /// 지도 검색창 높이 (Hi-Fi 48).
+    static let searchBarHeight: CGFloat = 48
+    /// 지도 위에 떠 있는 검색창 · 시트의 화면 좌우 여백 (Hi-Fi 16, 너비 370).
+    static let mapFloatingSide: CGFloat = 16
 
     // MARK: - 라운드
 
