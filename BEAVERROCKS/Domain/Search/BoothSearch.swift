@@ -57,6 +57,10 @@ nonisolated enum BoothSearch {
             guard !trimmed.isEmpty, seen.insert(trimmed).inserted else { return }
             fields.append(Field(text: trimmed, weight: weight))
         }
+        if let code = game.eventBooth?.code {
+            add(code, weight: 3)
+            if let number = Int(code.dropFirst()) { add("\(code.prefix(1))\(number)", weight: 3) }
+        }
         game.allTitles.forEach { add($0, weight: 3) }
         add(game.teamKo, weight: 2)
         add(game.teamEn, weight: 2)
