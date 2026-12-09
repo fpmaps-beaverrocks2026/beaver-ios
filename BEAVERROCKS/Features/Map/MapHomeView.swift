@@ -23,10 +23,10 @@ struct MapHomeView: View {
             GeometryReader { geometry in
                 let insets = geometry.safeAreaInsets
                 let expandedSheetHeight = max(collapsedSheetHeight,
-                                              geometry.size.height - Theme.searchBarHeight - BeaverUI.Spacing._16)
+                                              geometry.size.height - Theme.searchBarHeight - BeaverUI.Spacing._16 * 2)
                 SetecIndoorMapView(
                     viewportInsets: .init(
-                        top: insets.top + Theme.searchBarHeight,
+                        top: searchTop(insets) + Theme.searchBarHeight,
                         left: 0,
                         bottom: insets.bottom + collapsedSheetHeight,
                         right: 0
@@ -38,10 +38,10 @@ struct MapHomeView: View {
                 // 검색창 바깥(지도)을 누르면 키보드를 내린다. 지도 자체의 탭·이동은 그대로 둔다.
                 .simultaneousGesture(TapGesture().onEnded { store.send(.mapTapped) }, isEnabled: store.isSearchFocused)
                 .overlay(alignment: .bottomLeading) {
-                    // 접힌 시트 바로 위 왼쪽에 확대 · 축소 버튼.
+                    // 접힌 시트 바로 위 왼쪽에 확대 · 축소 버튼 (Hi-Fi: 시트와 20 띄움).
                     zoomControl
-                        .padding(.leading, BeaverUI.Spacing._16)
-                        .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._16)
+                        .padding(.leading, Theme.mapFloatingSide)
+                        .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._20)
                         .opacity(isSheetExpanded ? 0 : 1)
                 }
                 .overlay(alignment: .bottom) {
@@ -52,6 +52,8 @@ struct MapHomeView: View {
                                    isExpanded: $isSheetExpanded) {
                         MapSheetContentView(store: store, isExpanded: isSheetExpanded)
                     }
+                    // Hi-Fi: 시트는 화면 양옆 16씩 띄운 떠 있는 카드다.
+                    .padding(.horizontal, Theme.mapFloatingSide)
                 }
                 .overlay(alignment: .top) {
                     VStack(spacing: BeaverUI.Spacing._10) {
@@ -64,9 +66,9 @@ struct MapHomeView: View {
                                 .transition(.move(edge: .top).combined(with: .opacity))
                         }
                     }
-                    // 좌우 여백은 기본 탭 바와 같게 맞춘다.
-                    .padding(.horizontal, Theme.floatingBarSide)
-                    .padding(.top, insets.top)
+                    // Hi-Fi: 좌우 16, 상태 막대 아래 16.
+                    .padding(.horizontal, Theme.mapFloatingSide)
+                    .padding(.top, searchTop(insets))
                     .animation(.snappy, value: store.focusedGame)
                     .animation(.snappy, value: store.searchResults.isEmpty)
                 }
@@ -88,12 +90,12 @@ struct MapHomeView: View {
 
     /// 지도 위에 떠 있는 유리 캡슐 검색창. 오른쪽 마이크는 검색창을 열어 키보드 받아쓰기를 쓰게 한다.
     private var searchBar: some View {
-        HStack(spacing: BeaverUI.Spacing._10) {
+        HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 20, weight: .regular))
+                .font(.system(size: 17, weight: .regular))
                 .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
             TextField("가고싶은 부스를 입력하세요", text: $store.query)
-                .beaverTypography(.body1.weight(.regular))
+                .beaverTypography(.body1.size(17).weight(.regular))
                 .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                 .submitLabel(.search)
                 .focused($isSearchFocused)
@@ -102,8 +104,8 @@ struct MapHomeView: View {
                 Button {
                     isSearchFocused = true
                 } label: {
-                    Image(systemName: "mic")
-                        .font(.system(size: 20, weight: .regular))
+                    Image(systemName: "microphone")
+                        .font(.system(size: 17, weight: .regular))
                         .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
                         .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
                         .contentShape(.rect)
@@ -125,13 +127,19 @@ struct MapHomeView: View {
                 .accessibilityLabel("검색어 지우기")
             }
         }
-        .padding(.leading, 18)
-        .padding(.trailing, 6)
+        // Hi-Fi: 왼쪽 12, 오른쪽 16. 오른쪽 버튼은 44 터치 영역 안에서 아이콘이 16 안쪽에 오게 줄인다.
+        .padding(.leading, 12)
+        .padding(.trailing, 2)
         .frame(height: Theme.searchBarHeight)
         .glassEffect(.regular.interactive(), in: .capsule)
     }
 
-    /// 지도 확대 · 축소 버튼 (Hi-Fi: 위 +, 아래 -, 가운데 구분선의 유리 상자).
+    /// 검색창 위쪽 위치: 상태 막대 아래 16 (Hi-Fi 78 = 62 + 16).
+    private func searchTop(_ insets: EdgeInsets) -> CGFloat {
+        insets.top + BeaverUI.Spacing._16
+    }
+
+    /// 지도 확대 · 축소 버튼 (Hi-Fi: 49 × 34 칸 두 개, 위 +, 아래 -, 모서리 12의 유리 상자).
     private var zoomControl: some View {
         VStack(spacing: 0) {
             zoomButton(systemImage: "plus", label: "확대", scale: 2)
@@ -140,7 +148,7 @@ struct MapHomeView: View {
                 .frame(width: 28, height: 1)
             zoomButton(systemImage: "minus", label: "축소", scale: 0.5)
         }
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 14))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 12))
         .sensoryFeedback(.impact(weight: .light), trigger: zoomRequest)
     }
 
@@ -149,9 +157,9 @@ struct MapHomeView: View {
             zoomRequest = IndoorMapZoomRequest(id: zoomRequest.id + 1, scale: scale)
         } label: {
             Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .regular))
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                .frame(width: 48, height: 40)
+                .font(.system(size: 14, weight: .regular))
+                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                .frame(width: 49, height: 34)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

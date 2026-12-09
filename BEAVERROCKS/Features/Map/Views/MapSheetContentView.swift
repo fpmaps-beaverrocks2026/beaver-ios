@@ -12,7 +12,7 @@ struct MapSheetContentView: View {
     let isExpanded: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: BeaverUI.Spacing._20) {
             SegmentedToggle(options: MapHomeFeature.SheetTab.allCases, title: \.title,
                             selection: $store.sheetTab.animation(.smooth(duration: 0.3)))
                 .padding(.horizontal, BeaverUI.Spacing._16)
@@ -33,7 +33,7 @@ struct MapSheetContentView: View {
 
     private var booths: some View {
         let games = store.filteredGames
-        return VStack(alignment: .leading, spacing: BeaverUI.Spacing._16) {
+        return VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
             SheetSectionHeader(title: "놓치면 아쉬운 부스", count: games.count)
             FilterChipRow(options: MapHomeFeature.BoothFilter.options, title: \.title, selection: $store.boothFilter) {
                 sortMenu
@@ -107,7 +107,7 @@ struct MapSheetContentView: View {
                 let rows = items.filter { $0.category == category }
                 return rows.isEmpty ? nil : (category, rows)
             }
-        return VStack(alignment: .leading, spacing: BeaverUI.Spacing._16) {
+        return VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
             SheetSectionHeader(title: "필요한 편의시설 찾기", count: items.count)
             FilterChipRow(options: FacilityCategory.allCases, title: \.title, selection: $store.facilityFilter)
                 .padding(.horizontal, BeaverUI.Spacing._16)
@@ -147,13 +147,14 @@ private struct SheetSectionHeader: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
+            // Hi-Fi: 제목 Body 2(16 Medium), 개수 Caption 1(14 Regular).
             Text(title)
-                .beaverTypography(.body1.size(17).weight(.medium))
+                .beaverTypography(.body2)
                 .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             Text("총 \(count)개")
-                .beaverTypography(.body2.weight(.regular))
+                .beaverTypography(.caption1)
                 .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
                 .contentTransition(.numericText(value: Double(count)))
         }
