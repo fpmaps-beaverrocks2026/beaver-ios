@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>개인정보 처리방침 | BEAVERMAPS</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.75;
+    }
+    body {
+      margin: 0;
+      background: #fafaf9;
+      color: #232323;
+    }
+    main {
+      box-sizing: border-box;
+      max-width: 46rem;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    h1, h2 {
+      line-height: 1.35;
+    }
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+    }
+    h2 {
+      margin: 2rem 0 0.5rem;
+      font-size: 1.2rem;
+    }
+    p, ul {
+      margin: 0.65rem 0;
+    }
+    ul {
+      padding-left: 1.4rem;
+    }
+    li + li {
+      margin-top: 0.4rem;
+    }
+    a {
+      color: #a7272e;
+      text-underline-offset: 0.18em;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #161616;
+        color: #f4f4f4;
+      }
+      a {
+        color: #ff9ba0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>BEAVERMAPS 개인정보 처리방침</h1>
+    <p>이 처리방침은 핑거프린트가 운영하는 BEAVERMAPS iOS 앱에 적용됩니다. BEAVERMAPS는 비버롹스 행사 지도와 부스 평론을 제공합니다.</p>
+
+    <h2>수집 항목과 이용 목적</h2>
+    <p>평론을 처음 등록하면 Firebase Authentication이 익명 계정과 사용자 식별자를 생성합니다. 해당 식별자는 작성자의 평론을 구분하고, 작성자가 자신의 평론을 수정할 수 있도록 사용하는 데 필요합니다.</p>
+    <p>평론 등록 또는 수정 시 부스 번호, 별점, 평론 내용, 선택한 태그, 선택 입력한 평론가 이름, 최종 저장 시각, 행사 모니터 공개 동의 여부를 사용자 식별자와 함께 저장합니다. 이 정보는 평론을 저장하고 앱에 표시하는 데 사용합니다.</p>
+    <p>Firebase SDK는 서비스 운영과 기술 진단을 위해 앱, 기기 및 운영체제 정보를 처리할 수 있습니다.</p>
+
+    <h2>평론 공개와 모니터 표시</h2>
+    <p>등록한 평론과 입력한 평론가 이름은 다른 앱 이용자가 볼 수 있습니다. 행사 당일 BEAVERMAPS 부스의 대형 모니터에는 모니터 공개에 동의한 평론과 평론가 이름을 표시합니다. 평론 수정 화면에서 모니터 공개 선택을 바꿔 저장할 수 있습니다.</p>
+
+    <h2>기기에서 처리하는 정보</h2>
+    <p>카메라는 게임 간판의 글자를 인식하는 데 사용합니다. 인식은 기기에서 이루어지며 영상이나 이미지가 서버에 전송되지 않습니다. 방문 기록과 지도 즐겨찾기는 기기에 저장됩니다. 카메라 권한은 iOS 설정에서 관리할 수 있습니다.</p>
+
+    <h2>외부 서비스</h2>
+    <ul>
+      <li><strong>Google Firebase.</strong> 익명 인증에는 Firebase Authentication을, 평론 저장과 조회에는 Cloud Firestore를 사용합니다. 평론 데이터베이스는 서울 리전에 있습니다. 평론을 등록하거나 수정하기 위해 인증할 때 사용자 식별자와 인증에 필요한 정보가 암호화된 인터넷 연결로 전송되며, Google의 미국 데이터센터에서 처리됩니다. <a href="https://firebase.google.com/support/privacy">Firebase 개인정보 보호 및 보안</a></li>
+      <li><strong>YouTube.</strong> 앱 안에서 게임 소개 영상을 재생하면 YouTube에 접속합니다. YouTube는 영상 재생 과정에서 IP 주소, 기기 및 재생 활동 등의 정보를 자체 방침에 따라 처리할 수 있습니다. <a href="https://policies.google.com/privacy?hl=ko">Google 개인정보처리방침</a></li>
+      <li><strong>GitHub Pages.</strong> 이 처리방침 페이지는 GitHub Pages에서 제공합니다. 페이지 접속에 관한 정보는 GitHub의 방침이 적용됩니다. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a></li>
+    </ul>
+
+    <h2>보유 기간과 파기</h2>
+    <p>익명 계정과 평론은 삭제 요청이 처리되거나 서비스가 종료될 때까지 보유합니다. 보유 기간이 끝나면 Cloud Firestore의 평론과 Firebase Authentication의 익명 계정을 삭제합니다. 법령에 따라 보존이 필요한 정보는 해당 기간이 끝난 뒤 삭제합니다.</p>
+
+    <h2>개인정보 문의와 권리 행사</h2>
+    <p>BEAVERMAPS 운영팀 핑거프린트에 개인정보 열람, 정정, 삭제, 처리 정지 및 모니터 공개 동의 철회를 요청할 수 있습니다.</p>
+    <p><strong>문의 이메일</strong> <a href="mailto:hello@plusminus-zero.com">hello@plusminus-zero.com</a></p>
+
+    <p><strong>시행일</strong> 2026년 12월 11일</p>
+  </main>
+</body>
+</html>
