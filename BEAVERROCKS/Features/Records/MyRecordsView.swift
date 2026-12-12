@@ -48,6 +48,15 @@ struct MyRecordsView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .background(BeaverUI.ColorToken.neutralDark)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("평론 설정", systemImage: "gearshape") { store.send(.reviewSettingsTapped) }
+                        .labelStyle(.iconOnly)
+                }
+            }
+            .sheet(item: $store.scope(state: \.reviewSettings, action: \.reviewSettings)) { settingsStore in
+                ReviewSettingsView(store: settingsStore)
+            }
             .navigationDestination(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
                 GameDetailView(store: detailStore)
             }

@@ -100,10 +100,10 @@ struct ReviewCompletionView: View {
 
     private var reviewSummary: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(review.text)
+            Text(verbatim: ReviewContentFilter.maskProfanity(in: review.text))
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(review.displayAuthor)
+            Text(verbatim: ReviewContentFilter.maskProfanity(in: review.displayAuthor))
                 .font(.caption)
                 .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
             Text(game.titleKo)

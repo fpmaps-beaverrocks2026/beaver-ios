@@ -44,14 +44,17 @@ struct ReviewEditorFeatureTests {
         }
     }
 
-    @Test func 저장에_성공하면_입력한_평론을_완료_화면에_보여준다() async {
+    @Test func 저장에_성공하면_치환된_평론을_완료_화면과_내_평론에_반영한다() async {
         let published = LockIsolated<Review?>(nil)
         let receipt = receipt
         var state = ReviewEditorFeature.State(game: game)
         state.stars = 4
-        state.text = " 손맛이 좋은 게임이에요 \n"
-        state.authorName = "  비버  "
+        state.text = " 시발 손맛이 좋은 게임이에요 \n"
+        state.authorName = "  ㅆㅂ 비버  "
         state.monitorConsent = true
+        let expected = Review(gameNo: game.no, score: 80, text: "*** 손맛이 좋은 게임이에요", tags: [], date: now,
+                              authorName: "*** 비버", monitorConsent: true)
+        let saved = SavedReview(review: expected, receipt: receipt)
         let store = TestStore(initialState: state) {
             ReviewEditorFeature()
         } withDependencies: {
@@ -59,22 +62,21 @@ struct ReviewEditorFeatureTests {
             $0.continuousClock = TestClock()
             $0.reviewClient.publish = { review in
                 published.setValue(review)
-                return receipt
+                return saved
             }
         }
-        let expected = Review(gameNo: game.no, score: 80, text: "손맛이 좋은 게임이에요", tags: [], date: now,
-                              authorName: "비버", monitorConsent: true)
 
         await store.send(.submitButtonTapped) { $0.isSubmitting = true }
-        let saved = ReviewEditorFeature.SavedReview(review: expected, receipt: receipt)
         var localReview = expected
         localReview.saveReceipt = receipt
         await store.receive(\.publishSucceeded, saved) {
             $0.isSubmitting = false
             $0.$reviews.withLock { $0 = [localReview] }
             $0.savedReview = saved
+            $0.$reviewFeedRevision.withLock { $0 += 1 }
         }
-        #expect(published.value == expected)
+        #expect(published.value?.text == "시발 손맛이 좋은 게임이에요")
+        #expect(published.value?.authorName == "ㅆㅂ 비버")
         await store.send(.browseReviewsButtonTapped)
         await store.receive(\.delegate.browseReviews)
         await store.send(.continueButtonTapped)
@@ -99,19 +101,33 @@ struct ReviewEditorFeatureTests {
         } withDependencies: {
             $0.date.now = now
             $0.continuousClock = TestClock()
-            $0.reviewClient.publish = { _ in receipt }
+            $0.reviewClient.publish = { review in SavedReview(review: review, receipt: receipt) }
         }
         let updated = Review(gameNo: game.no, score: 80, text: old.text, tags: [.sound], date: now, monitorConsent: false)
         await store.send(.submitButtonTapped) { $0.isSubmitting = true }
-        let saved = ReviewEditorFeature.SavedReview(review: updated, receipt: receipt)
+        let saved = SavedReview(review: updated, receipt: receipt)
         var localReview = updated
         localReview.saveReceipt = receipt
         await store.receive(\.publishSucceeded, saved) {
             $0.isSubmitting = false
             $0.$reviews.withLock { $0 = [localReview] }
             $0.savedReview = saved
+            $0.$reviewFeedRevision.withLock { $0 += 1 }
         }
         #expect(reviews.count == 1)
+    }
+
+    @Test func 별표_치환으로_길어진_평론도_다시_수정할_수_있다() {
+        @Shared(.reviews) var reviews
+        let text = "***" + String(repeating: "가", count: 99)
+        let author = "***" + String(repeating: "나", count: 29)
+        let review = Review(gameNo: game.no, score: 80, text: text, tags: [], date: now, authorName: author)
+        $reviews.withLock { $0 = [review] }
+
+        let state = ReviewEditorFeature.State(game: game)
+        #expect(state.textLimit == 102)
+        #expect(state.authorNameLimit == 32)
+        #expect(state.canSubmit)
     }
 
     @Test func 서버_응답이_늦으면_저장_미확인으로_표시한다() async {
