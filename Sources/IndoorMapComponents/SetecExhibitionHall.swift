@@ -7,8 +7,8 @@ public nonisolated enum SetecExhibitionHall: Int, CaseIterable, Decodable, Senda
 
     var unitID: UUID {
         switch self {
-        case .first: UUID(uuidString: "6c8a10ab-23b1-4408-aadc-8c3aa0ce3b29")!
-        case .second: UUID(uuidString: "f0b9287c-fbb2-4505-9bfb-8ed0610dc9b2")!
+        case .first: UUID(uuidString: "ed6abe6b-eff0-4cf8-bef5-456d66468466")!
+        case .second: UUID(uuidString: "416ee1fb-6dad-4235-a52a-10137e76a2ef")!
         }
     }
 

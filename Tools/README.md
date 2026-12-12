@@ -2,6 +2,11 @@
 
 앱의 `BEAVERROCKS/Domain/Recognition/` 코드(정규화, 매칭, Vision OCR)를 Mac에서 그대로 컴파일해서, 간판 이미지로 정확도를 측정한다.
 
+## 행사 부스 지도 매핑 갱신
+
+새 IMDF를 번들에 넣고 저장소 루트에서 `python3 Tools/update_event_booth_units.py`를 실행한다.
+`unit.geojson`의 `name.ko`를 부스 코드와 대조해 `event-booths.json`의 `unitID`를 갱신한다. 누락이나 중복이 있으면 오류로 종료한다.
+
 ## 1. 카탈로그 만들기
 
 ```sh
