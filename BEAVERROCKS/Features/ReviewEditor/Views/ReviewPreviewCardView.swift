@@ -23,7 +23,7 @@ struct ReviewPreviewCardView: View {
                     Text(grade.title)
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                    Text("\(byline) · \(grade.summary)")
+                    Text(verbatim: "\(byline) · \(grade.summary)")
                         .beaverTypography(.caption1)
                         .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._400)
                 }
@@ -34,7 +34,7 @@ struct ReviewPreviewCardView: View {
                     Text("한 줄 평을 쓰면 여기에 보여요")
                         .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
                 } else {
-                    Text(text)
+                    Text(verbatim: ReviewContentFilter.maskProfanity(in: text))
                         .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
                 }
             }

@@ -31,6 +31,12 @@ nonisolated struct ReviewSaveReceipt: Codable, Equatable, Sendable {
     let documentPath: String
 }
 
+/// 서버가 저장한 평론과 해당 문서의 영수증.
+nonisolated struct SavedReview: Equatable, Sendable {
+    let review: Review
+    let receipt: ReviewSaveReceipt
+}
+
 /// 점수 등급. 90 이상 걸작, 75 이상 호평, 50 이상 보통, 50 미만 혹평.
 nonisolated enum ReviewGrade: Equatable, Sendable {
     case masterpiece, acclaimed, average, panned

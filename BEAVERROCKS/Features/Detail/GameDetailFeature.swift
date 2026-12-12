@@ -36,8 +36,6 @@ struct GameDetailFeature {
         var isPlayingVideo = false
         /// 방문 여부 · 방문 순서를 읽는다.
         @Shared(.visitLog) var visitLog
-        /// 내가 남긴 평론.
-        @Shared(.reviews) var reviews
 
         init(game: CatalogGame, matchPercent: Int? = nil) {
             self.game = game
@@ -53,7 +51,8 @@ struct GameDetailFeature {
         }
 
         /// 이 부스에 남긴 내 평론.
-        var myReview: Review? { reviews[id: game.no] }
+        var myReview: Review? { reviewList.localReviews[id: game.no] }
+        var isDeletingReview: Bool { reviewList.isDeletingReview }
 
         /// 방문한 부스인지.
         var isVisited: Bool { visitLog.isVisited(game) }
@@ -104,6 +103,7 @@ struct GameDetailFeature {
                 state.showsFullDescription.toggle()
                 return .none
             case .reviewButtonTapped:
+                guard !state.isDeletingReview else { return .none }
                 state.reviewEditor = ReviewEditorFeature.State(game: state.game)
                 return .none
             case .boothReviewsVisible:
