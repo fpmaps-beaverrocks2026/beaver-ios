@@ -7,39 +7,77 @@ import Testing
 struct ReviewFirebaseIntegrationTests {
     @Test(.enabled(if: ProcessInfo.processInfo.arguments.contains("-ReviewFirebaseEmulator")))
     func 평론을_조회하고_같은_부스의_작성자_평론을_덮어쓴다() async throws {
-        let gameNo = Int.random(in: 10_000...Int(Int32.max))
+        let gameNo = Int.random(in: 5_000...10_000)
         let service = FirestoreReviewService.shared
 
         let empty = try await service.fetchPage(gameNo: gameNo, cursor: nil)
         #expect(empty.reviews.isEmpty)
 
-        var review = Review(gameNo: gameNo, score: 80, text: "굿", tags: [.fun], date: .distantPast,
-                            authorName: "비버", monitorConsent: true)
-        let receipt = try await service.publish(review)
+        var review = Review(gameNo: gameNo, score: 80,
+                            text: "Shitake 퍼즐의 시발점인 역에서 ㅆㅂ 재미있었어요.",
+                            tags: [.fun], date: .distantPast, authorName: "시.발 비버", monitorConsent: true)
+        let saved = try await service.publish(review)
+        let receipt = saved.receipt
+        #expect(saved.review.text == "Shitake 퍼즐의 시발점인 역에서 *** 재미있었어요.")
+        #expect(saved.review.authorName == "*** 비버")
 
         let firstPage = try await service.fetchPage(gameNo: gameNo, cursor: nil)
         let published = try #require(firstPage.reviews.first)
-        #expect(receipt.projectID == "demo-beaverrocks-reviews")
+        let emulatorProject = ProcessInfo.processInfo.environment["REVIEW_FIREBASE_PROJECT_ID"] ?? "demo-beaverrocks-reviews"
+        #expect(receipt.projectID == emulatorProject)
         #expect(receipt.documentPath == "boothReviews/\(published.id)")
         #expect(published.review.gameNo == gameNo)
-        #expect(published.review.text == review.text)
+        #expect(published.review.text == saved.review.text)
         #expect(published.review.stars == 4)
-        #expect(published.review.authorName == "비버")
+        #expect(published.review.authorName == saved.review.authorName)
         #expect(published.review.monitorConsent == true)
         #expect(published.isMine)
+        #expect(published.review.saveReceipt == receipt)
         #expect(published.review.date > .distantPast)
 
         review.score = 100
+        review.text = "후반부 시 . 발 어려웠어요."
         review.authorName = nil
         review.monitorConsent = false
-        let updatedReceipt = try await service.publish(review)
-        #expect(updatedReceipt == receipt)
+        let savedUpdate = try await service.publish(review)
+        #expect(savedUpdate.receipt == receipt)
+        #expect(savedUpdate.review.text == "후반부 *** 어려웠어요.")
 
         let updated = try await service.fetchPage(gameNo: gameNo, cursor: nil)
         #expect(updated.reviews.map(\.id) == [published.id])
         #expect(updated.reviews.map(\.review.stars) == [5])
         #expect(updated.reviews.first?.review.displayAuthor == "익명")
         #expect(updated.reviews.first?.review.monitorConsent == false)
+        #expect(updated.reviews.first?.review.text == savedUpdate.review.text)
+
+        review.text = "연락처 010-1234-5678"
+        await #expect(throws: ReviewSaveError.contentRejected) {
+            try await service.publish(review)
+        }
+        review.text = "재미있었어요."
+        review.authorName = "shit@example.test"
+        await #expect(throws: ReviewSaveError.contentRejected) {
+            try await service.publish(review)
+        }
+        let retained = try await service.fetchPage(gameNo: gameNo, cursor: nil)
+        #expect(retained.reviews.first?.review.text == savedUpdate.review.text)
+
+        let reviewToDelete = try #require(retained.reviews.first?.review)
+        var anotherReview = Review(gameNo: gameNo + 11_000, score: 80, text: "다른 부스의 평론", tags: [], date: .now)
+        anotherReview.saveReceipt = try await service.publish(anotherReview).receipt
+
+        try await service.deleteReview(reviewToDelete)
+        try await service.deleteReview(reviewToDelete)
+        let deleted = try await service.fetchPage(gameNo: gameNo, cursor: nil)
+        #expect(deleted.reviews.isEmpty)
+        let another = try await service.fetchPage(gameNo: anotherReview.gameNo, cursor: nil)
+        #expect(another.reviews.first?.review.text == anotherReview.text)
+        #expect(service.hasAnonymousAccount())
+
+        try await service.deleteAnonymousAccount()
+        let afterAccountDeletion = try await service.fetchPage(gameNo: anotherReview.gameNo, cursor: nil)
+        #expect(afterAccountDeletion.reviews.isEmpty)
+        #expect(!service.hasAnonymousAccount())
     }
 }
 #endif

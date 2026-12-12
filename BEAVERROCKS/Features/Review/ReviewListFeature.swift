@@ -10,6 +10,25 @@ struct ReviewListFeature {
         var isLoading = false
         var didLoad = false
         var loadFailed = false
+        var isReporting = false
+        var isDeletingReview = false
+        @Shared(.reviews) var localReviews
+        @Shared(.blockedReviewAuthors) var blockedAuthors
+        @Shared(.reviewFeedRevision) var revision
+        @Presents var notice: AlertState<Action.Notice>?
+
+        func canDelete(_ review: Review) -> Bool {
+            if localReviews[id: review.id] == review { return true }
+            guard review.saveReceipt != nil else { return false }
+            return reviews.contains { $0.isMine && $0.review == review }
+        }
+
+        var visibleReviews: [PublishedReview] {
+            reviews.filter { review in
+                guard let authorID = review.authorID else { return true }
+                return blockedAuthors[id: authorID] == nil
+            }
+        }
     }
 
     enum Action {
@@ -17,6 +36,19 @@ struct ReviewListFeature {
         case loadMore
         case pageLoaded(ReviewPage, append: Bool)
         case loadFailed
+        case reportRequested(String, ReviewReportReason)
+        case reportFinished(ReviewReportDraft, mailOpened: Bool)
+        case blockAuthor(id: String, name: String)
+        case deleteReviewTapped(Review)
+        case deletionFinished(Review, ReviewSaveError?)
+        case notice(PresentationAction<Notice>)
+
+        @CasePathable
+        enum Notice: Equatable {
+            case undoBlock(String)
+            case copyReport(ReviewReportDraft)
+            case confirmDelete(Review)
+        }
     }
 
     @Dependency(\.reviewClient) var reviewClient
@@ -47,8 +79,118 @@ struct ReviewListFeature {
                 state.isLoading = false
                 state.loadFailed = true
                 return .none
+
+            case let .reportRequested(reviewID, reason):
+                guard !state.isReporting else { return .none }
+                state.isReporting = true
+                let draft = ReviewReportDraft(reviewID: reviewID, reason: reason)
+                return .run { send in
+                    do {
+                        try await reviewClient.report(draft)
+                        await send(.reportFinished(draft, mailOpened: true))
+                    } catch {
+                        await send(.reportFinished(draft, mailOpened: false))
+                    }
+                }
+
+            case let .reportFinished(draft, mailOpened):
+                state.isReporting = false
+                state.notice = AlertState {
+                    TextState(mailOpened ? "메일 앱에서 신고를 보내 주세요" : "메일 앱을 열지 못했어요")
+                } actions: {
+                    ButtonState(action: .copyReport(draft)) { TextState("신고 내용 복사") }
+                    ButtonState(role: .cancel) { TextState("확인") }
+                } message: {
+                    TextState(mailOpened
+                        ? "신고 내용이 채워진 메일을 보내면 운영팀이 확인합니다."
+                        : "신고 내용을 복사해 사용하는 메일 서비스로 보내 주세요.")
+                }
+                return .none
+
+            case let .blockAuthor(id, name):
+                state.$blockedAuthors.withLock { $0.updateOrAppend(BlockedReviewAuthor(id: id, name: name)) }
+                state.notice = AlertState {
+                    TextState("작성자를 차단했어요")
+                } actions: {
+                    ButtonState(role: .cancel) { TextState("확인") }
+                    ButtonState(action: .undoBlock(id)) { TextState("차단 취소") }
+                } message: {
+                    TextState("이 작성자의 평론은 두 평론 목록에서 숨겨집니다.")
+                }
+                return .none
+
+            case let .notice(.presented(.undoBlock(id))):
+                state.$blockedAuthors.withLock { _ = $0.remove(id: id) }
+                return .none
+
+            case let .notice(.presented(.copyReport(draft))):
+                return .run { _ in await reviewClient.copyReport(draft) }
+
+            case let .deleteReviewTapped(review):
+                guard !state.isDeletingReview, state.canDelete(review) else { return .none }
+                state.notice = AlertState {
+                    TextState("이 평론을 삭제할까요?")
+                } actions: {
+                    ButtonState(role: .destructive, action: .confirmDelete(review)) { TextState("삭제") }
+                    ButtonState(role: .cancel) { TextState("취소") }
+                } message: {
+                    TextState(review.saveReceipt == nil
+                              ? "이 기기에 저장된 평론이 삭제됩니다."
+                              : "삭제한 평론은 앱과 행사 모니터에서도 내려가며 복구할 수 없어요.")
+                }
+                return .none
+
+            case let .notice(.presented(.confirmDelete(review))):
+                guard !state.isDeletingReview, state.canDelete(review) else { return .none }
+                state.isDeletingReview = true
+                let local = state.localReviews[id: review.id]
+                let matchesReceipt = review.saveReceipt != nil && local?.saveReceipt == review.saveReceipt
+                let localToRemove = local == review || matchesReceipt ? local : nil
+
+                return .run { [localReviews = state.$localReviews, revision = state.$revision] send in
+                    // A confirmed deletion can finish after leaving the screen.
+                    let deletion = Task {
+                        if review.saveReceipt != nil { try await reviewClient.deleteReview(review) }
+                        if let localToRemove {
+                            localReviews.withLock {
+                                if $0[id: review.id] == localToRemove { _ = $0.remove(id: review.id) }
+                            }
+                        }
+                        revision.withLock { $0 += 1 }
+                    }
+                    do {
+                        try await deletion.value
+                        await send(.deletionFinished(review, nil))
+                    } catch {
+                        await send(.deletionFinished(review, error as? ReviewSaveError ?? .unavailable))
+                    }
+                }
+
+            case let .deletionFinished(review, error):
+                state.isDeletingReview = false
+                if let error {
+                    let message = switch error {
+                    case .configuration: "평론 삭제 서버에 연결할 수 없어요. 운영팀에 문의해 주세요."
+                    case .authentication, .permissionDenied: "평론을 등록한 계정을 확인할 수 없어요."
+                    default: "잠시 후 다시 시도해 주세요."
+                    }
+                    state.notice = AlertState {
+                        TextState("평론을 삭제하지 못했어요")
+                    } actions: {
+                        ButtonState(role: .cancel) { TextState("확인") }
+                    } message: {
+                        TextState(message)
+                    }
+                } else if let receipt = review.saveReceipt {
+                    state.reviews.removeAll { $0.review.saveReceipt == receipt }
+                }
+                return .none
+
+            case .notice:
+                return .none
             }
         }
+        .ifLet(\.$notice, action: \.notice)
     }
 
     private func load(_ state: inout State, after cursor: ReviewCursor?) -> Effect<Action> {
