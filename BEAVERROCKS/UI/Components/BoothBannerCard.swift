@@ -77,7 +77,8 @@ extension BoothBannerCard where Accessory == EmptyView {
 extension CatalogGame {
     /// 부스 카드 둘째 줄: 「부스 01 · 호러」.
     var bannerSubtitle: String {
-        (["부스 \(booth)"] + genres.prefix(1)).joined(separator: " · ")
+        ([eventBooth?.hallName].compactMap { $0 } + ["부스 \(displayBooth)"] + genres.prefix(1))
+            .joined(separator: " · ")
     }
 }
 
