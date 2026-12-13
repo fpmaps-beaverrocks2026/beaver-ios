@@ -13,6 +13,7 @@ struct MyRecordsFeature {
         /// 지금 고른 보기.
         var filter = Filter.all
         /// 눌러서 연 부스 상세.
+        @Presents var reviewSettings: ReviewSettingsFeature.State?
         @Presents var detail: GameDetailFeature.State?
         /// 방문 기록. 방문이 늘면 화면이 바로 갱신된다.
         @Shared(.visitLog) var visitLog
@@ -23,6 +24,8 @@ struct MyRecordsFeature {
         /// 스탬프 칸이나 방문 목록의 부스를 눌렀을 때.
         case gameTapped(CatalogGame)
         case detail(PresentationAction<GameDetailFeature.Action>)
+        case reviewSettingsTapped
+        case reviewSettings(PresentationAction<ReviewSettingsFeature.Action>)
         case delegate(GameDetailFeature.Action.Delegate)
     }
 
@@ -38,12 +41,18 @@ struct MyRecordsFeature {
             case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
                 state.detail = nil
                 return .send(.delegate(.showOnMapRequested(game)))
-            case .detail, .delegate:
+            case .reviewSettingsTapped:
+                state.reviewSettings = ReviewSettingsFeature.State()
+                return .none
+            case .detail, .reviewSettings, .delegate:
                 return .none
             }
         }
         .ifLet(\.$detail, action: \.detail) {
             GameDetailFeature()
+        }
+        .ifLet(\.$reviewSettings, action: \.reviewSettings) {
+            ReviewSettingsFeature()
         }
     }
 }

@@ -9,15 +9,17 @@ struct ReviewCardView: View {
     let stars: Int
     /// 한 줄 평.
     let text: String
+    var showsModerationMenu = false
 
     var body: some View {
         // Hi-Fi: 작성자 12 → 별 → 한 줄 평 14.
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._10) {
-            Text(author)
+            Text(verbatim: ReviewContentFilter.maskProfanity(in: author))
                 .beaverTypography(.caption2.weight(.regular))
                 .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .padding(.trailing, showsModerationMenu ? 36 : 0)
             StarRatingView(stars: stars)
-            Text("“\(text)”")
+            Text(verbatim: "“\(ReviewContentFilter.maskProfanity(in: text))”")
                 .beaverTypography(.caption1.weight(.regular))
                 .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -32,8 +34,8 @@ struct ReviewCardView: View {
 
 extension ReviewCardView {
     /// 저장된 평론으로 카드를 만든다.
-    init(review: Review, author: String) {
-        self.init(author: author, stars: review.stars, text: review.text)
+    init(review: Review, author: String, showsModerationMenu: Bool = false) {
+        self.init(author: author, stars: review.stars, text: review.text, showsModerationMenu: showsModerationMenu)
     }
 }
 

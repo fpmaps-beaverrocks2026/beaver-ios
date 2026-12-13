@@ -20,10 +20,11 @@ struct MapHomeFeatureTests {
         }
     }
 
-    @Test func 부스_자리가_있을_때만_지도_공간_id를_만든다() {
+    @Test func 공식_부스_배치를_찾고_유효한_카탈로그_지도_id를_우선한다() throws {
         var state = MapHomeFeature.State()
+        let booth = try #require(EventBooth.byCode["B001"])
         state.focusedGame = game
-        #expect(state.focusedUnitID == nil)
+        #expect(state.focusedUnitID == booth.unitID)
 
         let unit = UUID()
         var placed = game
@@ -33,7 +34,51 @@ struct MapHomeFeatureTests {
 
         placed.unitId = "잘못된 id"
         state.focusedGame = placed
-        #expect(state.focusedUnitID == nil)
+        #expect(state.focusedUnitID == booth.unitID)
+    }
+
+    @Test func 지도에서_부스를_누르면_강조하고_시트에서_게임_상세를_연다() async throws {
+        let booth = try #require(EventBooth.byCode["B001"])
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        await store.send(.mapBoothTapped("B001")) {
+            $0.selectedMapBooth = booth
+        }
+        #expect(store.state.focusedUnitID == booth.unitID)
+        #expect(booth.game == game)
+
+        await store.send(.boothCardTapped(game)) {
+            $0.detail = GameDetailFeature.State(game: game)
+        }
+        await store.send(.mapBoothSheetClosed) {
+            $0.selectedMapBooth = nil
+        }
+        #expect(store.state.focusedUnitID == nil)
+        #expect(!store.state.visitLog.isVisited(game))
+    }
+
+    @Test func 카탈로그에_없는_부스도_홀_전환_후_시트에서_볼_수_있다() async throws {
+        let booth = try #require(EventBooth.byCode["S003"])
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        await store.send(.exhibitionHallTapped(.second)) {
+            $0.selectedHall = .second
+        }
+        await store.send(.mapBoothTapped("S003")) {
+            $0.selectedMapBooth = booth
+        }
+        #expect(store.state.focusedUnitID == booth.unitID)
+        #expect(booth.title == "팀 테트라포드")
+        #expect(booth.game == nil)
+    }
+
+    @Test func 배치도의_코드와_지도_공간을_중복_없이_카탈로그에_연결한다() {
+        let booths = EventBooth.bundled
+        #expect(booths.filter { $0.hall == .first }.count == 76)
+        #expect(booths.filter { $0.hall == .second }.count == 46)
+        #expect(Set(booths.map(\.code)).count == booths.count)
+        #expect(Set(booths.map(\.unitID)).count == booths.count)
+        #expect(booths.compactMap(\.game).count == 99)
+        #expect(BoothSearch.games(matching: "B001", in: Catalog.bundled.games).first == game)
+        #expect(BoothSearch.games(matching: "Y1", in: Catalog.bundled.games).first?.titleKo == "Castle Away")
     }
 
     @Test func 검색창을_누르면_검색_화면을_열고_결과_카드는_검색_위에_상세를_연다() async {
