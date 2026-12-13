@@ -273,7 +273,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Firebase/ReviewAppInfo.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = BEAVERROCKS;
+				INFOPLIST_KEY_CFBundleDisplayName = BEAVERMAPS;
 				INFOPLIST_KEY_NSCameraUsageDescription = "부스 간판의 게임 이름을 읽기 위해 카메라를 사용합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -307,7 +307,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Firebase/ReviewAppInfo.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = BEAVERROCKS;
+				INFOPLIST_KEY_CFBundleDisplayName = BEAVERMAPS;
 				INFOPLIST_KEY_NSCameraUsageDescription = "부스 간판의 게임 이름을 읽기 위해 카메라를 사용합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

@@ -3,15 +3,13 @@ import ComposableArchitecture
 import IndoorMapComponents
 import SwiftUI
 
-/// 지도 홈. 패키지 `IndoorMapComponents`의 `SetecIndoorMapView`를 그대로 쓴다(좌표 보정 없음).
+/// 지도 홈. SETEC 도면 위에 행사 부스를 올리고 부스를 탭하면 아래쪽에 정보를 보여준다.
 /// 화면 끝까지 지도를 그리고, 검색창과 아래쪽 시트에 가려지는 높이는 `viewportInsets`로 비운다.
 /// 검색창을 누르면 검색 화면을 덮어 열고, 부스를 고르면 안내 카드를 띄운다. 부스 상세는 밀어 넣어 연다.
 struct MapHomeView: View {
     @Bindable var store: StoreOf<MapHomeFeature>
     /// 아래쪽 시트를 펼쳤는지.
     @State private var isSheetExpanded = false
-    /// 확대 · 축소 버튼 요청.
-    @State private var zoomRequest = IndoorMapZoomRequest.none
 
     /// 접힌 시트 높이 (탭 바 위로 보이는 부분).
     private let collapsedSheetHeight: CGFloat = 286
@@ -24,29 +22,39 @@ struct MapHomeView: View {
                                               geometry.size.height - Theme.searchBarHeight - BeaverUI.Spacing._16 * 2)
                 SetecIndoorMapView(
                     viewportInsets: .init(
-                        top: searchTop(insets) + Theme.searchBarHeight,
+                        top: searchTop(insets) + Theme.searchBarHeight + Theme.touchMinimum + BeaverUI.Spacing._10,
                         left: 0,
                         bottom: insets.bottom + collapsedSheetHeight,
                         right: 0
                     ),
                     highlightedUnitID: store.focusedUnitID,
                     focusTrigger: store.focusRevision,
-                    zoomRequest: zoomRequest
+                    booths: EventBooth.mapBooths,
+                    exhibitionHall: store.displayedHall,
+                    onSelectBooth: { booth in
+                        withAnimation(.smooth(duration: 0.28)) { store.send(.mapBoothTapped(booth.code)) }
+                    }
                 )
-                .overlay(alignment: .bottomLeading) {
-                    // 접힌 시트 바로 위 왼쪽에 확대 · 축소 버튼 (Hi-Fi: 시트와 20 띄움).
-                    zoomControl
-                        .padding(.leading, Theme.mapFloatingSide)
-                        .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._20)
-                        .opacity(isSheetExpanded ? 0 : 1)
-                }
                 .overlay(alignment: .bottom) {
-                    MapBottomSheet(collapsedHeight: collapsedSheetHeight,
-                                   expandedHeight: expandedSheetHeight,
-                                   bottomInset: insets.bottom,
-                                   allowsContentDrag: store.sheetTab == .booths,
-                                   isExpanded: $isSheetExpanded) {
-                        MapSheetContentView(store: store, isExpanded: isSheetExpanded)
+                    Group {
+                        if let booth = store.selectedMapBooth {
+                            MapBoothSelectionSheet(booth: booth) {
+                                withAnimation(.smooth(duration: 0.28)) { store.send(.mapBoothSheetClosed) }
+                            } openGame: { game in
+                                store.send(.boothCardTapped(game))
+                            }
+                            .padding(.bottom, insets.bottom + BeaverUI.Spacing._12)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                        } else {
+                            MapBottomSheet(collapsedHeight: collapsedSheetHeight,
+                                           expandedHeight: expandedSheetHeight,
+                                           bottomInset: insets.bottom,
+                                           allowsContentDrag: store.sheetTab == .booths,
+                                           isExpanded: $isSheetExpanded) {
+                                MapSheetContentView(store: store, isExpanded: isSheetExpanded)
+                            }
+                            .transition(.opacity)
+                        }
                     }
                     // Hi-Fi: 시트는 화면 양옆 16씩 띄운 떠 있는 카드다.
                     .padding(.horizontal, Theme.mapFloatingSide)
@@ -54,6 +62,7 @@ struct MapHomeView: View {
                 .overlay(alignment: .top) {
                     VStack(spacing: BeaverUI.Spacing._10) {
                         searchBar
+                        hallPicker
                         if let game = store.focusedGame {
                             focusCard(game)
                                 .transition(.move(edge: .top).combined(with: .opacity))
@@ -94,6 +103,9 @@ struct MapHomeView: View {
         .onChange(of: store.focusRevision) {
             withAnimation(.smooth(duration: 0.35)) { isSheetExpanded = false }
         }
+        .onChange(of: store.selectedMapBooth) { _, booth in
+            if booth != nil { isSheetExpanded = false }
+        }
     }
 
     /// 지도 위에 떠 있는 유리 캡슐 검색창. 누르면 검색 화면을 연다 (마이크도 같은 화면을 열어 키보드 받아쓰기를 쓰게 한다).
@@ -132,31 +144,30 @@ struct MapHomeView: View {
         insets.top + BeaverUI.Spacing._16
     }
 
-    /// 지도 확대 · 축소 버튼 (Hi-Fi: 49 × 34 칸 두 개, 위 +, 아래 -, 모서리 12의 유리 상자).
-    private var zoomControl: some View {
-        VStack(spacing: 0) {
-            zoomButton(systemImage: "plus", label: "확대", scale: 2)
-            Rectangle()
-                .fill(BeaverUI.ColorToken.Text.primary.opacity(0.25))
-                .frame(width: 28, height: 1)
-            zoomButton(systemImage: "minus", label: "축소", scale: 0.5)
+    private var hallPicker: some View {
+        HStack(spacing: BeaverUI.Spacing._8) {
+            ForEach(SetecExhibitionHall.allCases, id: \.self) { hall in
+                let selected = store.displayedHall == hall
+                Button {
+                    isSheetExpanded = false
+                    withAnimation(.smooth(duration: 0.28)) { store.send(.exhibitionHallTapped(hall)) }
+                } label: {
+                    Text(hall.title)
+                        .beaverTypography(.caption1.weight(.semibold))
+                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                        .padding(.horizontal, BeaverUI.Spacing._12)
+                        .frame(minHeight: Theme.touchMinimum)
+                        .background {
+                            if selected { Capsule().fill(BeaverUI.ColorToken.Surface.sheet) }
+                        }
+                        .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
+            }
         }
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 12))
-        .sensoryFeedback(.impact(weight: .light), trigger: zoomRequest)
-    }
-
-    private func zoomButton(systemImage: String, label: String, scale: Double) -> some View {
-        Button {
-            zoomRequest = IndoorMapZoomRequest(id: zoomRequest.id + 1, scale: scale)
-        } label: {
-            Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .regular))
-                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                .frame(width: 49, height: 34)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .glassEffect(.regular, in: .capsule)
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     /// 지도에서 보여주는 부스 안내. 누르면 부스 상세를 연다. 부스 자리가 아직 지도에 없으면 그렇게 알린다.
@@ -188,7 +199,7 @@ struct MapHomeView: View {
         HStack(spacing: 12) {
             GameArtThumbnailView(art: game.art, size: 40)
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(game.booth) · \(game.titleKo)")
+                Text("\(game.displayBooth) · \(game.titleKo)")
                     .beaverTypography(.body2.weight(.semibold))
                     .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
                     .lineLimit(1)
