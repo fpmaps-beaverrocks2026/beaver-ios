@@ -39,9 +39,11 @@ struct GameDetailView: View {
         }
         .onAppear { store.send(.boothReviewsVisible) }
         .onChange(of: store.selectedTab) { _, _ in store.send(.boothReviewsVisible) }
+        .onChange(of: store.reviewList.revision) { _, _ in store.send(.boothReviewsVisible) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.send(.boothReviewsVisible) }
         }
+        .modifier(ReviewModerationAlert(store: store.scope(state: \.reviewList, action: \.reviewList)))
         .refreshable {
             guard store.selectedTab == .othersReviews else { return }
             await Task { await store.send(.reviewList(.refresh)).finish() }.value
@@ -88,8 +90,8 @@ struct GameDetailView: View {
     /// 다른 비버들이 남긴 평론 목록.
     @ViewBuilder
     private var othersReviews: some View {
-        let list = store.reviewList
-        let others = list.reviews.filter { !$0.isMine }
+        let list = store.scope(state: \.reviewList, action: \.reviewList)
+        let others = list.visibleReviews.filter { !$0.isMine }
         if others.isEmpty {
             if list.loadFailed {
                 VStack(spacing: BeaverUI.Spacing._8) {
@@ -100,13 +102,24 @@ struct GameDetailView: View {
             } else if list.isLoading || !list.didLoad {
                 ProgressView("평론 불러오는 중")
                     .frame(maxWidth: .infinity, minHeight: 120)
+            } else if list.nextCursor != nil {
+                Button("평론 더 보기") { list.send(.loadMore) }
+                    .buttonStyle(.capsuleSecondary)
             } else {
                 ReviewPlaceholderCardView(message: "아직 이 부스에 남긴 평론이 없어요.\n첫 평론을 남겨보세요!", showsStars: false)
             }
         } else {
             LazyVStack(spacing: BeaverUI.Spacing._12) {
                 ForEach(others) { published in
-                    ReviewCardView(review: published.review, author: published.review.authorName ?? "익명 비버")
+                    ReviewCardView(
+                        review: published.review,
+                        author: published.review.authorName ?? "익명 비버",
+                        showsModerationMenu: !published.isMine
+                    )
+                    .overlay(alignment: .topTrailing) {
+                        ReviewModerationMenu(review: published, store: list)
+                            .padding(.trailing, BeaverUI.Spacing._4)
+                    }
                 }
                 if list.isLoading {
                     ProgressView().frame(maxWidth: .infinity)
@@ -122,7 +135,18 @@ struct GameDetailView: View {
     @ViewBuilder
     private var myReview: some View {
         if let review = store.myReview {
-            ReviewCardView(review: review, author: "나")
+            ReviewCardView(review: review, author: "나", showsModerationMenu: true)
+                .overlay(alignment: .topTrailing) {
+                    ReviewModerationMenu(
+                        ownReview: review,
+                        store: store.scope(state: \.reviewList, action: \.reviewList)
+                    )
+                    .padding(.trailing, BeaverUI.Spacing._4)
+                }
+            if store.isDeletingReview {
+                ProgressView("평론 삭제 중")
+                    .padding(.top, BeaverUI.Spacing._8)
+            }
             Text(saveStatus(for: review))
                 .beaverTypography(.caption2.weight(.regular))
                 .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
@@ -233,6 +257,7 @@ struct GameDetailView: View {
                     Label(store.myReview == nil ? "내 평론 남기기" : "내 평론 수정하기", systemImage: "pencil.and.scribble")
                 }
                 .buttonStyle(.capsulePrimary)
+                .disabled(store.isDeletingReview)
             } else {
                 Button {
                     store.send(.showOnMapButtonTapped)

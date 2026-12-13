@@ -2,6 +2,7 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // 앱이 직접 쓴다. 욕설 필터는 앱에서 검사하고, 규칙은 작성자·형식·운영 보류를 확인한다.
     match /boothReviews/{reviewID} {
       allow get: if true;
       allow list: if request.query.limit <= 20;
@@ -9,6 +10,9 @@ service cloud.firestore {
       allow update: if canWriteReview(reviewID)
                     && resource.data.authorUID == request.auth.uid
                     && request.resource.data.gameNo == resource.data.gameNo;
+      // 작성자는 자신의 평론만 삭제할 수 있다. 문서 ID가 `작성자UID_부스번호`다.
+      allow delete: if request.auth != null
+                    && reviewID.matches(request.auth.uid + '_[0-9]+');
     }
 
     function canWriteReview(reviewID) {
@@ -27,7 +31,15 @@ service cloud.firestore {
              && review.tags.size() == review.tags.toSet().size()
              && (!('authorName' in review) || (review.authorName is string && review.authorName.size() <= 1024))
              && (!('monitorConsent' in review) || review.monitorConsent is bool)
-             && review.updatedAt == request.time;
+             && review.updatedAt == request.time
+             && isPublishingAllowed(reviewID);
+    }
+
+    // `npm run moderate -- hide/block`으로 내린 평론과 차단된 작성자는 다시 게시할 수 없다.
+    function isPublishingAllowed(reviewID) {
+      let account = /databases/$(database)/documents/boothReviewAccounts/$(request.auth.uid);
+      return !exists(/databases/$(database)/documents/boothReviewHolds/$(reviewID))
+             && !(exists(account) && get(account).data.get('publishingBlocked', false) == true);
     }
   }
 }

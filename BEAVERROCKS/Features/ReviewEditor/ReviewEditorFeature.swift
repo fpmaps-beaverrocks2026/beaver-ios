@@ -18,6 +18,7 @@ struct ReviewEditorFeature {
         var submissionError: ReviewSaveError?
         var savedReview: SavedReview?
         @Shared(.reviews) var reviews
+        @Shared(.reviewFeedRevision) var reviewFeedRevision
 
         init(game: CatalogGame) {
             self.game = game
@@ -31,19 +32,19 @@ struct ReviewEditorFeature {
 
         var trimmedText: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+        // 별표 치환으로 길어진 저장본도 다시 열어 수정할 수 있다.
+        var textLimit: Int { max(ReviewEditorFeature.maximumTextLength, reviews[id: game.no]?.text.count ?? 0) }
+        var authorNameLimit: Int { max(ReviewEditorFeature.maximumAuthorLength, reviews[id: game.no]?.authorName?.count ?? 0) }
+
         var canSubmit: Bool {
             !isSubmitting && savedReview == nil
                 && (1...5).contains(stars)
-                && text.count <= ReviewEditorFeature.maximumTextLength
+                && text.count <= textLimit
+                && authorName.count <= authorNameLimit
                 && !trimmedText.isEmpty
                 && trimmedText.utf8.count <= 4096
                 && authorName.utf8.count <= 1024
         }
-    }
-
-    nonisolated struct SavedReview: Equatable, Sendable {
-        let review: Review
-        let receipt: ReviewSaveReceipt
     }
 
     enum Action: BindableAction {
@@ -75,16 +76,16 @@ struct ReviewEditorFeature {
         BindingReducer()
             .onChange(of: \.text) { _, text in
                 Reduce { state, _ in
-                    if text.count > Self.maximumTextLength {
-                        state.text = String(text.prefix(Self.maximumTextLength))
+                    if text.count > state.textLimit {
+                        state.text = String(text.prefix(state.textLimit))
                     }
                     return .none
                 }
             }
             .onChange(of: \.authorName) { _, authorName in
                 Reduce { state, _ in
-                    if authorName.count > Self.maximumAuthorLength {
-                        state.authorName = String(authorName.prefix(Self.maximumAuthorLength))
+                    if authorName.count > state.authorNameLimit {
+                        state.authorName = String(authorName.prefix(state.authorNameLimit))
                     }
                     return .none
                 }
@@ -116,8 +117,8 @@ struct ReviewEditorFeature {
                 return .merge(
                     .run { send in
                         do {
-                            let receipt = try await reviewClient.publish(review)
-                            await send(.publishSucceeded(SavedReview(review: review, receipt: receipt)))
+                            let saved = try await reviewClient.publish(review)
+                            await send(.publishSucceeded(saved))
                         } catch is CancellationError {
                             return
                         } catch {
@@ -145,6 +146,7 @@ struct ReviewEditorFeature {
                     $0[id: localReview.id] = localReview
                 }
                 state.savedReview = saved
+                state.$reviewFeedRevision.withLock { $0 += 1 }
                 return .cancel(id: CancelID.submissionNotice)
 
             case let .publishFailed(error):

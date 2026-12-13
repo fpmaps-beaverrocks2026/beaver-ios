@@ -37,10 +37,11 @@ private struct BoothReviewListView: View {
 private struct ReviewListView: View {
     let store: StoreOf<ReviewListFeature>
     var onScan: (() -> Void)? = nil
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
-            if store.reviews.isEmpty {
+            if store.visibleReviews.isEmpty {
                 emptyState
             } else {
                 reviewList
@@ -50,6 +51,11 @@ private struct ReviewListView: View {
         .background(BeaverUI.ColorToken.neutralDark)
         .navigationTitle(store.game?.titleKo ?? "부스 평론")
         .onAppear { store.send(.refresh) }
+        .onChange(of: store.revision) { _, _ in store.send(.refresh) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.send(.refresh) }
+        }
+        .modifier(ReviewModerationAlert(store: store))
     }
 
     @ViewBuilder
@@ -62,6 +68,12 @@ private struct ReviewListView: View {
             }
         } else if store.isLoading || !store.didLoad {
             ProgressView("평론 불러오는 중")
+        } else if store.nextCursor != nil {
+            ContentUnavailableView {
+                Label("표시할 평론이 없어요", systemImage: "pencil.tip")
+            } actions: {
+                Button("평론 더 보기") { store.send(.loadMore) }
+            }
         } else {
             ContentUnavailableView {
                 Label("아직 남긴 평론이 없어요", systemImage: "pencil.tip")
@@ -78,18 +90,21 @@ private struct ReviewListView: View {
     private var reviewList: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
-                ForEach(store.reviews) { published in
+                ForEach(store.visibleReviews) { published in
                     let review = published.review
+                    let author = ReviewContentFilter.maskProfanity(in: review.displayAuthor)
                     VStack(alignment: .leading, spacing: 8) {
-                        if store.game == nil {
-                            boothTitle(for: review.gameNo)
+                        HStack {
+                            if store.game == nil { boothTitle(for: review.gameNo) }
+                            Spacer()
+                            ReviewModerationMenu(review: published, store: store)
                         }
                         ReviewPreviewCardView(
                             score: review.score,
                             grade: review.grade,
                             text: review.text,
                             tags: review.tags,
-                            byline: "\(review.displayAuthor) · \(review.date.formatted(.relative(presentation: .named)))"
+                            byline: "\(author) · \(review.date.formatted(.relative(presentation: .named)))"
                         )
                     }
                 }
