@@ -3,7 +3,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { hasObjectionableContent } from "./content.js";
 
 const [command, value] = process.argv.slice(2);
-const reviewIDPattern = /^[\w-]{1,128}_\d{1,16}$/u;
+const reviewIDPattern = /^(?:[\w-]{1,128}_\d{1,16}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/u;
 const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT;
 if (!projectId || (!["list", "audit", "block"].includes(command)
     && (!["dismiss", "hide", "release"].includes(command) || !reviewIDPattern.test(value ?? "")))

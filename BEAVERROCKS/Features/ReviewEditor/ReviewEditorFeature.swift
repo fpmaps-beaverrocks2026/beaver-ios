@@ -18,7 +18,6 @@ struct ReviewEditorFeature {
         var submissionError: ReviewSaveError?
         var savedReview: SavedReview?
         @Shared(.reviews) var reviews
-        @Shared(.reviewFeedRevision) var reviewFeedRevision
 
         init(game: CatalogGame) {
             self.game = game
@@ -140,13 +139,7 @@ struct ReviewEditorFeature {
             case let .publishSucceeded(saved):
                 state.isSubmitting = false
                 state.isTakingLonger = false
-                state.$reviews.withLock {
-                    var localReview = saved.review
-                    localReview.saveReceipt = saved.receipt
-                    $0[id: localReview.id] = localReview
-                }
                 state.savedReview = saved
-                state.$reviewFeedRevision.withLock { $0 += 1 }
                 return .cancel(id: CancelID.submissionNotice)
 
             case let .publishFailed(error):

@@ -35,15 +35,11 @@ struct ReviewSettingsView: View {
                     }
                 }
 
-                if store.hasAccount || store.deletionPending {
-                    Section {
-                        if store.isDeleting {
-                            ProgressView("익명 계정과 평론을 삭제하고 있어요")
-                        } else {
-                            Button("익명 계정 및 평론 삭제", role: .destructive) { confirmsDeletion = true }
-                        }
-                    } footer: {
-                        Text("평론을 등록할 때 생성된 익명 계정과 작성한 평론을 영구 삭제합니다.")
+                Section {
+                    if store.isDeleting {
+                        ProgressView("내 평론을 삭제하고 있어요")
+                    } else {
+                        Button("내 평론 모두 삭제", role: .destructive) { confirmsDeletion = true }
                     }
                 }
             }
@@ -55,18 +51,17 @@ struct ReviewSettingsView: View {
                 }
             }
             .confirmationDialog(
-                "익명 계정과 평론을 삭제할까요?",
+                "내 평론을 모두 삭제할까요?",
                 isPresented: $confirmsDeletion,
                 titleVisibility: .visible
             ) {
                 Button("삭제", role: .destructive) { store.send(.deleteConfirmed) }
                 Button("취소", role: .cancel) {}
             } message: {
-                Text("작성한 평론이 앱과 행사 모니터에서 삭제되며 복구할 수 없어요.")
+                Text("이 기기에서 관리하는 평론이 앱과 행사 모니터에서 삭제돼요. 삭제한 평론은 복구할 수 없어요.")
             }
             .alert($store.scope(state: \.notice, action: \.notice))
         }
         .interactiveDismissDisabled(store.isDeleting)
-        .task { await store.send(.appeared).finish() }
     }
 }

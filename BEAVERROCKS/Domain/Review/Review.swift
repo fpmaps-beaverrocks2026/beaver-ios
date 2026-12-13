@@ -28,7 +28,34 @@ nonisolated struct Review: Codable, Equatable, Identifiable, Sendable {
 /// Firestore가 저장 트랜잭션에 응답했다는 기기 내 기록.
 nonisolated struct ReviewSaveReceipt: Codable, Equatable, Sendable {
     let projectID: String
-    let documentPath: String
+    let reviewID: String
+
+    var documentPath: String { "boothReviews/\(reviewID)" }
+
+    init(projectID: String, reviewID: String) {
+        self.projectID = projectID
+        self.reviewID = reviewID
+    }
+
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        projectID = try values.decode(String.self, forKey: .projectID)
+        if let id = try values.decodeIfPresent(String.self, forKey: .reviewID) {
+            reviewID = id
+        } else {
+            let legacy = try decoder.container(keyedBy: LegacyCodingKeys.self)
+            let path = try legacy.decode(String.self, forKey: .documentPath)
+            let prefix = "boothReviews/"
+            guard path.hasPrefix(prefix), path.count > prefix.count else {
+                throw DecodingError.dataCorruptedError(forKey: .documentPath, in: legacy,
+                                                       debugDescription: "Expected a boothReviews document path.")
+            }
+            reviewID = String(path.dropFirst(prefix.count))
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey { case projectID, reviewID }
+    private enum LegacyCodingKeys: String, CodingKey { case documentPath }
 }
 
 /// 서버가 저장한 평론과 해당 문서의 영수증.

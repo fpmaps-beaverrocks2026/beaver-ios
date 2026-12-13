@@ -31,9 +31,9 @@ struct ReviewListFeature {
         @Presents var notice: AlertState<Action.Notice>?
 
         func canDelete(_ review: Review) -> Bool {
-            if localReviews[id: review.id] == review { return true }
-            guard review.saveReceipt != nil else { return false }
-            return reviews.contains { $0.isMine && $0.review == review }
+            guard let local = localReviews[id: review.gameNo] else { return false }
+            if let receipt = review.saveReceipt { return local.saveReceipt == receipt }
+            return local == review
         }
 
         var visibleReviews: [PublishedReview] {
@@ -110,9 +110,9 @@ struct ReviewListFeature {
                 return .none
 
             case let .reportRequested(reviewID, reason):
-                guard !state.isReporting else { return .none }
+                guard !state.isReporting, let published = state.reviews[id: reviewID] else { return .none }
                 state.isReporting = true
-                let draft = ReviewReportDraft(reviewID: reviewID, reason: reason)
+                let draft = ReviewReportDraft(reviewID: reviewID, gameNo: published.review.gameNo, reason: reason)
                 return .run { send in
                     do {
                         try await reviewClient.report(draft)
@@ -172,21 +172,9 @@ struct ReviewListFeature {
             case let .notice(.presented(.confirmDelete(review))):
                 guard !state.isDeletingReview, state.canDelete(review) else { return .none }
                 state.isDeletingReview = true
-                let local = state.localReviews[id: review.id]
-                let matchesReceipt = review.saveReceipt != nil && local?.saveReceipt == review.saveReceipt
-                let localToRemove = local == review || matchesReceipt ? local : nil
-
-                return .run { [localReviews = state.$localReviews, revision = state.$revision] send in
+                return .run { send in
                     // A confirmed deletion can finish after leaving the screen.
-                    let deletion = Task {
-                        if review.saveReceipt != nil { try await reviewClient.deleteReview(review) }
-                        if let localToRemove {
-                            localReviews.withLock {
-                                if $0[id: review.id] == localToRemove { _ = $0.remove(id: review.id) }
-                            }
-                        }
-                        revision.withLock { $0 += 1 }
-                    }
+                    let deletion = Task { try await reviewClient.deleteReview(review) }
                     do {
                         try await deletion.value
                         await send(.deletionFinished(review, nil))
@@ -200,7 +188,7 @@ struct ReviewListFeature {
                 if let error {
                     let message = switch error {
                     case .configuration: "평론 삭제 서버에 연결할 수 없어요. 운영팀에 문의해 주세요."
-                    case .authentication, .permissionDenied: "평론을 등록한 계정을 확인할 수 없어요."
+                    case .permissionDenied: "이 평론을 삭제할 권한을 확인하지 못했어요."
                     default: "잠시 후 다시 시도해 주세요."
                     }
                     state.notice = AlertState {
