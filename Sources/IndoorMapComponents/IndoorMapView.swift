@@ -1,25 +1,48 @@
 import MapKit
 import SwiftUI
 
-/// 도면에 그릴 경로의 부스 공간과 표시 색.
+/// 도면에 그릴 통로 좌표, 부스 공간과 표시 색.
 public struct IndoorMapRoute: Equatable {
     public let startUnitID: UUID?
-    public let waypointUnitIDs: [UUID]
     public let destinationUnitID: UUID?
+    public let polyline: [IndoorMapCoordinate]?
     let startLabel: String
     let lineColor: UIColor
     let startColor: UIColor
     let destinationColor: UIColor
+    let startStrokeColor: UIColor
+    let destinationStrokeColor: UIColor
+    let pinTextColor: UIColor
+    let showsCurrentLocation: Bool
 
-    public init(startUnitID: UUID?, waypointUnitIDs: [UUID], destinationUnitID: UUID?,
-                startLabel: String, lineColor: UIColor, startColor: UIColor, destinationColor: UIColor) {
+    public init(startUnitID: UUID?, destinationUnitID: UUID?,
+                polyline: [IndoorMapCoordinate]? = nil,
+                startLabel: String, lineColor: UIColor, startColor: UIColor, destinationColor: UIColor,
+                startStrokeColor: UIColor? = nil, destinationStrokeColor: UIColor? = nil,
+                pinTextColor: UIColor = .white, showsCurrentLocation: Bool = false) {
         self.startUnitID = startUnitID
-        self.waypointUnitIDs = waypointUnitIDs
         self.destinationUnitID = destinationUnitID
+        self.polyline = polyline
         self.startLabel = startLabel
         self.lineColor = lineColor
         self.startColor = startColor
         self.destinationColor = destinationColor
+        self.startStrokeColor = startStrokeColor ?? startColor
+        self.destinationStrokeColor = destinationStrokeColor ?? destinationColor
+        self.pinTextColor = pinTextColor
+        self.showsCurrentLocation = showsCurrentLocation
+    }
+
+    func drawingPath(from start: IndoorMapCoordinate?, to destination: IndoorMapCoordinate?)
+        -> (points: [IndoorMapCoordinate], cameraGeometry: IndoorMapGeometry)? {
+        if let polyline, !polyline.isEmpty {
+            // 통로와 부스 중심의 핀이 모두 보이도록 화면을 맞춘다.
+            let cameraPoints = polyline + [start, destination].compactMap { $0 }
+            return (polyline, .lineString(cameraPoints))
+        }
+        guard let start, let destination else { return nil }
+        let points = [start, destination]
+        return (points, .lineString(points))
     }
 }
 
@@ -315,18 +338,25 @@ private struct MapSurface: UIViewRepresentable {
             if let start {
                 routePins.append(IndoorMapRoutePin(coordinate: start.clCoordinate,
                                                    label: route.startLabel,
-                                                   color: route.startColor))
+                                                   kind: route.showsCurrentLocation ? .currentLocation : .endpoint,
+                                                   fillColor: route.startColor,
+                                                   strokeColor: route.startStrokeColor,
+                                                   textColor: route.pinTextColor))
             }
             if let destination {
                 routePins.append(IndoorMapRoutePin(coordinate: destination.clCoordinate,
-                                                   label: "도착", color: route.destinationColor))
+                                                   label: "도착", kind: .endpoint,
+                                                   fillColor: route.destinationColor,
+                                                   strokeColor: route.destinationStrokeColor,
+                                                   textColor: route.pinTextColor))
             }
-            if let start, let destination {
-                let points = [start] + route.waypointUnitIDs.compactMap(center) + [destination]
-                let line = MKPolyline(coordinates: points.map(\.clCoordinate), count: points.count)
-                routeLine = line
-                routeGeometry = .lineString(points)
-                view.addOverlay(line, level: .aboveLabels)
+            if let path = route.drawingPath(from: start, to: destination) {
+                routeGeometry = path.cameraGeometry
+                if path.points.count >= 2 {
+                    let line = MKPolyline(coordinates: path.points.map(\.clCoordinate), count: path.points.count)
+                    routeLine = line
+                    view.addOverlay(line, level: .aboveLabels)
+                }
             }
             view.addAnnotations(routePins)
         }

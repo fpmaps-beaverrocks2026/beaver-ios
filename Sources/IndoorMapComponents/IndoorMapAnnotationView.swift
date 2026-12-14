@@ -134,20 +134,41 @@ final class IndoorMapAnnotationView: MKAnnotationView {
 }
 
 final class IndoorMapRoutePin: NSObject, MKAnnotation {
+    enum Kind {
+        case endpoint, currentLocation
+
+        var size: CGSize {
+            switch self {
+            case .endpoint: CGSize(width: 22.98, height: 30.64)
+            case .currentLocation: CGSize(width: 31.02, height: 41.36)
+            }
+        }
+    }
+
     let coordinate: CLLocationCoordinate2D
     let label: String
-    let color: UIColor
+    let kind: Kind
+    let fillColor: UIColor
+    let strokeColor: UIColor
+    let textColor: UIColor
 
-    init(coordinate: CLLocationCoordinate2D, label: String, color: UIColor) {
+    init(coordinate: CLLocationCoordinate2D, label: String, kind: Kind,
+         fillColor: UIColor, strokeColor: UIColor, textColor: UIColor) {
         self.coordinate = coordinate
         self.label = label
-        self.color = color
+        self.kind = kind
+        self.fillColor = fillColor
+        self.strokeColor = strokeColor
+        self.textColor = textColor
     }
 }
 
 @MainActor
 final class IndoorMapRoutePinView: MKAnnotationView {
     static let reuseID = "indoor-map-route-pin"
+    private static let strokeWidth: CGFloat = 1.2925
+    private static let labelFont = UIFont(name: "Pretendard-Medium", size: 10.34)
+        ?? .systemFont(ofSize: 10.34, weight: .medium)
     private let label = UILabel()
 
     override init(annotation: (any MKAnnotation)?, reuseIdentifier: String?) {
@@ -156,9 +177,6 @@ final class IndoorMapRoutePinView: MKAnnotationView {
         isAccessibilityElement = true
         displayPriority = .required
         zPriority = .max
-        label.textAlignment = .center
-        label.textColor = .white
-        label.font = UIFont(name: "Pretendard-Medium", size: 10) ?? .systemFont(ofSize: 10, weight: .medium)
         addSubview(label)
     }
 
@@ -166,20 +184,34 @@ final class IndoorMapRoutePinView: MKAnnotationView {
 
     func configure(_ pin: IndoorMapRoutePin) {
         annotation = pin
-        let diameter: CGFloat = 30
-        let size = CGSize(width: diameter, height: diameter + 8)
-        image = UIGraphicsImageRenderer(size: size).image { _ in
-            pin.color.setFill()
-            let path = UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: diameter, height: diameter))
-            path.move(to: CGPoint(x: 3, y: diameter * 0.76))
-            path.addLine(to: CGPoint(x: diameter / 2, y: size.height))
-            path.addLine(to: CGPoint(x: diameter - 3, y: diameter * 0.76))
-            path.close()
+        let size = pin.kind.size
+        let format = UIGraphicsImageRendererFormat.preferred()
+        if traitCollection.displayScale > 0 { format.scale = traitCollection.displayScale }
+        let canvas = CGRect(x: 0, y: 0,
+                            width: ceil(size.width * format.scale) / format.scale,
+                            height: ceil(size.height * format.scale) / format.scale)
+        // Figma의 윤곽 여백은 중앙 정렬한 테두리의 반 두께보다 넓다.
+        let inset = size.width / 24
+        let outline = CGRect(x: canvas.midX - size.width / 2, y: canvas.midY - size.height / 2,
+                             width: size.width, height: size.height).insetBy(dx: inset, dy: inset)
+        image = UIGraphicsImageRenderer(size: canvas.size, format: format).image { _ in
+            let path = UIBezierPath(cgPath: IndoorMapPinShape.cgPath(in: outline))
+            pin.fillColor.setFill()
             path.fill()
+            pin.strokeColor.setStroke()
+            path.lineWidth = Self.strokeWidth
+            path.lineJoinStyle = .round
+            path.stroke()
         }
-        centerOffset = CGPoint(x: 0, y: -size.height / 2)
-        label.frame = CGRect(x: 0, y: 0, width: diameter, height: diameter)
-        label.text = pin.label
+        let tipY = outline.maxY + Self.strokeWidth / 2
+        centerOffset = CGPoint(x: 0, y: canvas.midY - tipY)
+        label.frame = CGRect(origin: outline.origin, size: CGSize(width: outline.width, height: outline.width))
+        label.attributedText = NSAttributedString(string: pin.label, attributes: [
+            .font: Self.labelFont,
+            .foregroundColor: pin.textColor,
+            .kern: -0.2068,
+        ])
+        label.textAlignment = .center
         accessibilityLabel = pin.label
     }
 }

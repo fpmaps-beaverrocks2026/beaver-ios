@@ -61,14 +61,19 @@ struct RouteView: View {
 
     private var mapRoute: IndoorMapRoute? {
         guard let start = store.start else { return nil }
+        let showsCurrentLocation = store.phase != .guiding
         return IndoorMapRoute(
             startUnitID: start.mapUnitID,
-            waypointUnitIDs: store.mapWaypointUnitIDs,
             destinationUnitID: store.destination?.mapUnitID,
-            startLabel: store.phase == .guiding ? "출발" : "현재",
+            polyline: store.routeCoordinates,
+            startLabel: showsCurrentLocation ? "현재" : "출발",
             lineColor: UIColor(BeaverUI.ColorToken.primaryLight),
             startColor: UIColor(BeaverUI.ColorToken.Pin.startBackgroundFill),
-            destinationColor: UIColor(BeaverUI.ColorToken.Pin.endBackgroundFill)
+            destinationColor: UIColor(BeaverUI.ColorToken.Pin.endBackgroundFill),
+            startStrokeColor: UIColor(BeaverUI.ColorToken.Pin.startStroke),
+            destinationStrokeColor: UIColor(BeaverUI.ColorToken.Pin.endStroke),
+            pinTextColor: UIColor(BeaverUI.ColorToken.Pin.text),
+            showsCurrentLocation: showsCurrentLocation
         )
     }
 
@@ -106,13 +111,6 @@ struct RouteView: View {
                 }
                 .accessibilityElement(children: .combine)
                 MapHallChip(title: startHall.map { "현재 위치 • \($0.rawValue)전시관" } ?? "현재 위치")
-                    .contextMenu {
-                        Picker("추천 방향", selection: $store.direction) {
-                            ForEach(BoothRoute.Direction.allCases, id: \.self) { direction in
-                                Text(direction.title).tag(direction)
-                            }
-                        }
-                    }
             }
             .padding(.top, BeaverUI.Spacing._24)
         case .locating:
@@ -221,7 +219,6 @@ struct RouteView: View {
         .scrollIndicators(.hidden)
         .scrollTargetBehavior(.viewAligned)
         .frame(height: 120)
-        .id(store.direction)
         .transition(.swapFade)
     }
 }

@@ -1,11 +1,12 @@
 import ComposableArchitecture
 import Foundation
+import IndoorMapComponents
 
 /// 길안내 (Hi-Fi 「부스 길찾기 제공」 · 「길찾기_촬영」 · 「다음 탐색 리스트 제공」).
 ///
 /// - 지도 시트나 부스 상세에서 찾아가기를 누르면 먼저 출발 위치를 정한다. 기본은 카메라로 지금 계신 부스 간판을 찍는 것이고,
 ///   로비처럼 부스가 없는 곳을 위해 「직접 고를래요」로 목록에서 고를 수도 있다. 출발이 정해지면 길을 안내한다.
-/// - 출발과 도착이 같으면 그 부스에서 가까운 부스를 시계 · 반시계 방향 순서로 추천한다.
+/// - 출발과 도착이 같으면 같은 전시관에서 흐름 경로 비용이 낮은 부스를 추천한다.
 ///   하나를 고르면 그 부스로 길을 안내한다.
 /// - 「부스에 도착했어요!」를 누르면 방문으로 기록하고, 부모가 그 부스 상세(내 평론)를 연다.
 @Reducer
@@ -26,8 +27,10 @@ struct RouteFeature {
         var start: CatalogGame?
         /// 도착 부스. 추천에서 고르기 전이면 nil.
         var destination: CatalogGame?
-        /// 추천 방향.
-        var direction = BoothRoute.Direction.clockwise
+        /// 출발과 도착이 모두 정해졌을 때의 탐색 결과.
+        var routing: BoothRoutingResult?
+        /// 흐름 비용 순으로 정렬한 근처 부스. 방문한 부스는 뒤에 둔다.
+        var recommendations: [CatalogGame] = []
         /// 출발 위치를 찍는 카메라.
         @Presents var locate: ScanFeature.State?
         /// 「직접 고를래요」 목록이 떠 있는지.
@@ -43,7 +46,9 @@ struct RouteFeature {
 
         /// 출발 부스로 시작한다. 가까운 부스를 추천한다.
         init(start: CatalogGame) {
+            @Dependency(\.boothRoutingClient) var boothRouting
             self.start = start
+            setRecommendations(boothRouting.nearbyBooths(start))
         }
 
         var phase: Phase {
@@ -51,42 +56,16 @@ struct RouteFeature {
             return destination == nil ? .nearby : .guiding
         }
 
-        /// 안내 중인 경로.
-        var path: BoothRoute.Path? {
-            guard let start, let destination else { return nil }
-            return BoothRoute.path(from: start.no, to: destination.no, boothNumbers: Self.boothNumbers)
+        var routeCoordinates: [IndoorMapCoordinate]? {
+            guard case let .graph(coordinates, _) = routing else { return nil }
+            return coordinates
         }
 
-        /// 지나가는 부스 (가는 순서).
-        var passingGames: [CatalogGame] {
-            (path?.passing ?? []).compactMap { Catalog.bundled.games.booth($0) }
-        }
-
-        /// 경유 순서를 전시관별로 적용해 지도에서 홀 사이를 한 번만 건넌다.
-        var mapWaypointUnitIDs: [UUID] {
-            let passing = passingGames
-            guard let startHall = start?.eventBooth?.hall,
-                  let destinationHall = destination?.eventBooth?.hall else {
-                return passing.compactMap(\.mapUnitID)
-            }
-            let halls = startHall == destinationHall ? [startHall] : [startHall, destinationHall]
-            return halls.flatMap { hall in
-                passing.filter { $0.eventBooth?.hall == hall }.compactMap(\.mapUnitID)
-            }
-        }
-
-        /// 출발에서 고른 방향으로 만나는 부스 추천. 아직 안 간 부스를 먼저, 간 부스는 뒤에 둔다.
-        var recommendations: [CatalogGame] {
-            guard let start else { return [] }
-            let ordered = BoothRoute.nextBooths(from: start.no, direction: direction,
-                                                boothNumbers: Self.boothNumbers, limit: Self.boothNumbers.count)
-            let games = ordered.compactMap { Catalog.bundled.games.booth($0) }
+        fileprivate mutating func setRecommendations(_ games: [CatalogGame]) {
             let fresh = games.filter { !visitLog.isVisited($0) }
             let visited = games.filter { visitLog.isVisited($0) }
-            return Array((fresh + visited).prefix(10))
+            recommendations = Array((fresh + visited).prefix(10))
         }
-
-        static let boothNumbers = Catalog.bundled.games.map(\.no)
     }
 
     enum Action: BindableAction {
@@ -116,6 +95,7 @@ struct RouteFeature {
     }
 
     @Dependency(\.date.now) var now
+    @Dependency(\.boothRoutingClient) var boothRouting
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -154,6 +134,7 @@ struct RouteFeature {
 
             case let .recommendationTapped(game):
                 state.destination = game
+                updateRouting(in: &state)
                 return .none
 
             case .arrivedButtonTapped:
@@ -179,5 +160,15 @@ struct RouteFeature {
         state.locate = nil
         state.start = game
         if state.destination == game { state.destination = nil }
+        state.setRecommendations(state.destination == nil ? boothRouting.nearbyBooths(game) : [])
+        updateRouting(in: &state)
+    }
+
+    private func updateRouting(in state: inout State) {
+        guard let start = state.start, let destination = state.destination else {
+            state.routing = nil
+            return
+        }
+        state.routing = boothRouting.route(start, destination)
     }
 }

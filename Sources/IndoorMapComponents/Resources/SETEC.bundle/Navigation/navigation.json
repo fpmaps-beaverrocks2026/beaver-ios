@@ -1,0 +1,53 @@
+{
+  "edge_groups" : [
+    {
+      "id" : "355bb272-4ede-46b7-9b10-86a8e5b52532",
+      "name" : "상하"
+    },
+    {
+      "id" : "e6f3c249-31b1-402a-bea8-b9549610776b",
+      "name" : "좌우"
+    },
+    {
+      "id" : "15e4a976-8084-4e04-b7a6-b183b694a347",
+      "name" : "x=y"
+    },
+    {
+      "id" : "a84496a6-4111-4636-9af6-5b0813fb2ef0",
+      "name" : "x=-y"
+    }
+  ],
+  "feature_links_file" : "navigation-feature-links.json",
+  "feature_links_sha256" : "0345b671f077b2eb7830ace783c62863f6ef4ab09c8ff06b509ab7083ad354e8",
+  "kind" : "navigation-only",
+  "layout_version" : "layout-1",
+  "levels" : [
+    {
+      "id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "name" : "1층",
+      "ordinal" : 0,
+      "short_name" : null
+    }
+  ],
+  "node_groups" : [
+    {
+      "id" : "5f30cbb3-7357-4744-8284-c7e3db16e38e",
+      "name" : "좌우"
+    },
+    {
+      "id" : "67d09f65-1aab-465c-8dbf-bcc92496f92d",
+      "name" : "x=-y"
+    },
+    {
+      "id" : "b4e933c6-81f4-4ba5-9ef6-eda7e544514c",
+      "name" : "상하"
+    },
+    {
+      "id" : "fedc7a65-c230-4371-96db-461740af715d",
+      "name" : "x=y"
+    }
+  ],
+  "routing_file" : "routing-graph.geojson",
+  "routing_sha256" : "380e858901e603e3f10e0c98130b3798c7e7a3a62cba41b7e2bb4684d8fe3e13",
+  "schema_version" : 1
+}
