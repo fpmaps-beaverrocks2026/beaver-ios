@@ -272,6 +272,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Firebase/ReviewAppInfo.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "BeaverMaps 2026";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
 				INFOPLIST_KEY_NSCameraUsageDescription = "부스 간판의 게임 이름을 읽기 위해 카메라를 사용합니다.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "부스 이름을 말로 검색할 때 마이크를 사용해요.";
@@ -311,6 +312,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Firebase/ReviewAppInfo.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "BeaverMaps 2026";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
 				INFOPLIST_KEY_NSCameraUsageDescription = "부스 간판의 게임 이름을 읽기 위해 카메라를 사용합니다.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "부스 이름을 말로 검색할 때 마이크를 사용해요.";
