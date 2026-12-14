@@ -1,6 +1,7 @@
 import BeaverDesignSystem
 import ComposableArchitecture
 import SwiftUI
+import UIKit
 
 /// 탭 세 개(지도 · 평론 · 나의 기록)와 오른쪽에 따로 떨어진 카메라(간판 스캔) 버튼을 담는 최상위 화면.
 struct RootView: View {
@@ -22,8 +23,10 @@ struct RootView: View {
                     }
                 )
             }
-            Tab("나의 기록", systemImage: "quote.bubble.fill", value: AppFeature.Tab.records) {
+            Tab(value: AppFeature.Tab.records) {
                 MyRecordsView(store: store.scope(state: \.records, action: \.records))
+            } label: {
+                Label { Text("나의 기록") } icon: { Image(uiImage: Self.recordsTabIcon) }
             }
             Tab("카메라", systemImage: "camera.fill", value: AppFeature.Tab.scan, role: Self.cameraTabRole) {
                 ScanView(store: store.scope(state: \.scan, action: \.scan))
@@ -33,6 +36,20 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .tint(BeaverUI.ColorToken.primaryLight)
     }
+
+    /// 따옴표와 밑줄을 뚫은 문서 아이콘. 색은 시스템 탭 바가 입힌다.
+    private static let recordsTabIcon: UIImage = {
+        let size = CGSize(width: 20, height: 25)
+        let quotes = UIImage(systemName: "quote.opening", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11))
+        return UIGraphicsImageRenderer(size: size).image { context in
+            UIColor.white.setFill()
+            UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 4).fill()
+            quotes?.draw(in: CGRect(x: 4, y: 4, width: 12, height: 7), blendMode: .destinationOut, alpha: 1)
+            context.cgContext.setBlendMode(.clear)
+            UIBezierPath(roundedRect: CGRect(x: 5, y: 14, width: 10, height: 1.5), cornerRadius: 0.75).fill()
+            UIBezierPath(roundedRect: CGRect(x: 5, y: 18, width: 6, height: 1.5), cornerRadius: 0.75).fill()
+        }.withRenderingMode(.alwaysTemplate)
+    }()
 
     /// 탭 바와 떨어진 오른쪽 원형 버튼으로 그리는 기본 탭 역할.
     /// iOS 27부터는 주요 동작용 `.prominent`를 쓰고, iOS 26에서는 같은 자리에 그려지는 `.search`를 쓴다.
