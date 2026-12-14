@@ -17,7 +17,7 @@ struct SearchFeatureTests {
             $0.query = game.titleKo
         }
         #expect(store.state.phase == .suggestions)
-        #expect(store.state.suggestions.first == game.titleKo)
+        #expect(store.state.suggestions.first == game)
 
         await store.send(.submitted) {
             $0.submittedQuery = game.titleKo

@@ -39,7 +39,8 @@ struct SearchView: View {
                 .font(.system(size: 17, weight: .regular))
                 .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
                 .accessibilityHidden(true)
-            TextField("가고싶은 부스를 입력하세요", text: $store.query)
+            TextField("부스 검색", text: $store.query,
+                      prompt: Text("가고싶은 부스를 입력하세요").foregroundStyle(BeaverUI.ColorToken.Text.primary))
                 .beaverTypography(.body1.size(17).weight(.regular))
                 .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                 .submitLabel(.search)
@@ -101,12 +102,12 @@ struct SearchView: View {
         } else {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(items, id: \.self) { term in
+                    ForEach(items) { game in
                         Button {
-                            store.send(.suggestionTapped(term))
+                            store.send(.suggestionTapped(game))
                         } label: {
-                            Text(term)
-                                .beaverTypography(.caption1)
+                            Text(game.titleKo)
+                                .beaverTypography(.body2.weight(.regular))
                                 .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                                 .lineLimit(1)
                                 .frame(maxWidth: .infinity, minHeight: 35, alignment: .leading)
@@ -116,7 +117,7 @@ struct SearchView: View {
                         .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
                     }
                 }
-                .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.horizontal, BeaverUI.Spacing._16 + BeaverUI.Spacing._4)
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.immediately)
@@ -135,34 +136,33 @@ struct SearchView: View {
             }
             .padding(.horizontal, BeaverUI.Spacing._16)
 
-            if store.matchedGames.isEmpty {
-                NoResultView(query: store.trimmedQuery)
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
-                        Text("총 \(games.count)개")
-                            .beaverTypography(.caption1)
-                            .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                            .contentTransition(.numericText(value: Double(games.count)))
-                        ForEach(games) { game in
-                            Button {
-                                store.send(.resultTapped(game))
-                            } label: {
-                                SearchResultCard(game: game)
-                            }
-                            // 넓은 카드는 조금만 줄인다.
-                            .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
-                            .accessibilityHint("부스 정보를 엽니다")
-                        }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
+                    Text("총 \(games.count)개")
+                        .beaverTypography(.caption1)
+                        .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                        .contentTransition(.numericText(value: Double(games.count)))
+                    if games.isEmpty {
+                        NoResultView(query: store.trimmedQuery)
                     }
-                    .padding(.horizontal, BeaverUI.Spacing._16)
-                    .padding(.bottom, BeaverUI.Spacing._24)
+                    ForEach(games) { game in
+                        Button {
+                            store.send(.resultTapped(game))
+                        } label: {
+                            SearchResultCard(game: game)
+                        }
+                        // 넓은 카드는 조금만 줄인다.
+                        .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
+                        .accessibilityHint("부스 정보를 엽니다")
+                    }
                 }
-                .scrollIndicators(.hidden)
-                .scrollDismissesKeyboard(.immediately)
-                .id(ResultIdentity(filter: store.genreFilter, sort: store.sort))
-                .transition(.swapFade)
+                .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.bottom, BeaverUI.Spacing._24)
             }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.immediately)
+            .id(ResultIdentity(filter: store.genreFilter, sort: store.sort))
+            .transition(.swapFade)
         }
     }
 
@@ -230,12 +230,7 @@ struct SearchResultCard: View {
     var body: some View {
         GameArtBackgroundView(art: game.art)
             .frame(height: 120)
-            .overlay {
-                // Hi-Fi: 왼쪽 70%에서 42% 지점까지 30%로 옅어지는 검은 그라데이션.
-                LinearGradient(stops: [.init(color: .black.opacity(0.7), location: 0),
-                                       .init(color: .black.opacity(0.3), location: 0.42)],
-                               startPoint: .leading, endPoint: .trailing)
-            }
+            .overlay { BoothBannerMetrics.imageScrim }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(game.titleKo)
@@ -243,7 +238,7 @@ struct SearchResultCard: View {
                         .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text(game.bannerSubtitle)
+                    Text(game.cardLocationSummary)
                         .beaverTypography(.caption1)
                         .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
                         .lineLimit(1)

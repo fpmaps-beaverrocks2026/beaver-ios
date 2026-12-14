@@ -4,8 +4,8 @@ import Foundation
 /// 지도 홈의 검색 화면.
 ///
 /// - 검색어가 비어 있으면 최근 검색어를 보여준다. 누르면 그 검색어로 찾고, ✕로 하나씩 지운다.
-/// - 입력하는 동안에는 추천 검색어(게임 제목 · 팀 이름 · 장르)를 보여준다.
-/// - 키보드의 「검색」이나 추천 · 최근 검색어를 누르면 결과 카드를 보여주고 최근 검색어에 남긴다.
+/// - 입력하는 동안에는 일치하는 부스를 보여준다. 후보를 누르면 해당 부스 상세를 바로 연다.
+/// - 키보드의 「검색」이나 최근 검색어를 누르면 결과 카드를 보여주고 최근 검색어에 남긴다.
 ///   결과는 장르 칩으로 거르고 정렬 버튼으로 순서를 바꾼다.
 /// - 결과 카드를 누르면 부모가 부스 상세를 연다. 상세에서 돌아오면 검색 결과가 그대로 있다.
 @Reducer
@@ -55,9 +55,9 @@ struct SearchFeature {
             return submittedQuery == trimmedQuery ? .results : .suggestions
         }
 
-        /// 입력 중 추천 검색어.
-        var suggestions: [String] {
-            BoothSearch.suggestions(for: query, in: Catalog.bundled.games)
+        /// 입력 중 보여주는 부스 후보.
+        var suggestions: [CatalogGame] {
+            Array(BoothSearch.games(matching: query, in: Catalog.bundled.games).prefix(8))
         }
 
         /// 검색어에 맞는 부스 (필터 전, 관련도 순).
@@ -93,7 +93,7 @@ struct SearchFeature {
         /// 키보드의 「검색」.
         case submitted
         /// 추천 검색어를 눌렀을 때.
-        case suggestionTapped(String)
+        case suggestionTapped(CatalogGame)
         /// 최근 검색어를 눌렀을 때.
         case recentTapped(String)
         /// 최근 검색어의 ✕.
@@ -124,9 +124,14 @@ struct SearchFeature {
                 search(state.trimmedQuery, in: &state)
                 return .none
 
-            case let .suggestionTapped(term), let .recentTapped(term):
+            case let .recentTapped(term):
                 search(term, in: &state)
                 return .none
+
+            case let .suggestionTapped(game):
+                state.isFocused = false
+                remember(game.titleKo, in: &state)
+                return .send(.delegate(.openBooth(game)))
 
             case let .recentRemoved(term):
                 state.$recentSearches.withLock { $0.removeAll { $0 == term } }
@@ -159,6 +164,10 @@ struct SearchFeature {
         state.isFocused = false
         state.genreFilter = .all
         state.sort = .relevance
-        state.$recentSearches.withLock { $0 = RecentSearches.adding(trimmed, to: $0) }
+        remember(trimmed, in: &state)
+    }
+
+    private func remember(_ term: String, in state: inout State) {
+        state.$recentSearches.withLock { $0 = RecentSearches.adding(term, to: $0) }
     }
 }
