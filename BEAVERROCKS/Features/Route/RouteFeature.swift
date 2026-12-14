@@ -63,6 +63,19 @@ struct RouteFeature {
             (path?.passing ?? []).compactMap { Catalog.bundled.games.booth($0) }
         }
 
+        /// 경유 순서를 전시관별로 적용해 지도에서 홀 사이를 한 번만 건넌다.
+        var mapWaypointUnitIDs: [UUID] {
+            let passing = passingGames
+            guard let startHall = start?.eventBooth?.hall,
+                  let destinationHall = destination?.eventBooth?.hall else {
+                return passing.compactMap(\.mapUnitID)
+            }
+            let halls = startHall == destinationHall ? [startHall] : [startHall, destinationHall]
+            return halls.flatMap { hall in
+                passing.filter { $0.eventBooth?.hall == hall }.compactMap(\.mapUnitID)
+            }
+        }
+
         /// 출발에서 고른 방향으로 만나는 부스 추천. 아직 안 간 부스를 먼저, 간 부스는 뒤에 둔다.
         var recommendations: [CatalogGame] {
             guard let start else { return [] }

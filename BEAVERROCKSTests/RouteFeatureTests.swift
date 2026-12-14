@@ -25,6 +25,17 @@ struct RouteFeatureTests {
         #expect(store.state.passingGames.map(\.no) == Array(start.no + 1 ..< destination.no))
     }
 
+    @Test func 같은_전시관_안내에는_다른_전시관의_경유_부스를_그리지_않는다() throws {
+        let start = try #require(games.booth(7))
+        let destination = try #require(games.booth(13))
+        var state = RouteFeature.State(start: start)
+        state.destination = destination
+
+        #expect(state.path?.passing == [8, 9, 10, 11, 12])
+        let waypoints = [try #require(games.booth(8)?.mapUnitID), try #require(games.booth(12)?.mapUnitID)]
+        #expect(state.mapWaypointUnitIDs == waypoints)
+    }
+
     @Test func 직접_고르기로_출발을_정하고_출발이_도착과_같으면_추천으로_넘어간다() async {
         let destination = games[10]
         let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() }

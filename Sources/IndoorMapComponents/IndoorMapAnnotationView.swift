@@ -132,3 +132,54 @@ final class IndoorMapAnnotationView: MKAnnotationView {
         super.point(inside: point, with: event) || (!countBadge.isHidden && countBadge.frame.contains(point))
     }
 }
+
+final class IndoorMapRoutePin: NSObject, MKAnnotation {
+    let coordinate: CLLocationCoordinate2D
+    let label: String
+    let color: UIColor
+
+    init(coordinate: CLLocationCoordinate2D, label: String, color: UIColor) {
+        self.coordinate = coordinate
+        self.label = label
+        self.color = color
+    }
+}
+
+@MainActor
+final class IndoorMapRoutePinView: MKAnnotationView {
+    static let reuseID = "indoor-map-route-pin"
+    private let label = UILabel()
+
+    override init(annotation: (any MKAnnotation)?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        isEnabled = false
+        isAccessibilityElement = true
+        displayPriority = .required
+        zPriority = .max
+        label.textAlignment = .center
+        label.textColor = .white
+        label.font = UIFont(name: "Pretendard-Medium", size: 10) ?? .systemFont(ofSize: 10, weight: .medium)
+        addSubview(label)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func configure(_ pin: IndoorMapRoutePin) {
+        annotation = pin
+        let diameter: CGFloat = 30
+        let size = CGSize(width: diameter, height: diameter + 8)
+        image = UIGraphicsImageRenderer(size: size).image { _ in
+            pin.color.setFill()
+            let path = UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: diameter, height: diameter))
+            path.move(to: CGPoint(x: 3, y: diameter * 0.76))
+            path.addLine(to: CGPoint(x: diameter / 2, y: size.height))
+            path.addLine(to: CGPoint(x: diameter - 3, y: diameter * 0.76))
+            path.close()
+            path.fill()
+        }
+        centerOffset = CGPoint(x: 0, y: -size.height / 2)
+        label.frame = CGRect(x: 0, y: 0, width: diameter, height: diameter)
+        label.text = pin.label
+        accessibilityLabel = pin.label
+    }
+}

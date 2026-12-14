@@ -27,6 +27,7 @@ public struct SetecIndoorMapView: View {
     private let booths: [IndoorMapBooth]
     private let exhibitionHall: SetecExhibitionHall?
     private let hallZoomScale: Double
+    private let route: IndoorMapRoute?
     private let onMapLoaded: ((IndoorMap) -> Void)?
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
 
@@ -37,6 +38,7 @@ public struct SetecIndoorMapView: View {
     public init(viewportInsets: UIEdgeInsets = .zero, highlightedUnitID: UUID? = nil, focusTrigger: Int = 0,
                 zoomRequest: IndoorMapZoomRequest = .none, booths: [IndoorMapBooth] = [],
                 exhibitionHall: SetecExhibitionHall? = nil, hallZoomScale: Double = 1,
+                route: IndoorMapRoute? = nil,
                 onMapLoaded: ((IndoorMap) -> Void)? = nil, onSelectBooth: ((IndoorMapBooth) -> Void)? = nil) {
         self.viewportInsets = viewportInsets
         self.highlightedUnitID = highlightedUnitID
@@ -45,6 +47,7 @@ public struct SetecIndoorMapView: View {
         self.booths = booths
         self.exhibitionHall = exhibitionHall
         self.hallZoomScale = hallZoomScale
+        self.route = route
         self.onMapLoaded = onMapLoaded
         self.onSelectBooth = onSelectBooth
     }
@@ -66,6 +69,7 @@ public struct SetecIndoorMapView: View {
                     viewportUnitID: exhibitionHall?.unitID,
                     heading: exhibitionHall?.heading,
                     viewportZoomScale: hallZoomScale,
+                    route: route,
                     onSelectBooth: onSelectBooth
                 )
             case .failed(let message):
