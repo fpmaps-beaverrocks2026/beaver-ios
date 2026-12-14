@@ -20,13 +20,24 @@ struct ToastView: View {
 extension View {
     /// `message`가 있으면 아래쪽에 토스트를 띄운다.
     func toast(_ message: String?) -> some View {
-        overlay(alignment: .bottom) {
-            if let message {
-                ToastView(message: message)
-                    .padding(.bottom, 24)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+        modifier(ToastModifier(message: message))
+    }
+}
+
+/// 토스트는 아래에서 살짝 떠오르며 나타나고(관성 없는 알림이라 튀지 않는다), 사라질 때는 더 빨리 흐려진다.
+private struct ToastModifier: ViewModifier {
+    let message: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottom) {
+                if let message {
+                    ToastView(message: message)
+                        .padding(.bottom, 24)
+                        .transition(.arrive(from: .bottom, reduceMotion: reduceMotion))
+                }
             }
-        }
-        .animation(.snappy, value: message)
+            .motion(Motion.present, value: message)
     }
 }

@@ -35,7 +35,8 @@ struct GameListPanelView<Item, Trailing: View>: View {
                         .padding(.vertical, 10)
                         .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                // 목록 줄은 크기를 그대로 두고 누르는 순간 어두워지기만 한다.
+                .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
             }
         }
         .background(.white.opacity(0.07), in: .rect(cornerRadius: Theme.cardRadius))

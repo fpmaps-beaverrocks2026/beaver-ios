@@ -9,6 +9,7 @@ import SwiftUI
 /// 미리보기가 뷰파인더를 꽉 채우므로 그 정사각형은 뷰파인더 가운데에 놓인다.
 struct ScannerStageView: View {
     let store: StoreOf<ScanFeature>
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 뷰파인더 모서리. 화면을 꽉 채울 때는 0.
     var cornerRadius: CGFloat = Theme.viewfinderRadius
     /// 화면을 꽉 채울 때 상태 표시가 상태 바 · 내비게이션 바에 가리지 않게 띄울 여백.
@@ -34,7 +35,7 @@ struct ScannerStageView: View {
             }
         }
         .clipShape(.rect(cornerRadius: cornerRadius))
-        .animation(.snappy, value: isRecognized)
+        .motion(Motion.settle, value: isRecognized)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(caption))
     }
@@ -68,11 +69,12 @@ struct ScannerStageView: View {
                     if isRecognized {
                         VisitedCheckView(size: 22)
                             .offset(x: 11, y: -11)
-                            .transition(.scale.combined(with: .opacity))
+                            // 확정되면 체크가 작게 시작해 커진다. 동작 줄이기에서는 나타나기만 한다.
+                            .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
                     }
                 }
                 .position(x: rect.midX, y: rect.midY)
-                .transition(.scale(scale: 1.1).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .scale(scale: 1.1).combined(with: .opacity))
         }
         .allowsHitTesting(false)
     }

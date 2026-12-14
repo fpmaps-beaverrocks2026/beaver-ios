@@ -10,13 +10,14 @@ struct SegmentedToggle<Option: Hashable>: View {
     /// 고른 칸.
     @Binding var selection: Option
     @Namespace private var thumb
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(options, id: \.self) { option in
                 let isSelected = option == selection
                 Button {
-                    withAnimation(.snappy) { selection = option }
+                    withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { selection = option }
                 } label: {
                     Text(title(option))
                         .beaverTypography(.caption1.weight(.semibold), scaling: .fixed)

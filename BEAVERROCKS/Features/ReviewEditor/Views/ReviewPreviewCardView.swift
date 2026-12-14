@@ -50,7 +50,8 @@ struct ReviewPreviewCardView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(BeaverUI.ColorPrimitive.Grayscale._800, in: .rect(cornerRadius: Theme.cardRadius))
-        .animation(.snappy, value: grade)
+        // 등급이 바뀌면 점수 박스 색이 튀지 않고 바뀐다.
+        .motion(Motion.settle, value: grade)
         .accessibilityElement(children: .combine)
     }
 

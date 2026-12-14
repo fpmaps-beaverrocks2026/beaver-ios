@@ -24,7 +24,8 @@ struct StampProgressBarView: View {
             }
         }
         .frame(height: 8)
-        .animation(.smooth, value: filledSegments)
+        // 차오르는 막대라 스프링 대신 빠르게 시작해 천천히 멈추는 곡선.
+        .motion(Motion.fill, value: filledSegments)
         .accessibilityElement()
         .accessibilityLabel("스탬프 \(count)개, 전체 \(total)개")
     }

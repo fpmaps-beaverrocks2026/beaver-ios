@@ -7,6 +7,7 @@ import SwiftUI
 /// 출발 위치를 정하는 동안에는 간판 스캔 화면을 꽉 채워 덮는다.
 struct RouteView: View {
     @Bindable var store: StoreOf<RouteFeature>
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geometry in
@@ -40,7 +41,8 @@ struct RouteView: View {
             .ignoresSafeArea(.container, edges: .vertical)
         }
         .background(BeaverUI.ColorToken.Surface.background)
-        .animation(.smooth(duration: 0.3), value: store.phase)
+        // 근처 추천 → 길안내로 넘어갈 때는 위 · 아래 내용만 바꾼다 (움직이지 않고 밝기만).
+        .motion(Motion.swap, value: store.phase)
         .fullScreenCover(item: $store.scope(state: \.locate, action: \.locate)) { scanStore in
             ScanView(store: scanStore)
                 .overlay(alignment: .topTrailing) {
@@ -105,7 +107,8 @@ struct RouteView: View {
                         .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                         .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
                 }
-                .buttonStyle(PressScaleButtonStyle())
+                // 눌림 반응은 반응형 유리가 맡는다 (크기 줄이기를 겹치면 두 번 움직인다).
+                .buttonStyle(GlassContentButtonStyle())
                 .glassEffect(.regular.interactive(), in: .circle)
                 .accessibilityLabel("길안내 닫기")
                 Spacer()
@@ -178,7 +181,7 @@ struct RouteView: View {
                     .beaverTypography(.caption1)
                     .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
                 SegmentedToggle(options: BoothRoute.Direction.allCases, title: \.title,
-                                selection: $store.direction.animation(.smooth(duration: 0.3)))
+                                selection: $store.direction)
                     .frame(width: 220)
                     .padding(.top, BeaverUI.Spacing._4)
             }
@@ -205,7 +208,8 @@ struct RouteView: View {
                 .beaverTypography(.caption1)
                 .underline()
                 .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                .buttonStyle(.plain)
+                // 글자 링크는 크기를 바꾸지 않고 눌린 동안만 어두워진다.
+                .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
             }
             .padding(.horizontal, BeaverUI.Spacing._16)
         case .nearby:
@@ -226,12 +230,14 @@ struct RouteView: View {
             LazyHStack(spacing: BeaverUI.Spacing._8) {
                 ForEach(store.recommendations) { game in
                     Button {
-                        store.send(.recommendationTapped(game), animation: .smooth(duration: 0.3))
+                        store.send(.recommendationTapped(game),
+                                   animation: Motion.resolved(Motion.swap, reduceMotion: reduceMotion))
                     } label: {
                         BoothBannerCard(game: game, status: store.visitLog.isVisited(game) ? "방문함" : nil)
                             .frame(width: 278)
                     }
-                    .buttonStyle(PressScaleButtonStyle())
+                    // 넓은 카드는 조금만 줄인다.
+                    .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
                     .accessibilityHint("이 부스로 길을 안내합니다")
                 }
             }
@@ -242,6 +248,6 @@ struct RouteView: View {
         .scrollTargetBehavior(.viewAligned)
         .frame(height: 120)
         .id(store.direction)
-        .transition(.opacity)
+        .transition(.swapFade)
     }
 }

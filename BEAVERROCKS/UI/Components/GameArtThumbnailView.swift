@@ -36,7 +36,7 @@ struct GameArtThumbnailView: View {
                 guard let path = Bundle.main.path(forResource: art, ofType: nil),
                       let thumb = await UIImage(contentsOfFile: path)?.byPreparingThumbnail(ofSize: pixels)
                 else { return }
-                withAnimation(.easeOut(duration: 0.15)) { image = thumb }
+                withAnimation(Motion.reveal) { image = thumb }
             }
     }
 }

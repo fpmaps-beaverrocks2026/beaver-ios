@@ -10,19 +10,20 @@ struct MapSheetContentView: View {
     @Bindable var store: StoreOf<MapHomeFeature>
     /// 시트를 펼쳤는지. 접힌 동안에는 세로 목록이 스크롤되지 않고 시트가 끌린다.
     let isExpanded: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._20) {
             SegmentedToggle(options: MapHomeFeature.SheetTab.allCases, title: \.title,
-                            selection: $store.sheetTab.animation(.smooth(duration: 0.3)))
+                            selection: $store.sheetTab)
                 .padding(.horizontal, BeaverUI.Spacing._16)
 
             ZStack(alignment: .top) {
                 switch store.sheetTab {
                 case .booths:
-                    booths.transition(.opacity)
+                    booths.transition(.swapFade)
                 case .facilities:
-                    facilities.transition(.opacity)
+                    facilities.transition(.swapFade)
                 }
             }
         }
@@ -49,11 +50,8 @@ struct MapSheetContentView: View {
                         BoothBannerCard(game: game, height: Self.cardHeight) {
                             StartHereButton { store.send(.startHereTapped(game)) }
                         }
+                        .onTap(hint: "부스 정보를 엽니다") { store.send(.boothCardTapped(game)) }
                         .frame(width: Self.cardWidth)
-                        .contentShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
-                        .onTapGesture { store.send(.boothCardTapped(game)) }
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityHint("부스 정보를 엽니다")
                     }
                 }
                 .scrollTargetLayout()
@@ -64,9 +62,16 @@ struct MapSheetContentView: View {
             // 가로 스크롤은 세로로 늘어나므로 카드 두 줄 높이로 고정한다.
             .frame(height: Self.cardHeight * 2 + BeaverUI.Spacing._12)
             .id(ListIdentity(filter: store.boothFilter, sort: store.boothSort))
-            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: 32)),
-                                    removal: .opacity))
+            .transition(listChange)
         }
+    }
+
+    /// 필터 · 정렬이 바뀔 때 목록 교체. 새 카드는 오른쪽에서 살짝 밀려 들어오고, 이전 카드는 더 빨리 흐려진다.
+    /// 동작 줄이기에서는 밀려 들어오지 않고 페이드만 한다.
+    private var listChange: AnyTransition {
+        guard !reduceMotion else { return .opacity.animation(Motion.reduced) }
+        return .asymmetric(insertion: .opacity.combined(with: .offset(x: 32)).animation(Motion.present),
+                           removal: .opacity.animation(Motion.exit))
     }
 
     /// Hi-Fi 부스 카드 크기 (278 × 120).
@@ -76,7 +81,7 @@ struct MapSheetContentView: View {
     /// 칩 앞 원형 정렬 버튼 (Hi-Fi의 필터 아이콘).
     private var sortMenu: some View {
         Menu {
-            Picker("정렬", selection: $store.boothSort.animation(.smooth(duration: 0.32))) {
+            Picker("정렬", selection: $store.boothSort.animation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion))) {
                 ForEach(MapHomeFeature.BoothSort.allCases, id: \.self) { sort in
                     Text(sort.title).tag(sort)
                 }
@@ -135,7 +140,7 @@ struct MapSheetContentView: View {
             // 접힌 동안에는 목록 대신 시트가 끌리게 한다.
             .scrollDisabled(!isExpanded)
             .id(store.facilityFilter)
-            .transition(.opacity)
+            .transition(.swapFade)
         }
     }
 }
