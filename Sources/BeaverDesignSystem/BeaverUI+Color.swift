@@ -159,6 +159,10 @@ extension BeaverUI {
             public static let vibrantPrimary = Color(beaverHex: 0x1A1A1A)
         }
 
+        public enum SearchBar {
+            public static let icon = Label.vibrantPrimary
+        }
+
         /// 별점 색.
         public enum Rating {
             /// 채운 별 (Hi-Fi #F24B50).

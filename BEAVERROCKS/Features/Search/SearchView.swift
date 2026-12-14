@@ -42,7 +42,7 @@ struct SearchView: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 17))
-                .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
+                .foregroundStyle(BeaverUI.ColorToken.SearchBar.icon)
                 .accessibilityHidden(true)
             TextField("부스 검색", text: $store.query,
                       prompt: Text(store.isListening ? "듣고 있어요…" : "가고싶은 부스를 입력하세요")
@@ -71,7 +71,7 @@ struct SearchView: View {
         } label: {
             Image(systemName: store.isListening ? "microphone.fill" : "microphone")
                 .font(.system(size: 17))
-                .foregroundStyle(store.isListening ? BeaverUI.ColorToken.accent : BeaverUI.ColorToken.Button.neutralBackground)
+                .foregroundStyle(store.isListening ? BeaverUI.ColorToken.accent : BeaverUI.ColorToken.SearchBar.icon)
                 .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
                 .contentShape(.rect)
         }
@@ -85,7 +85,7 @@ struct SearchView: View {
         } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 17))
-                .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
+                .foregroundStyle(BeaverUI.ColorToken.SearchBar.icon)
                 .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
                 .contentShape(.rect)
         }
