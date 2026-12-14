@@ -15,10 +15,36 @@ struct ReviewContentFilterTests {
         ("e\u{301}와 시발, 💚", "e\u{301}와 ***, 💚"),
         ("이미 가려진 ** 표시는 유지", "이미 가려진 ** 표시는 유지"),
         ("씨 [fuck] 발", "씨 [***] 발"),
+        ("섹스", "***"),
+        ("섹 스", "***"),
+        ("섹.스", "***"),
+        ("쎅스", "***"),
+        ("섹쓰", "***"),
+        ("딸딸이", "***"),
+        ("sex", "***"),
+        ("ＳＥＸ", "***"),
+        ("S E X", "***"),
+        ("p.o.r.n", "***"),
+        ("porn", "***"),
+        ("porno", "***"),
+        ("pussy", "***"),
+        ("blowjob", "***"),
+        ("dildo", "***"),
+        ("rape", "***"),
+        ("nudes", "***"),
     ])
     func 비속어에_해당하는_원문_범위를_별표로_가린다(text: String, expected: String) {
         #expect(ReviewContentFilter.maskProfanity(in: text) == expected)
         #expect(ReviewContentFilter.maskProfanity(in: expected) == expected)
+    }
+
+    @Test(arguments: [
+        "보지 마세요", "자지 마", "자위대", "섹시한 디자인", "야스오", "땅따먹기", "ㅅㅅ", "씹는 맛",
+        "sexy", "Sussex", "sextant", "grape", "scrape", "cockpit",
+        "눌러야 동작해요", "싱가포르 노선", "한강 간 느낌이에요",
+    ])
+    func 일상_표현은_가리지_않는다(text: String) {
+        #expect(ReviewContentFilter.maskProfanity(in: text) == text)
     }
 
     @Test func 연락처와_비속어는_별도로_검사한다() {

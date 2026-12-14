@@ -22,3 +22,26 @@ test("allows ordinary criticism, game names and optional nicknames", () => {
   assert.equal(hasObjectionableContent("게임의 시발점인 역을 재현했어요.", ""), false);
   assert.equal(hasObjectionableContent("씨 [***] 발", ""), false);
 });
+
+test("flags sexual terms and their normalized forms in the review body and nickname", () => {
+  const terms = [
+    "섹스", "섹 스", "섹.스", "쎅스", "섹쓰", "딸딸이",
+    "sex", "ＳＥＸ", "S E X", "p.o.r.n", "porn", "porno", "pussy", "blowjob", "dildo", "rape", "nudes",
+  ];
+  for (const term of terms) {
+    assert.equal(hasObjectionableContent(term, ""), true, term);
+    assert.equal(hasObjectionableContent("좋았어요.", term), true, term);
+  }
+});
+
+test("allows ordinary words and phrases that resemble sexual terms", () => {
+  const phrases = [
+    "보지 마세요", "자지 마", "자위대", "섹시한 디자인", "야스오", "땅따먹기", "ㅅㅅ", "씹는 맛",
+    "sexy", "Sussex", "sextant", "grape", "scrape", "cockpit",
+    "눌러야 동작해요", "싱가포르 노선", "한강 간 느낌이에요",
+  ];
+  for (const phrase of phrases) {
+    assert.equal(hasObjectionableContent(phrase, ""), false, phrase);
+    assert.equal(hasObjectionableContent("좋았어요.", phrase), false, phrase);
+  }
+});
