@@ -28,6 +28,7 @@ struct VisitorReviewDetailView: View {
         .navigationTitle(game?.titleKo ?? "평론")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .toolbar(.visible, for: .tabBar)
         .tint(BeaverUI.ColorToken.Text.primary)
         .toolbar {
             if let published {
@@ -47,14 +48,7 @@ struct VisitorReviewDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let game {
-                    BoothBannerCard(game: game, style: .hero) {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                            .frame(width: 24, height: 24)
-                            .accessibilityHidden(true)
-                    }
-                    .onTap(hint: "부스 상세 열기") { store.send(.boothTapped(game)) }
+                    boothHeader(game)
                 }
                 VStack(alignment: .leading, spacing: 36) {
                     rating(review.stars)
@@ -64,7 +58,7 @@ struct VisitorReviewDetailView: View {
                 .padding(.top, 45)
             }
             .padding(.horizontal, BeaverUI.Spacing._16)
-            .padding(.top, BeaverUI.Spacing._20)
+            .padding(.top, 14)
             .padding(.bottom, BeaverUI.Spacing._24)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -72,9 +66,59 @@ struct VisitorReviewDetailView: View {
             if let game {
                 writeButton(game)
                     .padding(.horizontal, BeaverUI.Spacing._16)
-                    .padding(.bottom, BeaverUI.Spacing._16)
+                    .padding(.bottom, 18)
             }
         }
+    }
+
+    private func boothHeader(_ game: CatalogGame) -> some View {
+        let subtitle = ([game.eventBooth?.hallName].compactMap { $0 } + [game.displayBooth] + game.genres.prefix(1))
+            .joined(separator: " · ")
+        return Button {
+            store.send(.boothTapped(game))
+        } label: {
+            GameArtBackgroundView(art: game.art)
+                .frame(height: 120)
+                .overlay {
+                    LinearGradient(stops: [
+                        .init(color: .black.opacity(0.7), location: 0),
+                        .init(color: .black.opacity(0.3), location: 0.42308),
+                    ], startPoint: .leading, endPoint: .trailing)
+                }
+                .overlay(alignment: .bottom) {
+                    HStack(alignment: .bottom, spacing: BeaverUI.Spacing._8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(game.titleKo)
+                                .beaverTypography(.title1)
+                                .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Text(subtitle)
+                                .beaverTypography(.caption1)
+                                .foregroundStyle(BeaverUI.ColorToken.Text.contentSecondary)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
+                            .frame(width: 24, height: 24)
+                            .background {
+                                Circle()
+                                    .fill(RadialGradient(colors: [.black.opacity(0.65), .clear],
+                                                         center: .center, startRadius: 8, endRadius: 28))
+                                    .frame(width: 56, height: 56)
+                            }
+                            .accessibilityHidden(true)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .padding(BeaverUI.Spacing._16)
+                }
+                .clipShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
+                .contentShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
+        }
+        .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
+        .accessibilityHint("부스 상세 열기")
     }
 
     private func rating(_ stars: Int) -> some View {
@@ -84,11 +128,12 @@ struct VisitorReviewDetailView: View {
                     .resizable()
                     .scaledToFit()
                     .foregroundStyle(index < stars
-                        ? AnyShapeStyle(BeaverUI.ColorToken.Button.primaryGradient)
+                        ? AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient)
                         : AnyShapeStyle(BeaverUI.ColorToken.Rating.empty))
-                    .frame(maxWidth: 59)
+                    .frame(maxWidth: .infinity)
             }
         }
+        .frame(maxWidth: 297)
         .frame(height: 65)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("별 5개 중 \(stars)개")
@@ -98,17 +143,17 @@ struct VisitorReviewDetailView: View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
             Text(verbatim: ReviewContentFilter.maskProfanity(in: review.text))
                 .beaverTypography(.title2)
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
                 Text(boothTitle)
                     .beaverTypography(.body2.weight(.bold))
-                    .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                    .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
                 let author = ReviewContentFilter.maskProfanity(in: review.displayAuthor)
                 let timestamp = review.date.formatted(.dateTime.month().day().hour().minute())
                 Text("\(author) · \(timestamp)")
                     .beaverTypography(.caption1)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                    .foregroundStyle(BeaverUI.ColorToken.Text.contentSecondary)
             }
             .accessibilityElement(children: .combine)
         }
@@ -122,14 +167,16 @@ struct VisitorReviewDetailView: View {
             HStack(spacing: BeaverUI.Spacing._8) {
                 Image(systemName: "pencil.tip")
                     .font(.system(size: 22))
+                    .rotationEffect(.degrees(-45))
+                    .frame(width: 24, height: 24)
                     .accessibilityHidden(true)
                 Text(isEditing ? "내 평론 수정하기" : "나도 평론 남기기")
                     .beaverTypography(.body2)
             }
-            .foregroundStyle(BeaverUI.ColorToken.Button.primaryText)
+            .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
             .padding(.horizontal, BeaverUI.Spacing._12)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(BeaverUI.ColorToken.Button.primaryGradient, in: .capsule)
+            .background(BeaverUI.ColorToken.Button.writeReviewGradient, in: .capsule)
             .contentShape(.capsule)
         }
         .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
