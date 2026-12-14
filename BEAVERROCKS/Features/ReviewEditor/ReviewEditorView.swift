@@ -23,7 +23,7 @@ struct ReviewEditorView: View {
                     .transition(.swapFade)
             }
         }
-        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+        .foregroundStyle(BoothScreenColors.primaryText)
         .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
         .motion(Motion.swap, value: store.savedReview != nil)
         .interactiveDismissDisabled(store.isSubmitting && !store.isTakingLonger)
@@ -31,32 +31,29 @@ struct ReviewEditorView: View {
 
     private var editor: some View {
         VStack(spacing: 0) {
-            Text("평론 남기기")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(alignment: .leading) {
-                    ReviewEditorBackButton { store.send(.closeButtonTapped) }
-                        .disabled(store.isSubmitting && !store.isTakingLonger)
-                }
-                .padding(.horizontal, 16)
+            BoothScreenHeader(title: "평론 남기기", canGoBack: !store.isSubmitting || store.isTakingLonger) {
+                store.send(.closeButtonTapped)
+            }
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 29) {
                     boothSummary
-                        .padding(.bottom, 12)
-                    form
-                    Toggle(isOn: $store.monitorConsent) {
-                        Text("행사 당일 비버롹스 앱 부스의 대형 모니터에 내 닉네임과 평론을 실시간으로 공개하는 데 동의해요.")
-                            .font(.caption)
-                            .multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 14) {
+                        form
+                        Toggle(isOn: $store.monitorConsent) {
+                            Text("행사 부스 모니터에 닉네임과 평론이 공개되는 데 동의해요.")
+                                .beaverTypography(.caption2)
+                                .multilineTextAlignment(.leading)
+                        }
+                        .toggleStyle(MonitorConsentToggleStyle())
                     }
-                    .toggleStyle(MonitorConsentToggleStyle())
+                    .disabled(store.isSubmitting)
                 }
-                .disabled(store.isSubmitting)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 20)
+                .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.top, 22)
+                .padding(.bottom, BeaverUI.Spacing._20)
             }
+            .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 footer
@@ -65,62 +62,67 @@ struct ReviewEditorView: View {
     }
 
     private var boothSummary: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(store.game.titleKo)
-                .font(.headline)
-            Text(store.game.bannerSubtitle)
-                .font(.subheadline)
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-            Text(store.game.coreKo)
-                .font(.caption)
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .beaverTypography(.title2)
+            Text(store.game.boothDetailSubtitle)
+                .beaverTypography(.caption1)
+                .foregroundStyle(BoothScreenColors.secondaryText)
+            Text(store.game.coreKo.isEmpty ? store.game.descKo : store.game.coreKo)
+                .beaverTypography(.caption2)
+                .foregroundStyle(BoothScreenColors.secondaryText)
                 .lineLimit(1)
         }
         .accessibilityElement(children: .combine)
     }
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("이 부스 방문 경험은 어땠나요?")
-                .font(.body.weight(.medium))
-            ratingPicker
-                .padding(.bottom, 14)
-            Text("한줄 평을 작성해주세요.")
-                .font(.body.weight(.medium))
-            commentField
-            TextField("평론가 이름 (선택)", text: $store.authorName)
-                .font(.subheadline)
-                .textInputAutocapitalization(.never)
-                .submitLabel(.done)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 46)
-                .background(fieldBackground)
+        VStack(alignment: .leading, spacing: 30) {
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                Text("이 부스 방문 경험은 어떠셨나요?")
+                    .beaverTypography(.body1)
+                ratingPicker
+            }
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                Text("한줄 평을 작성해주세요.")
+                    .beaverTypography(.body1)
+                commentField
+                TextField("평론가 이름 (선택)", text: $store.authorName,
+                          prompt: fieldPrompt("평론가 이름 (선택)"))
+                    .beaverTypography(.body2)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.done)
+                    .padding(.horizontal, BeaverUI.Spacing._16)
+                    .frame(minHeight: 48)
+                    .background(fieldBackground)
+            }
         }
-        .padding(22)
+        .padding(BeaverUI.Spacing._24)
         .background(BeaverUI.ColorToken.Surface.card, in: .rect(cornerRadius: BeaverUI.Radius.bookSearch))
     }
 
     private var ratingPicker: some View {
-        HStack(spacing: 3) {
-            ForEach(1...StarRatingView.maximum, id: \.self) { star in
-                Button {
-                    store.stars = star
-                } label: {
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 34))
-                        .foregroundStyle(star <= store.stars ? BeaverUI.ColorToken.Rating.filled : BeaverUI.ColorToken.Rating.empty)
-                        .frame(maxWidth: 44, minHeight: 44)
-                        .contentShape(.rect)
+        HStack(spacing: BeaverUI.Spacing._4) {
+            HStack(spacing: 0) {
+                ForEach(1...StarRatingView.maximum, id: \.self) { star in
+                    Button {
+                        store.stars = star
+                    } label: {
+                        RatingStarGlyph(isFilled: star <= store.stars)
+                            .frame(maxWidth: 48)
+                            .frame(height: 52)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                    .accessibilityLabel("별점 \(star)점")
+                    .accessibilityAddTraits(star == store.stars ? .isSelected : [])
                 }
-                .buttonStyle(PressScaleButtonStyle())
-                .accessibilityLabel("별점 \(star)점")
-                .accessibilityAddTraits(star == store.stars ? .isSelected : [])
             }
             Text("\(store.stars)/\(StarRatingView.maximum)")
-                .font(.caption.weight(.semibold))
+                .beaverTypography(.caption2.weight(.bold))
                 .monospacedDigit()
                 .contentTransition(.numericText(value: Double(store.stars)))
-                .padding(.leading, 5)
+                .fixedSize()
                 .accessibilityHidden(true)
         }
         // 별을 고르면 색과 숫자가 튀지 않고 바뀌고, 고를 때마다 가볍게 딸깍인다.
@@ -129,35 +131,44 @@ struct ReviewEditorView: View {
     }
 
     private var commentField: some View {
-        VStack(alignment: .trailing, spacing: 4) {
-            TextField("내용을 입력하세요.", text: $store.text, axis: .vertical)
-                .font(.subheadline)
+        VStack(alignment: .trailing, spacing: BeaverUI.Spacing._4) {
+            TextField("내용을 입력하세요.", text: $store.text,
+                      prompt: fieldPrompt("내용을 입력하세요."), axis: .vertical)
+                .beaverTypography(.body2)
                 .lineLimit(3, reservesSpace: true)
                 .focused($commentFocused)
                 .accessibilityLabel("한줄 평")
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay {
                     if store.text.isEmpty && !commentFocused && !store.isSubmitting {
-                        // Start focusing without running the text selection gesture during keyboard startup.
+                        // 키보드가 열리기 전에 텍스트 선택 제스처가 시작되지 않게 한다.
                         Color.clear
                             .contentShape(.rect)
                             .onTapGesture { commentFocused = true }
                             .accessibilityHidden(true)
                     }
                 }
+            Spacer(minLength: 0)
             Text("\(store.text.count)/\(store.textLimit)")
-                .font(.caption2)
+                .beaverTypography(.caption2)
                 .monospacedDigit()
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .foregroundStyle(BoothScreenColors.secondaryText)
         }
-        .padding(15)
+        .padding(.horizontal, BeaverUI.Spacing._16)
+        .padding(.vertical, BeaverUI.Spacing._12)
+        .frame(minHeight: 115)
+        .fixedSize(horizontal: false, vertical: true)
         .background(fieldBackground)
     }
 
+    private func fieldPrompt(_ title: String) -> Text {
+        Text(title).foregroundStyle(BeaverUI.ColorToken.Field.caption)
+    }
+
     private var fieldBackground: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .fill(BeaverUI.ColorToken.Surface.background)
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(BeaverUI.ColorToken.Surface.outline) }
+        let shape = RoundedRectangle(cornerRadius: 12)
+        return shape.fill(BeaverUI.ColorToken.Surface.background)
+            .overlay { shape.strokeBorder(BeaverUI.ColorToken.Surface.outline, lineWidth: 0.5) }
     }
 
     private var footer: some View {
@@ -191,8 +202,8 @@ struct ReviewEditorView: View {
             .buttonStyle(CapsuleActionButtonStyle(kind: store.canSubmit ? .primary : .secondary))
             .disabled(!store.canSubmit)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 9)
+        .padding(.horizontal, BeaverUI.Spacing._16)
+        .padding(.vertical, BeaverUI.Spacing._12)
         .background(BeaverUI.ColorToken.Surface.background)
     }
 }
@@ -234,16 +245,17 @@ private struct MonitorConsentToggleStyle: ToggleStyle {
         Button {
             configuration.isOn.toggle()
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: BeaverUI.Spacing._4) {
                 Image(systemName: configuration.isOn ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(configuration.isOn ? BeaverUI.ColorToken.primaryLight : .white)
+                    .font(.system(size: 14))
+                    .foregroundStyle(configuration.isOn ? BeaverUI.ColorToken.primaryLight : BoothScreenColors.primaryText)
                     // 체크 표시는 기본 심볼 바꾸기 효과로 바뀐다.
                     .contentTransition(.symbolEffect(.replace))
                     .accessibilityHidden(true)
                 configuration.label
                 Spacer(minLength: 0)
             }
-            .frame(minHeight: 44, alignment: .leading)
+            .frame(minHeight: Theme.touchMinimum, alignment: .topLeading)
             .contentShape(.rect)
             .motion(Motion.settle, value: configuration.isOn)
         }
