@@ -86,7 +86,10 @@ struct GameDetailView: View {
         switch store.selectedTab {
         case .othersReviews: othersReviews
         case .myReview: myReview
-        case .gameInfo: gameInfo
+        case .gameInfo:
+            GameInfoView(game: game, videoURL: store.videoURL, isPlayingVideo: store.isPlayingVideo) {
+                store.send(.videoButtonTapped)
+            }
         }
     }
 
@@ -165,80 +168,6 @@ struct GameDetailView: View {
         return "Firebase 저장을 확인했어요."
     }
 
-    /// 게임 소개 영상 · 게임 정보.
-    private var gameInfo: some View {
-        VStack(alignment: .leading, spacing: BeaverUI.Spacing._24) {
-            if store.videoURL != nil {
-                VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
-                    sectionTitle("게임 소개 영상")
-                    video
-                        // 썸네일에서 재생 화면으로 바뀔 때 움직이지 않고 밝기만 바뀐다.
-                        .motion(Motion.swap, value: store.isPlayingVideo)
-                        .frame(height: 136)
-                        .clipShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
-                }
-            }
-
-            VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
-                sectionTitle("게임 정보")
-                VStack(spacing: 0) {
-                    ForEach(infoItems, id: \.label) { item in
-                        InfoRowView(label: item.label, value: item.value)
-                    }
-                }
-            }
-        }
-    }
-
-    /// 소개 영상. 썸네일을 누르면 그 자리에서 재생한다.
-    @ViewBuilder
-    private var video: some View {
-        if store.isPlayingVideo, let url = store.videoURL {
-            InlineVideoPlayerView(url: url)
-                .accessibilityLabel("게임 소개 영상")
-        } else {
-            Button {
-                store.send(.videoButtonTapped)
-            } label: {
-                GameArtBackgroundView(art: game.art)
-                    .overlay { Color.black.opacity(0.35) }
-                    .overlay {
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 28))
-                            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                    }
-                    .contentShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
-            }
-            // 넓은 썸네일이라 조금만 줄인다.
-            .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
-            .accessibilityLabel("게임 소개 영상 재생")
-        }
-    }
-
-    private func sectionTitle(_ title: String) -> some View {
-        Text(title)
-            .beaverTypography(.caption1.weight(.medium))
-            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /// 게임 안내 탭의 정보 줄. 값이 있는 것만 보여준다.
-    private var infoItems: [(label: String, value: String)] {
-        var items: [(String, String)] = [
-            ("팀", game.team),
-            ("장르", game.genres.joined(separator: ", ")),
-            ("플랫폼", game.platform),
-            ("어린이 이용", game.childFriendly ? "가능" : "주의"),
-        ]
-        if let order = store.visitLog.visitOrder(of: game) {
-            items.append(("방문 순서", "\(order)번째"))
-        }
-        if let percent = store.matchPercent {
-            items.append(("간판 일치도", "\(percent)%"))
-        }
-        return items.filter { !$0.1.isEmpty }
-    }
-
     // MARK: - 아래쪽 버튼
 
     /// 「방문했어요」 + 탭에 맞는 주요 버튼.
@@ -275,29 +204,6 @@ struct GameDetailView: View {
         }
         .padding(.horizontal, BeaverUI.Spacing._16)
         .padding(.vertical, BeaverUI.Spacing._8)
-    }
-}
-
-/// 게임 안내 탭의 「이름 — 값」 한 줄.
-private struct InfoRowView: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(label)
-                .foregroundStyle(BeaverUI.ColorToken.Text.tertiary)
-            Spacer(minLength: BeaverUI.Spacing._16)
-            Text(value)
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                .multilineTextAlignment(.trailing)
-        }
-        .beaverTypography(.caption1.weight(.regular))
-        .padding(.vertical, BeaverUI.Spacing._10)
-        .overlay(alignment: .bottom) {
-            BeaverUI.ColorPrimitive.Grayscale._800.frame(height: 1)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
