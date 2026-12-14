@@ -113,6 +113,7 @@ struct ReviewTabView: View {
     private func allReviews(featuredID: PublishedReview.ID?) -> some View {
         @Bindable var store = store
         let reviews = store.sortedReviews
+        let gridReviews = reviews.filter { $0.id != featuredID }
         return VStack(alignment: .leading, spacing: BeaverUI.Spacing._24) {
             if list.didLoad {
                 VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
@@ -123,28 +124,54 @@ struct ReviewTabView: View {
                 }
             }
 
-            if list.loadFailed {
-                loadFailure
+            if list.loadFailure == .refresh {
+                retry(list.didLoad ? "평론을 새로 고치지 못했어요" : "평론을 불러오지 못했어요", action: .refresh)
             }
-            if !reviews.isEmpty {
+            if !gridReviews.isEmpty {
                 let columns = Array(repeating: GridItem(.flexible(), spacing: BeaverUI.Spacing._10), count: 2)
                 LazyVGrid(columns: columns, spacing: BeaverUI.Spacing._12) {
-                    ForEach(reviews.filter { $0.id != featuredID }) { published in reviewLink(published) }
+                    ForEach(gridReviews) { published in reviewLink(published) }
                 }
-            } else if list.isLoading || (!list.didLoad && !list.loadFailed) {
-                ProgressView("평론 불러오는 중")
-                    .frame(maxWidth: .infinity, minHeight: 160)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-            } else if !list.loadFailed {
-                ContentUnavailableView {
-                    Label("아직 남긴 평론이 없어요", systemImage: "pencil.tip")
-                } actions: {
-                    Button("간판 찍으러 가기", action: onScan)
-                        .buttonStyle(.capsulePrimary)
+            } else if reviews.isEmpty, list.nextCursor == nil, !list.loadFailed {
+                if list.isLoading || !list.didLoad {
+                    ProgressView("평론 불러오는 중")
+                        .frame(maxWidth: .infinity, minHeight: 160)
+                        .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                } else {
+                    ContentUnavailableView {
+                        Label("아직 남긴 평론이 없어요", systemImage: "pencil.tip")
+                    } actions: {
+                        Button("간판 찍으러 가기", action: onScan)
+                            .buttonStyle(.capsulePrimary)
+                    }
                 }
             }
+            paginationFooter
         }
         .motion(Motion.swap, value: reviews.isEmpty)
+    }
+
+    @ViewBuilder
+    private var paginationFooter: some View {
+        if list.loadFailure == .nextPage {
+            retry("평론을 더 불러오지 못했어요", action: .loadMore)
+        } else if let cursor = list.nextCursor, !list.loadFailed {
+            Color.clear
+                .frame(height: 44)
+                .overlay {
+                    if list.isLoading {
+                        ProgressView("평론 더 불러오는 중")
+                            .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                    }
+                }
+                .onScrollVisibilityChange(threshold: 0.1) { isVisible in
+                    if isVisible, list.nextCursor == cursor, !list.loadFailed {
+                        list.send(.loadMore)
+                    }
+                }
+                // 차단 등으로 카드가 늘지 않아도 다음 커서의 표시 여부를 다시 확인한다.
+                .id(cursor)
+        }
     }
 
     private func sectionTitle(_ title: String) -> some View {
@@ -154,12 +181,12 @@ struct ReviewTabView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var loadFailure: some View {
+    private func retry(_ message: String, action: ReviewListFeature.Action) -> some View {
         VStack(spacing: BeaverUI.Spacing._12) {
-            Text(list.didLoad ? "평론을 새로 고치지 못했어요" : "평론을 불러오지 못했어요")
+            Text(message)
                 .beaverTypography(.body2)
                 .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-            Button("다시 시도") { list.send(.refresh) }
+            Button("다시 시도") { list.send(action) }
                 .buttonStyle(.capsuleSecondary)
         }
         .frame(maxWidth: .infinity)

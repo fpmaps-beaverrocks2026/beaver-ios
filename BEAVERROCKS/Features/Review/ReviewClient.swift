@@ -8,7 +8,7 @@ nonisolated struct PublishedReview: Equatable, Identifiable, Sendable {
     var isMine = false
 }
 
-nonisolated struct ReviewCursor: Equatable, Sendable {
+nonisolated struct ReviewCursor: Hashable, Sendable {
     let documentID: String
     let seconds: Int64
     let nanoseconds: Int32
@@ -65,9 +65,6 @@ nonisolated enum ReviewAccountDeletionError: Error, Equatable {
 
 @DependencyClient
 nonisolated struct ReviewClient: Sendable {
-    // Spark 요금제의 일일 읽기 한도를 고려해 최신 평론만 읽는다.
-    private static let feedLimit = 60
-
     var publish: @Sendable (Review) async throws -> SavedReview
     var fetchPage: @Sendable (_ gameNo: Int?, _ cursor: ReviewCursor?) async throws -> ReviewPage
     var fetchCount: @Sendable () async throws -> Int?
@@ -76,18 +73,6 @@ nonisolated struct ReviewClient: Sendable {
     var deleteReview: @Sendable (Review) async throws -> Void
     var hasAnonymousAccount: @Sendable () async -> Bool = { false }
     var deleteAnonymousAccount: @Sendable () async throws -> Void
-
-    func fetchFeed() async throws -> [PublishedReview] {
-        var reviews: [PublishedReview] = []
-        var cursor: ReviewCursor?
-        repeat {
-            try Task.checkCancellation()
-            let page = try await fetchPage(nil, cursor)
-            reviews.append(contentsOf: page.reviews.prefix(Self.feedLimit - reviews.count))
-            cursor = page.nextCursor
-        } while reviews.count < Self.feedLimit && cursor != nil
-        return reviews
-    }
 }
 
 extension ReviewClient: DependencyKey {
