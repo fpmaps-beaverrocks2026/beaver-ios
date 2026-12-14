@@ -18,6 +18,7 @@ final class FirestoreReviewService {
     @Shared(.reviewFeedRevision) private var revision
     private var configuredApp: FirebaseApp?
     private var migrationTask: Task<Void, Error>?
+    private var ownershipRestorationTask: Task<Void, Error>?
     private var pendingGames: Set<Int> = []
     private var isDeletingAll = false
 
@@ -27,7 +28,10 @@ final class FirestoreReviewService {
         do {
             let app = try firebaseApp()
             guard let projectID = app.options.projectID else { throw ReviewSaveError.configuration }
-            Task { try? await migrateLegacyReviews(app: app, projectID: projectID) }
+            Task {
+                try? await migrateLegacyReviews(app: app, projectID: projectID)
+                try? await restoreOwnedReviews(app: app, projectID: projectID)
+            }
             Self.logger.notice("Firebase configured for booth reviews.")
         } catch {
             // 설정 파일이 없는 작업 환경에서도 지도와 간판 스캔을 열 수 있다.
@@ -48,6 +52,7 @@ final class FirestoreReviewService {
         let authorName = ReviewContentFilter.maskProfanity(in: originalName)
 
         try await migrateLegacyReviews(app: app, projectID: projectID)
+        try? await restoreOwnedReviews(app: app, projectID: projectID)
         guard !isDeletingAll, pendingGames.insert(review.gameNo).inserted else { throw ReviewSaveError.alreadySaving }
         defer { pendingGames.remove(review.gameNo) }
 
@@ -65,7 +70,7 @@ final class FirestoreReviewService {
         let firestore = Firestore.firestore(app: app)
         let document = firestore.document(receipt.documentPath)
         let proof = firestore.collection("boothReviewEditKeys").document(reviewID)
-        let hash = ReviewEditKeyStore.hash(key)
+        let hash = ReviewOwnership.hash(key)
 
         // A transaction requires a server commit and does not enqueue an offline write.
         do {
@@ -115,7 +120,22 @@ final class FirestoreReviewService {
     }
 
     func deleteReview(_ review: Review) async throws {
-        if review.saveReceipt == nil {
+        let app = try? firebaseApp()
+        if let app, let projectID = app.options.projectID {
+            if let receipt = review.saveReceipt, receipt.projectID != projectID {
+                throw ReviewSaveError.permissionDenied
+            }
+            do {
+                try await migrateLegacyReviews(app: app, projectID: projectID)
+            } catch where review.saveReceipt == nil {
+                // Local-only reviews can be deleted even when migration fails.
+            }
+            try? await restoreOwnedReviews(app: app, projectID: projectID)
+        } else if review.saveReceipt != nil {
+            throw ReviewSaveError.configuration
+        }
+
+        guard let receipt = review.saveReceipt, let app else {
             guard !isDeletingAll, !pendingGames.contains(review.gameNo) else { throw ReviewSaveError.alreadySaving }
             if reviews[id: review.gameNo] == review {
                 $reviews.withLock { _ = $0.remove(id: review.gameNo) }
@@ -124,11 +144,6 @@ final class FirestoreReviewService {
             }
             return
         }
-        guard let receipt = review.saveReceipt, let app = try? firebaseApp(),
-              let projectID = app.options.projectID else { throw ReviewSaveError.configuration }
-        guard receipt.projectID == projectID else { throw ReviewSaveError.permissionDenied }
-
-        try await migrateLegacyReviews(app: app, projectID: projectID)
         guard !isDeletingAll, pendingGames.insert(review.gameNo).inserted else { throw ReviewSaveError.alreadySaving }
         defer { pendingGames.remove(review.gameNo) }
         try await deleteRemoteReview(receipt, gameNo: review.gameNo, firestore: Firestore.firestore(app: app))
@@ -139,6 +154,7 @@ final class FirestoreReviewService {
             throw ReviewSaveError.configuration
         }
         try await migrateLegacyReviews(app: app, projectID: projectID)
+        try? await restoreOwnedReviews(app: app, projectID: projectID)
         guard !isDeletingAll, pendingGames.isEmpty else { throw ReviewSaveError.alreadySaving }
         isDeletingAll = true
         defer { isDeletingAll = false }
@@ -218,10 +234,10 @@ final class FirestoreReviewService {
                 let reviewID = document.documentID
                 guard reviewID == "\(authorID)_\(data.gameNo)" else { continue }
                 if let hash = data.editKeyHash {
-                    guard let key = try keys.key(for: reviewID), ReviewEditKeyStore.hash(key) == hash else { continue }
+                    guard let key = try keys.key(for: reviewID), ReviewOwnership.hash(key) == hash else { continue }
                 } else {
                     let key = try keys.reserveKey(for: reviewID, gameNo: data.gameNo)
-                    let hash = ReviewEditKeyStore.hash(key)
+                    let hash = ReviewOwnership.hash(key)
                     let proof = firestore.collection("boothReviewEditKeys").document(reviewID)
                     let reference = document.reference
                     let claimed = try await firestore.runTransaction { transaction, errorPointer in
@@ -250,6 +266,46 @@ final class FirestoreReviewService {
             guard page.count == Self.pageSize, let last = page.documents.last else { return }
             query = authored.start(afterDocument: last)
         }
+    }
+
+    private func restoreOwnedReviews(app: FirebaseApp, projectID: String) async throws {
+        if let ownershipRestorationTask { return try await ownershipRestorationTask.value }
+        guard !isDeletingAll, pendingGames.isEmpty else { return }
+
+        // Keep the completed task for this launch. A failed attempt can be retried.
+        let task = Task {
+            do {
+                let keys = ReviewEditKeyStore(projectID: projectID)
+                let firestore = Firestore.firestore(app: app)
+                for (gameNo, reviewID) in try keys.reviewIDsByGame() {
+                    guard reviews[id: gameNo]?.saveReceipt?.projectID != projectID,
+                          let key = try keys.key(for: reviewID) else { continue }
+
+                    let receipt = ReviewSaveReceipt(projectID: projectID, reviewID: reviewID)
+                    let document = try await firestore.document(receipt.documentPath).getDocument(source: .server)
+                    guard document.exists else { continue }
+                    // A write waiting on a previous failed attempt may have resumed during the read.
+                    guard !isDeletingAll, !pendingGames.contains(gameNo) else { throw ReviewSaveError.alreadySaving }
+                    guard reviews[id: gameNo]?.saveReceipt?.projectID != projectID,
+                          try keys.key(for: reviewID) == key else { continue }
+
+                    guard document.get("gameNo") as? Int == gameNo,
+                          document.get("editKeyHash") as? String == ReviewOwnership.hash(key) else {
+                        try keys.removeKey(for: reviewID)
+                        continue
+                    }
+
+                    var review = try document.data(as: ReviewDocument.self).review
+                    review.saveReceipt = receipt
+                    try await storeLocalReview(review)
+                }
+            } catch {
+                ownershipRestorationTask = nil
+                throw error
+            }
+        }
+        ownershipRestorationTask = task
+        try await task.value
     }
 
     private func storeLocalReview(_ review: Review) async throws {
@@ -285,6 +341,7 @@ final class FirestoreReviewService {
         let app = try firebaseApp()
         guard let projectID = app.options.projectID else { throw ReviewSaveError.configuration }
         try? await migrateLegacyReviews(app: app, projectID: projectID)
+        try? await restoreOwnedReviews(app: app, projectID: projectID)
         let firestore = Firestore.firestore(app: app)
         var query: Query = firestore.collection("boothReviews")
         if let gameNo {
@@ -305,9 +362,20 @@ final class FirestoreReviewService {
         let ownedIDs = Set(reviews.compactMap { review in
             review.saveReceipt.flatMap { $0.projectID == projectID ? $0.reviewID : nil }
         })
+        let keys = ReviewEditKeyStore(projectID: projectID)
+        let keychainKeys = Dictionary(uniqueKeysWithValues: documents.compactMap { document -> (String, String)? in
+            let id = document.documentID
+            guard !ownedIDs.contains(id), let key = try? keys.key(for: id) else { return nil }
+            return (id, key)
+        })
         let published = try documents.map { document in
             let data = try document.data(as: ReviewDocument.self)
-            let isMine = ownedIDs.contains(document.documentID)
+            let isMine = ReviewOwnership.isMine(
+                documentID: document.documentID,
+                editKeyHash: data.editKeyHash,
+                localReceiptIDs: ownedIDs,
+                keychainKeys: keychainKeys
+            )
             var review = data.review
             if isMine { review.saveReceipt = ReviewSaveReceipt(projectID: projectID, reviewID: document.documentID) }
             return PublishedReview(id: document.documentID, review: review, authorID: data.authorUID, isMine: isMine)

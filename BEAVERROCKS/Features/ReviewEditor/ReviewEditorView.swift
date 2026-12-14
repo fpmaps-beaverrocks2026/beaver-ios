@@ -44,7 +44,8 @@ struct ReviewEditorView: View {
 
     private var editor: some View {
         VStack(spacing: 0) {
-            BoothScreenHeader(title: "평론 남기기", canGoBack: !store.isSubmitting || store.isTakingLonger) {
+            BoothScreenHeader(title: store.isEditing ? "평론 수정하기" : "평론 남기기",
+                             canGoBack: !store.isSubmitting || store.isTakingLonger) {
                 store.send(.closeButtonTapped)
             }
 
@@ -210,7 +211,7 @@ struct ReviewEditorView: View {
                         Text("Firebase에 저장 중…")
                     }
                 } else {
-                    Text("평론 남기기")
+                    Text(store.isEditing ? "수정 내용 저장하기" : "평론 남기기")
                 }
             }
             .buttonStyle(CapsuleActionButtonStyle(kind: store.canSubmit ? .primary : .secondary))

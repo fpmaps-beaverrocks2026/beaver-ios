@@ -9,6 +9,7 @@ struct ReviewEditorFeature {
     @ObservableState
     struct State: Equatable {
         let game: CatalogGame
+        private(set) var existingReview: Review? = nil
         var stars = 5
         var text = ""
         var authorName = ""
@@ -21,9 +22,11 @@ struct ReviewEditorFeature {
         @Shared(.reviews) var reviews
         @Shared(.appStorage("review-community-rules-accepted")) var hasAcceptedCommunityRules = false
 
-        init(game: CatalogGame) {
+        init(game: CatalogGame, existingReview: Review? = nil) {
             self.game = game
-            if let existing = reviews[id: game.no] {
+            let existing = existingReview ?? reviews[id: game.no]
+            self.existingReview = existing
+            if let existing {
                 stars = max(1, existing.stars)
                 text = existing.text
                 authorName = existing.authorName ?? ""
@@ -31,11 +34,12 @@ struct ReviewEditorFeature {
             }
         }
 
+        var isEditing: Bool { existingReview != nil }
         var trimmedText: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
         // 별표 치환으로 길어진 저장본도 다시 열어 수정할 수 있다.
-        var textLimit: Int { max(ReviewEditorFeature.maximumTextLength, reviews[id: game.no]?.text.count ?? 0) }
-        var authorNameLimit: Int { max(ReviewEditorFeature.maximumAuthorLength, reviews[id: game.no]?.authorName?.count ?? 0) }
+        var textLimit: Int { max(ReviewEditorFeature.maximumTextLength, existingReview?.text.count ?? 0) }
+        var authorNameLimit: Int { max(ReviewEditorFeature.maximumAuthorLength, existingReview?.authorName?.count ?? 0) }
 
         var canSubmit: Bool {
             !isSubmitting && savedReview == nil
@@ -131,7 +135,7 @@ struct ReviewEditorFeature {
                     gameNo: state.game.no,
                     score: state.stars * 20,
                     text: state.trimmedText,
-                    tags: state.reviews[id: state.game.no]?.tags ?? [],
+                    tags: state.existingReview?.tags ?? [],
                     date: now,
                     authorName: authorName.isEmpty ? nil : authorName,
                     monitorConsent: state.monitorConsent

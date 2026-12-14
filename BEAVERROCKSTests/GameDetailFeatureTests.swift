@@ -20,6 +20,33 @@ struct GameDetailFeatureTests {
         await store.receive(\.delegate.showOnMapRequested)
     }
 
+    @Test func 내_평론_탭에서_로컬_기록_없이도_조회한_내_평론을_수정한다() async {
+        let receipt = ReviewSaveReceipt(projectID: "test", reviewID: "mine")
+        let review = Review(gameNo: game.no, score: 80, text: "기존 평론", tags: [], date: .now, saveReceipt: receipt)
+        let published = PublishedReview(id: receipt.reviewID, review: review, isMine: true)
+        var state = GameDetailFeature.State(game: game)
+        state.selectedTab = .myReview
+        let store = TestStore(initialState: state) {
+            GameDetailFeature()
+        } withDependencies: {
+            $0.reviewClient.fetchPage = { _, _ in ReviewPage(reviews: [published], nextCursor: nil) }
+        }
+
+        await store.send(.boothReviewsVisible)
+        await store.receive(\.reviewList.refresh) { $0.reviewList.isLoading = true }
+        #expect(!store.state.canOpenReviewEditor)
+        await store.receive(\.reviewList.pageLoaded) {
+            $0.reviewList.isLoading = false
+            $0.reviewList.didLoad = true
+            $0.reviewList.reviews = [published]
+        }
+        #expect(store.state.myReview == review)
+        await store.send(.reviewButtonTapped) {
+            $0.reviewEditor = ReviewEditorFeature.State(game: game, existingReview: review)
+        }
+        #expect(store.state.reviewEditor?.isEditing == true)
+    }
+
     @Test func 등록_완료_화면에서_둘러보기를_누르면_같은_부스의_평론을_조회한다() async {
         var state = GameDetailFeature.State(game: game)
         state.selectedTab = .myReview

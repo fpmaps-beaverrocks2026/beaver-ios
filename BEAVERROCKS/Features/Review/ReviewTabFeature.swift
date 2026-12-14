@@ -36,8 +36,7 @@ struct ReviewTabFeature {
         var latestReview: PublishedReview? { reviewList.visibleReviews.min(by: Sort.latest.precedes) }
 
         func ownReview(for game: CatalogGame) -> Review? {
-            reviewList.localReviews[id: game.no]
-                ?? reviewList.reviews.first { $0.isMine && $0.review.gameNo == game.no }?.review
+            reviewList.ownReview(for: game.no)
         }
     }
 
@@ -67,15 +66,7 @@ struct ReviewTabFeature {
                 return .run { _ in await onShowBooth(game) }
             case let .writeReviewTapped(game):
                 guard !state.reviewList.isDeletingReview else { return .none }
-                var editor = ReviewEditorFeature.State(game: game)
-                // 이 기기에 작성 기록이 없어도 서버에서 내 평론이 확인되면 수정으로 연다.
-                if editor.reviews[id: game.no] == nil, let review = state.ownReview(for: game) {
-                    editor.stars = max(1, review.stars)
-                    editor.text = review.text
-                    editor.authorName = review.authorName ?? ""
-                    editor.monitorConsent = review.monitorConsent == true
-                }
-                state.editor = editor
+                state.editor = ReviewEditorFeature.State(game: game, existingReview: state.ownReview(for: game))
                 return .none
             case .editor(.presented(.delegate(.continueExploring))),
                  .editor(.presented(.delegate(.browseReviews))):
