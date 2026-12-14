@@ -123,7 +123,7 @@ nonisolated enum AnalyticsEvent: Equatable, Sendable {
     var payload: (name: String, parameters: [String: Parameter]) {
         switch self {
         case let .screenView(screen):
-            ("screen_view", ["screen_name": .text(screen.rawValue)])
+            ("screen_view", ["screen_name": .text(screen.rawValue), "screen_class": .text(screen.rawValue)])
         case let .boothView(code, number, source):
             ("booth_view", ["booth_code": .text(code), "game_no": .integer(number), "source": .text(source.rawValue)])
         case let .search(term, method, count):
