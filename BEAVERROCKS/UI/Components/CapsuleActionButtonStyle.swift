@@ -18,25 +18,40 @@ struct CapsuleActionButtonStyle: ButtonStyle {
         configuration.label
             .labelStyle(ActionLabelStyle())
             .beaverTypography(.body2)
-            .foregroundStyle(kind == .primary ? BeaverUI.ColorToken.Button.primaryText : BoothScreenColors.secondaryText)
+            .foregroundStyle(kind == .primary ? BoothScreenColors.primaryText : BoothScreenColors.secondaryText)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, BeaverUI.Spacing._12)
             .frame(maxWidth: .infinity, minHeight: Self.height)
-            .background {
-                Capsule()
-                    .fill(kind == .primary ? Self.primaryGradient : Self.secondaryGradient)
-            }
+            .background { background }
             .contentShape(.capsule)
             // 넓은 버튼은 조금만 줄인다 (같은 비율이면 가장자리가 너무 많이 움직인다).
             .modifier(PressableModifier(isPressed: configuration.isPressed, pressedScale: 0.97))
             .opacity(isEnabled || kind == .secondary ? 1 : 0.6)
     }
 
-    private static let primaryGradient = LinearGradient(
-        colors: [Color(red: 217 / 255, green: 7 / 255, blue: 18 / 255),
-                 Color(red: 250 / 255, green: 88 / 255, blue: 96 / 255)],
-        startPoint: .top, endPoint: .bottom
+    @ViewBuilder
+    private var background: some View {
+        if kind == .primary, let gradient = Self.primaryGradient {
+            Canvas { context, size in
+                context.withCGContext { context in
+                    context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+                }
+            }
+            .clipShape(.capsule)
+        } else if kind == .primary {
+            Capsule().fill(BeaverUI.ColorToken.Button.primaryGradient)
+        } else {
+            Capsule().fill(Self.secondaryGradient)
+        }
+    }
+
+    // Figma와 같은 sRGB 공간에서 #D90712 → #FA5860 사이를 보간한다.
+    private static let primaryGradient = CGGradient(
+        colorSpace: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+        colorComponents: [217 / 255, 7 / 255, 18 / 255, 1, 250 / 255, 88 / 255, 96 / 255, 1],
+        locations: nil,
+        count: 2
     )
 
     private static let secondaryGradient = LinearGradient(
@@ -51,7 +66,6 @@ private struct ActionLabelStyle: LabelStyle {
         HStack(spacing: BeaverUI.Spacing._8) {
             configuration.icon
                 .font(.system(size: 22))
-                .frame(width: 24, height: 24)
             configuration.title
         }
     }

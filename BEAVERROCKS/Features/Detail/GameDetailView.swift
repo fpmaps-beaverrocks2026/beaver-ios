@@ -8,6 +8,7 @@ import SwiftUI
 /// 내비게이션 스택 안에 놓는다 (지도 · 나의 기록은 밀어 넣고, 시트로 열 때는 `GameDetailSheet`를 쓴다).
 struct GameDetailView: View {
     @Bindable var store: StoreOf<GameDetailFeature>
+    var hasTabBar = true
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -77,6 +78,7 @@ struct GameDetailView: View {
                 .contentShape(.rect.inset(by: -12))
             }
         }
+        .frame(maxWidth: 325, alignment: .leading)
     }
 
     // MARK: - 탭
@@ -179,7 +181,13 @@ struct GameDetailView: View {
                 Button {
                     store.send(.reviewButtonTapped)
                 } label: {
-                    Label(store.myReview == nil ? "내 평론 남기기" : "내 평론 수정하기", systemImage: "pencil.tip")
+                    Label {
+                        Text(store.myReview == nil ? "내 평론 남기기" : "내 평론 수정하기")
+                    } icon: {
+                        Image(systemName: "paintbrush.pointed")
+                            .rotationEffect(.degrees(90))
+                            .frame(width: 24, height: 24)
+                    }
                 }
                 .buttonStyle(.capsulePrimary)
                 .disabled(store.isDeletingReview)
@@ -187,13 +195,21 @@ struct GameDetailView: View {
                 Button {
                     store.send(.showOnMapButtonTapped)
                 } label: {
-                    Label("부스 찾아가기", systemImage: "figure.walk")
+                    Label {
+                        Text("부스 찾아가기")
+                    } icon: {
+                        Image(systemName: "figure.walk")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 14, height: 22)
+                    }
                 }
                 .buttonStyle(.capsulePrimary)
             }
         }
         .padding(.horizontal, BeaverUI.Spacing._16)
-        .padding(.vertical, BeaverUI.Spacing._8)
+        .padding(.top, BeaverUI.Spacing._8)
+        .padding(.bottom, BeaverUI.Spacing._8 + (hasTabBar ? BeaverUI.Spacing._20 : 0))
     }
 }
 
@@ -203,7 +219,7 @@ struct GameDetailSheet: View {
 
     var body: some View {
         NavigationStack {
-            GameDetailView(store: store)
+            GameDetailView(store: store, hasTabBar: false)
         }
         .presentationDetents([.large])
         .presentationBackground(BeaverUI.ColorToken.Surface.background)

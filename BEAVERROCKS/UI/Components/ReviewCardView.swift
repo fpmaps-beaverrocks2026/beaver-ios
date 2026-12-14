@@ -27,7 +27,8 @@ struct ReviewCardView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(BeaverUI.Spacing._16)
+        .padding([.leading, .vertical], BeaverUI.Spacing._16)
+        .padding(.trailing, BeaverUI.Spacing._20)
         .background(BeaverUI.ColorToken.Surface.card, in: .rect(cornerRadius: BeaverUI.Radius.bookSearch))
         .accessibilityElement(children: .combine)
     }
@@ -48,7 +49,7 @@ struct ReviewPlaceholderCardView: View {
     var showsStars = true
 
     var body: some View {
-        VStack(spacing: BeaverUI.Spacing._8) {
+        VStack(spacing: BeaverUI.Spacing._4) {
             Text(message)
                 .beaverTypography(.caption1)
                 .foregroundStyle(BoothScreenColors.primaryText)
@@ -56,14 +57,15 @@ struct ReviewPlaceholderCardView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if showsStars {
                 ViewThatFits(in: .horizontal) {
-                    StarRatingView(stars: 0, size: 40, spacing: 8, showsLabel: false)
+                    StarRatingView(stars: 0, size: 36, spacing: 12, showsLabel: false)
                     StarRatingView(stars: 0, size: 28, spacing: 6, showsLabel: false)
                 }
+                .frame(height: 52)
                 .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, BeaverUI.Spacing._16)
+        .padding(.vertical, showsStars ? BeaverUI.Spacing._12 : BeaverUI.Spacing._16)
         .padding(.horizontal, BeaverUI.Spacing._16)
         .background(BeaverUI.ColorToken.Surface.card, in: .rect(cornerRadius: BeaverUI.Radius.bookSearch))
     }

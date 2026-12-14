@@ -14,13 +14,15 @@ struct BoothScreenHeader: View {
     var body: some View {
         Text(title)
             .font(.headline)
+            .tracking(-0.34)
             .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
             .lineLimit(1)
             .padding(.horizontal, 68)
             .frame(maxWidth: .infinity, minHeight: 48)
             .accessibilityAddTraits(.isHeader)
             .overlay(alignment: .leading) {
-                BeaverUI.GlassIconButton("뒤로", systemImage: "chevron.left", symbolSize: 20, action: onBack)
+                BeaverUI.GlassIconButton("뒤로", systemImage: "chevron.left", symbolSize: 22, action: onBack)
+                    .background(BeaverUI.ColorToken.glassBackground, in: .circle)
                     .disabled(!canGoBack)
                     .padding(.leading, BeaverUI.Spacing._16)
             }
