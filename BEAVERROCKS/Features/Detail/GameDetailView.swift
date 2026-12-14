@@ -156,7 +156,16 @@ struct GameDetailView: View {
                     .padding(.top, BeaverUI.Spacing._8)
             }
         } else {
-            ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼을 평론을 작성하고 공유해보세요!")
+            Button {
+                store.send(.reviewButtonTapped)
+            } label: {
+                ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼을 평론을 작성하고 공유해보세요!")
+                    .contentShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
+            }
+            .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
+            .disabled(store.isDeletingReview)
+            .accessibilityLabel("내 평론 남기기")
+            .accessibilityHint("평론 작성 화면을 엽니다")
         }
     }
 
