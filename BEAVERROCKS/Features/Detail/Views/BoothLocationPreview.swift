@@ -6,18 +6,17 @@ struct BoothLocationPreview: View {
     let booth: EventBooth
 
     var body: some View {
-        SetecIndoorMapView(
-            highlightedUnitID: booth.unitID,
+        SetecBoothLocationMap(
+            unitID: booth.unitID,
             booths: EventBooth.mapBooths,
             exhibitionHall: booth.hall
-        )
-        .frame(height: 156)
-        .frame(maxWidth: .infinity)
-        .background(BeaverUI.ColorToken.Surface.card)
-        .overlay {
+        ) {
             // 핀 끝을 지도가 가운데에 맞춘 부스에 댄다.
             locationPin.offset(y: -12)
         }
+        .frame(height: 156)
+        .frame(maxWidth: .infinity)
+        .background(BeaverUI.ColorToken.Surface.card)
         .clipShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)

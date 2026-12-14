@@ -38,7 +38,7 @@ struct GameInfoView: View {
                     }
                     .beaverTypography(.caption1)
                     .foregroundStyle(BoothScreenColors.primaryText)
-                    .frame(minHeight: Theme.touchMinimum)
+                    .frame(minHeight: Theme.touchMinimum, alignment: .topLeading)
                     .contentShape(.rect)
                 }
             }
