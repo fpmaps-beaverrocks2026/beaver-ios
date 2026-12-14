@@ -74,7 +74,7 @@ struct ReviewPlaceholderCardView: View {
 #Preview {
     VStack(spacing: 12) {
         ReviewCardView(author: "익명 비버", stars: 5, text: "손맛이 좋은 퍼즐 게임")
-        ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼을 평론을 작성하고 공유해보세요!")
+        ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼으로 평론을 작성하고 공유해보세요!")
     }
     .padding()
     .background(BeaverUI.ColorToken.Surface.background)
