@@ -487,7 +487,7 @@ private struct MapSurface: UIViewRepresentable {
             if let routeLine, (overlay as AnyObject) === routeLine {
                 let renderer = MKPolylineRenderer(polyline: routeLine)
                 renderer.strokeColor = renderedRoute?.lineColor
-                renderer.lineWidth = 5
+                renderer.lineWidth = 4
                 renderer.lineDashPattern = [0.1, 8]
                 renderer.lineCap = .round
                 renderer.lineJoin = .round

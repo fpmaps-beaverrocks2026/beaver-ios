@@ -37,6 +37,7 @@ struct RouteView: View {
                     .background(alignment: .bottom) {
                         LinearGradient(colors: [.clear, BeaverUI.ColorToken.Surface.card],
                                        startPoint: .top, endPoint: .bottom)
+                            .frame(height: store.phase == .nearby ? 112 : 193)
                             .allowsHitTesting(false)
                     }
             }
@@ -80,7 +81,7 @@ struct RouteView: View {
                 VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
                     Text(guidingInstruction)
                         .beaverTypography(.title2)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                        .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
                     Text(guidingHint)
                         .beaverTypography(.body1)
                         .foregroundStyle(BeaverUI.ColorToken.neutralTertiary)
@@ -98,13 +99,13 @@ struct RouteView: View {
                     Text(startHall.map { "지금 계신 \($0.rawValue)전시관에서\n가까운 부스를 모아봤어요." }
                          ?? "지금 계신 곳에서\n가까운 부스를 모아봤어요.")
                         .beaverTypography(.title2)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                        .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
                     Text("가고 싶은 부스를 선택하면 길을 안내해드릴게요.")
                         .beaverTypography(.body1)
                         .foregroundStyle(BeaverUI.ColorToken.neutralTertiary)
                 }
                 .accessibilityElement(children: .combine)
-                MapHallChip(title: startHall.map { "현재 위치 · \($0.rawValue)전시관" } ?? "현재 위치")
+                MapHallChip(title: startHall.map { "현재 위치 • \($0.rawValue)전시관" } ?? "현재 위치")
                     .contextMenu {
                         Picker("추천 방향", selection: $store.direction) {
                             ForEach(BoothRoute.Direction.allCases, id: \.self) { direction in
@@ -129,13 +130,14 @@ struct RouteView: View {
                         .fixedSize(horizontal: true, vertical: false)
                 }
                 .font(.system(size: 17, weight: .semibold))
+                .tracking(-0.34)
                 .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
                 .padding(.horizontal, 56)
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(destination.titleKo) 찾아가는중")
             }
-            BeaverUI.GlassIconButton("뒤로 가기", systemImage: "chevron.backward", symbolSize: 19) {
+            BeaverUI.GlassIconButton("뒤로 가기", systemImage: "chevron.backward", symbolSize: 17) {
                 store.send(.closeButtonTapped)
             }
         }
@@ -169,10 +171,18 @@ struct RouteView: View {
                 Button {
                     store.send(.arrivedButtonTapped)
                 } label: {
-                    Label("부스에 도착했어요!", systemImage: "figure.walk")
+                    HStack(spacing: BeaverUI.Spacing._8) {
+                        Image(systemName: "figure.walk")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 14, height: 22)
+                            .accessibilityHidden(true)
+                        Text("부스에 도착했어요!")
+                    }
                 }
-                .buttonStyle(.capsulePrimary)
+                .buttonStyle(RoutePrimaryButtonStyle())
                 BeaverUI.UnderlinedButton("홈으로 돌아가기") { store.send(.closeButtonTapped) }
+                    .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay, BeaverUI.ColorPrimitive.Grayscale._300)
                     .padding(.top, BeaverUI.Spacing._4)
                     .frame(maxWidth: .infinity)
             }
@@ -181,7 +191,7 @@ struct RouteView: View {
             VStack(spacing: BeaverUI.Spacing._16) {
                 recommendationCards
                 Button("홈으로 돌아가기") { store.send(.closeButtonTapped) }
-                    .buttonStyle(.capsulePrimary)
+                    .buttonStyle(RoutePrimaryButtonStyle())
                     .padding(.horizontal, BeaverUI.Spacing._16)
             }
         case .locating:
@@ -213,5 +223,20 @@ struct RouteView: View {
         .frame(height: 120)
         .id(store.direction)
         .transition(.swapFade)
+    }
+}
+
+private struct RoutePrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .beaverTypography(.body2)
+            .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, BeaverUI.Spacing._12)
+            .frame(maxWidth: .infinity, minHeight: CapsuleActionButtonStyle.height)
+            .background(BeaverUI.ColorToken.Button.routePrimaryGradient, in: .capsule)
+            .contentShape(.capsule)
+            .modifier(PressableModifier(isPressed: configuration.isPressed, pressedScale: 0.97))
     }
 }
