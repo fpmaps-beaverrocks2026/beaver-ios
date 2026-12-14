@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import IndoorMapComponents
 
 /// 길안내 (Hi-Fi 「부스 길찾기 제공」 · 「길찾기_촬영」 · 「다음 탐색 리스트 제공」).
 ///
@@ -26,6 +27,8 @@ struct RouteFeature {
         var start: CatalogGame?
         /// 도착 부스. 추천에서 고르기 전이면 nil.
         var destination: CatalogGame?
+        /// 출발과 도착이 모두 정해졌을 때의 탐색 결과.
+        var routing: BoothRoutingResult?
         /// 추천 방향.
         var direction = BoothRoute.Direction.clockwise
         /// 출발 위치를 찍는 카메라.
@@ -51,20 +54,23 @@ struct RouteFeature {
             return destination == nil ? .nearby : .guiding
         }
 
-        /// 안내 중인 경로.
-        var path: BoothRoute.Path? {
-            guard let start, let destination else { return nil }
-            return BoothRoute.path(from: start.no, to: destination.no, boothNumbers: Self.boothNumbers)
+        var routeCoordinates: [IndoorMapCoordinate]? {
+            guard case let .graph(coordinates, _) = routing else { return nil }
+            return coordinates
         }
 
         /// 지나가는 부스 (가는 순서).
         var passingGames: [CatalogGame] {
-            (path?.passing ?? []).compactMap { Catalog.bundled.games.booth($0) }
+            if case let .graph(_, games) = routing { return games }
+            guard case .fallback = routing, let start, let destination else { return [] }
+            let path = BoothRoute.path(from: start.no, to: destination.no, boothNumbers: Self.boothNumbers)
+            return path.passing.compactMap { Catalog.bundled.games.booth($0) }
         }
 
-        /// 경유 순서를 전시관별로 적용해 지도에서 홀 사이를 한 번만 건넌다.
+        /// 번호순 경로를 그릴 때는 홀 사이를 한 번만 건너도록 경유 부스를 모은다.
         var mapWaypointUnitIDs: [UUID] {
             let passing = passingGames
+            if case .graph = routing { return passing.compactMap(\.mapUnitID) }
             guard let startHall = start?.eventBooth?.hall,
                   let destinationHall = destination?.eventBooth?.hall else {
                 return passing.compactMap(\.mapUnitID)
@@ -116,6 +122,7 @@ struct RouteFeature {
     }
 
     @Dependency(\.date.now) var now
+    @Dependency(\.boothRoutingClient) var boothRouting
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -154,6 +161,7 @@ struct RouteFeature {
 
             case let .recommendationTapped(game):
                 state.destination = game
+                updateRouting(in: &state)
                 return .none
 
             case .arrivedButtonTapped:
@@ -179,5 +187,14 @@ struct RouteFeature {
         state.locate = nil
         state.start = game
         if state.destination == game { state.destination = nil }
+        updateRouting(in: &state)
+    }
+
+    private func updateRouting(in state: inout State) {
+        guard let start = state.start, let destination = state.destination else {
+            state.routing = nil
+            return
+        }
+        state.routing = boothRouting.route(start, destination)
     }
 }

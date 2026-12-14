@@ -65,6 +65,7 @@ struct RouteView: View {
             startUnitID: start.mapUnitID,
             waypointUnitIDs: store.mapWaypointUnitIDs,
             destinationUnitID: store.destination?.mapUnitID,
+            polyline: store.routeCoordinates,
             startLabel: store.phase == .guiding ? "출발" : "현재",
             lineColor: UIColor(BeaverUI.ColorToken.primaryLight),
             startColor: UIColor(BeaverUI.ColorToken.Pin.startBackgroundFill),

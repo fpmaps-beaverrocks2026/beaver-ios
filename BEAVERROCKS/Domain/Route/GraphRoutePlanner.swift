@@ -66,6 +66,8 @@ nonisolated struct GraphRoutePlanner: Sendable {
         self.outgoing = outgoing
     }
 
+    func nodeID(for unitID: UUID) -> NodeID? { graph.nodeByUnitID[unitID] }
+
     func plan(from startUnitID: UUID, to destinationUnitID: UUID) -> Plan? {
         guard let start = graph.nodeByUnitID[startUnitID], let destination = graph.nodeByUnitID[destinationUnitID],
               let shortest = search(from: start, to: destination, penalty: 1) else { return nil }
