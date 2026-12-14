@@ -194,7 +194,7 @@ struct RouteView: View {
             LazyHStack(spacing: BeaverUI.Spacing._8) {
                 ForEach(store.recommendations) { game in
                     BoothBannerCard(game: game, status: store.visitLog.isVisited(game) ? "방문함" : nil) {
-                        BoothCardActionLabel(title: "여기서 출발 →")
+                        BoothCardActionLabel(kind: .startHere)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     }

@@ -12,7 +12,7 @@ struct BoothBannerCard<Accessory: View>: View {
     var height: CGFloat = 120
     /// 글자 배치. 목록 카드는 위쪽, 상세 위의 큰 카드는 아래쪽에 둔다.
     var style: Style = .card
-    /// 오른쪽 아래에 놓을 버튼 (예: `StartHereButton`).
+    /// 오른쪽 아래에 놓을 버튼.
     let accessory: Accessory
     /// 카드를 눌렀을 때 할 일 (`onTap`). 있으면 카드 전체가 버튼이 된다.
     private var action: (() -> Void)?
@@ -77,18 +77,18 @@ struct BoothBannerCard<Accessory: View>: View {
                     HStack(alignment: .firstTextBaseline, spacing: style == .hero ? 6 : 2) {
                         Text(game.titleKo)
                             .beaverTypography(style == .hero ? .title1.weight(.bold) : .title2)
-                            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                            .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.primary : BeaverUI.ColorToken.Text.onOverlay)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         if let status {
                             Text(status)
                                 .beaverTypography(.caption1.weight(.regular))
-                                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                                .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.secondary : BeaverUI.ColorToken.Text.onOverlaySecondary)
                         }
                     }
                     Text(style == .hero ? game.bannerSubtitle : game.cardLocationSummary)
                         .beaverTypography(.caption1.weight(.regular))
-                        .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                        .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.secondary : BeaverUI.ColorToken.Text.onOverlaySecondary)
                         .lineLimit(1)
                 }
                 .padding(BeaverUI.Spacing._16)
@@ -141,23 +141,36 @@ extension CatalogGame {
 
 /// 부스 카드 오른쪽 아래의 작은 동작 버튼.
 struct BoothCardActionLabel: View {
-    let title: String
+    enum Kind {
+        case findBooth, startHere, confirmBooth
+
+        var title: String {
+            switch self {
+            case .findBooth: "이 부스 찾아가기"
+            case .startHere: "여기서 출발 →"
+            case .confirmBooth: "여기가 맞아요!"
+            }
+        }
+    }
+
+    let kind: Kind
 
     var body: some View {
-        Text(title)
+        Text(kind.title)
             .beaverTypography(.caption2, scaling: .fixed)
-            .foregroundStyle(BeaverUI.ColorToken.Button.primaryText)
+            .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
             .padding(BeaverUI.Spacing._8)
             .background(BeaverUI.ColorToken.primaryLight, in: .rect(cornerRadius: BeaverUI.Radius.mapActionButton))
     }
 }
 
-struct StartHereButton: View {
+struct BoothCardButton: View {
+    let kind: BoothCardActionLabel.Kind
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            BoothCardActionLabel(title: "여기서 출발 →")
+            BoothCardActionLabel(kind: kind)
         }
         .buttonStyle(PressScaleButtonStyle())
     }
@@ -198,7 +211,7 @@ struct GameArtBackgroundView: View {
     VStack {
         BoothBannerCard(game: Catalog.bundled.games[0], status: "운영중")
         BoothBannerCard(game: Catalog.bundled.games[1], height: 170) {
-            StartHereButton {}
+            BoothCardButton(kind: .findBooth) {}
         }
     }
     .padding()

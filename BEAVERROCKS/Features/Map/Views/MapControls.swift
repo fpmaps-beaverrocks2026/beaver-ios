@@ -14,7 +14,8 @@ struct MapZoomButtons: View {
             zoomButton("지도 축소", symbol: "minus", scale: 1 / 1.35)
         }
         .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-        .glassEffect(.regular, in: .rect(cornerRadius: BeaverUI.Radius.mapActionButton))
+        .glassEffect(.regular.tint(BeaverUI.ColorToken.glassBackground),
+                     in: .rect(cornerRadius: BeaverUI.Radius.mapActionButton))
         .accessibilityElement(children: .contain)
     }
 

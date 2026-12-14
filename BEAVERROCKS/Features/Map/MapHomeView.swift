@@ -130,15 +130,15 @@ struct MapHomeView: View {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                    .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
                 Text("가고싶은 부스를 입력하세요")
-                    .beaverTypography(.body1.size(17).weight(.regular))
-                    .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                    .font(.system(size: 17))
+                    .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "microphone")
                     .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                    .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
                     .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
             }
             // Hi-Fi: 왼쪽 12, 오른쪽 16. 오른쪽 아이콘은 44 터치 영역 안에서 16 안쪽에 오게 줄인다.
@@ -148,7 +148,7 @@ struct MapHomeView: View {
             .contentShape(.capsule)
         }
         .buttonStyle(GlassContentButtonStyle())
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular.tint(BeaverUI.ColorToken.glassBackground).interactive(), in: .capsule)
         .accessibilityLabel("부스 검색")
         .accessibilityHint("검색 화면을 엽니다")
     }

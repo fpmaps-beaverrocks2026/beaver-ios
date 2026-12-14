@@ -8,7 +8,7 @@ import IndoorMapComponents
 /// 고른 부스는 지도에서 강조한다. 다른 탭에서 「지도에서 이 부스 보기」를 고를 때도 같은 방법으로 보여준다.
 /// 위쪽 안내 카드를 누르면 부스 상세를 연다. 여기서 연 부스는 방문으로 기록하지 않는다.
 /// 아래쪽 시트에서 부스(장르로 거르기)와 편의시설을 둘러본다.
-/// 부스 상세의 「부스 찾아가기」와 시트 카드의 「여기서 출발」은 길안내(`RouteFeature`)를 연다.
+/// 부스 상세와 시트 카드의 찾아가기 버튼은 그 부스까지 길안내를 연다.
 @Reducer
 struct MapHomeFeature {
     /// 아래쪽 시트의 구분.
@@ -106,7 +106,7 @@ struct MapHomeFeature {
         case binding(BindingAction<State>)
         /// 지도 위 검색창을 눌렀을 때. 검색 화면을 연다.
         case searchBarTapped
-        /// 시트 부스 카드의 「여기서 출발」. 그 부스를 지도에서 보여준다.
+        /// 검색에서 고른 부스를 지도에서 보여준다.
         case searchResultSelected(CatalogGame)
         /// 부모가 보낸다: 이 부스를 지도에서 보여준다.
         case showBooth(CatalogGame)
@@ -117,8 +117,8 @@ struct MapHomeFeature {
         case mapBoothTapped(String)
         case mapBoothSheetClosed
         case exhibitionHallTapped(SetecExhibitionHall)
-        /// 시트 부스 카드의 「여기서 출발」. 그 부스에서 가까운 부스를 추천하는 길안내를 연다.
-        case startHereTapped(CatalogGame)
+        /// 시트 부스 카드의 「이 부스 찾아가기」. 그 부스가 도착지다.
+        case findBoothButtonTapped(CatalogGame)
         /// 안내 카드의 닫기. 강조를 끈다.
         case clearFocusButtonTapped
         case detail(PresentationAction<GameDetailFeature.Action>)
@@ -187,17 +187,12 @@ struct MapHomeFeature {
                 state.focusedGame = nil
                 return .none
 
-            // 상세의 「부스 찾아가기」: 상세(와 그 아래 검색 화면)를 닫고 그 부스로 가는 길안내를 연다 (출발 위치부터 찍는다).
-            case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
+            // 상세 또는 시트에서 부스를 고르면 출발 위치를 찍는 카메라를 연다.
+            case let .detail(.presented(.delegate(.showOnMapRequested(game)))),
+                 let .findBoothButtonTapped(game):
                 state.detail = nil
-                state.search = nil
                 focus(game, in: &state)
                 state.route = RouteFeature.State(destination: game)
-                return .none
-
-            case let .startHereTapped(game):
-                focus(game, in: &state)
-                state.route = RouteFeature.State(start: game)
                 return .none
 
             case .route(.presented(.delegate(.close))):

@@ -118,7 +118,7 @@ struct ScanView: View {
                     Button {
                         store.send(.confirmBoothButtonTapped)
                     } label: {
-                        BoothCardActionLabel(title: store.purpose == .checkIn ? "여기가 맞아요!" : "여기서 출발 →")
+                        BoothCardActionLabel(kind: store.purpose == .checkIn ? .confirmBooth : .startHere)
                     }
                     .buttonStyle(PressScaleButtonStyle())
                     .disabled(recognizedGame != nil)
