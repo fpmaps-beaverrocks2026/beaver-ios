@@ -194,6 +194,18 @@ extension BeaverUI {
     }
 }
 
+extension BeaverUI.ColorToken.Text {
+    public static let onOverlay = Color(beaverHex: 0xF5F5F5)
+    public static let onOverlaySecondary = Color(beaverHex: 0xBDBDBD)
+}
+
+extension BeaverUI.ColorToken.Button {
+    public static let routePrimaryGradient = LinearGradient(
+        colors: [Color(beaverHex: 0xD90712), Color(beaverHex: 0xFA5860)],
+        startPoint: .top, endPoint: .bottom
+    )
+}
+
 private extension Color {
     init(beaverHex hex: UInt32) {
         self.init(

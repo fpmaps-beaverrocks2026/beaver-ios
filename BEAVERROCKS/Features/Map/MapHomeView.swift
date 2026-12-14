@@ -10,6 +10,8 @@ struct MapHomeView: View {
     @Bindable var store: StoreOf<MapHomeFeature>
     /// 아래쪽 시트를 펼쳤는지.
     @State private var isSheetExpanded = false
+    @State private var zoomRequest = IndoorMapZoomRequest.none
+    @State private var facilities: [MapFacility] = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 접힌 시트 높이 (탭 바 위로 보이는 부분).
@@ -23,24 +25,34 @@ struct MapHomeView: View {
                                               geometry.size.height - Theme.searchBarHeight - BeaverUI.Spacing._16 * 2)
                 SetecIndoorMapView(
                     viewportInsets: .init(
-                        top: searchTop(insets) + Theme.searchBarHeight + Theme.touchMinimum + BeaverUI.Spacing._10,
+                        top: searchTop(insets) + Theme.searchBarHeight + BeaverUI.Spacing._12,
                         left: 0,
                         bottom: insets.bottom + collapsedSheetHeight,
                         right: 0
                     ),
                     highlightedUnitID: store.focusedUnitID,
                     focusTrigger: store.focusRevision,
+                    zoomRequest: zoomRequest,
                     booths: EventBooth.mapBooths,
                     exhibitionHall: store.displayedHall,
+                    hallZoomScale: 1.13,
+                    onMapLoaded: { facilities = MapFacility.from($0) },
                     onSelectBooth: { booth in
-                        withAnimation(.smooth(duration: 0.28)) { store.send(.mapBoothTapped(booth.code)) }
+                        withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothTapped(booth.code)) }
                     }
                 )
+                .overlay(alignment: .bottomLeading) {
+                    if store.search == nil, !isSheetExpanded {
+                        MapZoomButtons(request: $zoomRequest)
+                            .padding(.leading, Theme.mapFloatingSide)
+                            .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._20)
+                    }
+                }
                 .overlay(alignment: .bottom) {
                     Group {
                         if let booth = store.selectedMapBooth {
                             MapBoothSelectionSheet(booth: booth) {
-                                withAnimation(.smooth(duration: 0.28)) { store.send(.mapBoothSheetClosed) }
+                                withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothSheetClosed) }
                             } openGame: { game in
                                 store.send(.boothCardTapped(game))
                             }
@@ -52,18 +64,17 @@ struct MapHomeView: View {
                                            bottomInset: insets.bottom,
                                            allowsContentDrag: store.sheetTab == .booths,
                                            isExpanded: $isSheetExpanded) {
-                                MapSheetContentView(store: store, isExpanded: isSheetExpanded)
+                                MapSheetContentView(store: store, isExpanded: isSheetExpanded, availableFacilities: facilities)
                             }
                             .transition(.opacity)
                         }
                     }
-                    // '나의 찾기'처럼 화면 양옆에 8만 띄워 거의 꽉 채운다.
                     .padding(.horizontal, MapBottomSheet<EmptyView>.sideGap)
                 }
                 .overlay(alignment: .top) {
                     VStack(spacing: BeaverUI.Spacing._10) {
                         searchBar
-                        hallPicker
+                        if store.search == nil { hallPicker }
                         if let game = store.focusedGame {
                             focusCard(game)
                                 // 검색창 아래에서 내려오듯 나타나고, 사라질 때는 더 빨리 흐려진다.
@@ -119,15 +130,15 @@ struct MapHomeView: View {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                    .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
                 Text("가고싶은 부스를 입력하세요")
-                    .beaverTypography(.body1.size(17).weight(.regular))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                    .font(.system(size: 17))
+                    .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "microphone")
                     .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                    .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
                     .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
             }
             // Hi-Fi: 왼쪽 12, 오른쪽 16. 오른쪽 아이콘은 44 터치 영역 안에서 16 안쪽에 오게 줄인다.
@@ -137,7 +148,7 @@ struct MapHomeView: View {
             .contentShape(.capsule)
         }
         .buttonStyle(GlassContentButtonStyle())
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular.tint(BeaverUI.ColorToken.glassBackground).interactive(), in: .capsule)
         .accessibilityLabel("부스 검색")
         .accessibilityHint("검색 화면을 엽니다")
     }
@@ -148,29 +159,19 @@ struct MapHomeView: View {
     }
 
     private var hallPicker: some View {
-        HStack(spacing: BeaverUI.Spacing._8) {
-            ForEach(SetecExhibitionHall.allCases, id: \.self) { hall in
-                let selected = store.displayedHall == hall
-                Button {
-                    isSheetExpanded = false
-                    withAnimation(.smooth(duration: 0.28)) { store.send(.exhibitionHallTapped(hall)) }
-                } label: {
-                    Text(hall.title)
-                        .beaverTypography(.caption1.weight(.semibold))
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                        .padding(.horizontal, BeaverUI.Spacing._12)
-                        .frame(minHeight: Theme.touchMinimum)
-                        .background {
-                            if selected { Capsule().fill(BeaverUI.ColorToken.Surface.sheet) }
-                        }
-                        .contentShape(.capsule)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
+        let hall = store.displayedHall
+        let otherHall: SetecExhibitionHall = hall == .first ? .second : .first
+        return Button {
+            isSheetExpanded = false
+            withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) {
+                store.send(.exhibitionHallTapped(otherHall))
             }
+        } label: {
+            MapHallChip(title: "현재 \(hall.rawValue)전시관", interactive: true)
         }
-        .glassEffect(.regular, in: .capsule)
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .buttonStyle(GlassContentButtonStyle())
+        .accessibilityHint("\(otherHall.title) 지도를 보여줍니다")
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// 지도에서 보여주는 부스 안내. 누르면 부스 상세를 연다. 부스 자리가 아직 지도에 없으면 그렇게 알린다.

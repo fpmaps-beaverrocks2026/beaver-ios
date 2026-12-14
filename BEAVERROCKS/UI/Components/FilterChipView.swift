@@ -9,16 +9,19 @@ struct FilterChipLabel: View {
 
     var body: some View {
         Text(title)
-            .beaverTypography(.body2.weight(.regular), scaling: .fixed)
-            .foregroundStyle(isSelected ? BeaverUI.ColorToken.Chip.selectedText : BeaverUI.ColorToken.Text.primary)
+            .font(.system(size: 15, weight: isSelected ? .semibold : .regular))
+            .tracking(-0.23)
+            .foregroundStyle(isSelected ? BeaverUI.ColorToken.Chip.selectedText : BeaverUI.ColorToken.Text.onOverlay)
             .lineLimit(1)
-            .padding(.horizontal, BeaverUI.Spacing._8)
+            .padding(.horizontal, BeaverUI.Spacing._10)
             .frame(height: Self.height)
             .contentShape(.capsule)
     }
 
     /// Hi-Fi 칩 높이.
     static let height: CGFloat = 28
+    static let background = Color(uiColor: .tertiarySystemFill)
+    static let selectedBackground = BeaverUI.ColorToken.primaryLight.opacity(61.0 / 255)
 }
 
 /// 필터 칩을 가로로 늘어놓고, 넘치면 가로로 스크롤한다.
@@ -37,7 +40,7 @@ struct FilterChipRow<Option: Hashable, Leading: View>: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
-                HStack(spacing: BeaverUI.Spacing._10) {
+                HStack(spacing: BeaverUI.Spacing._8) {
                     leading
                     ForEach(options, id: \.self) { option in
                         let isSelected = option == selection
@@ -48,10 +51,10 @@ struct FilterChipRow<Option: Hashable, Leading: View>: View {
                                 .background {
                                     if isSelected {
                                         Capsule()
-                                            .fill(BeaverUI.ColorToken.Chip.selectedBackground)
+                                            .fill(FilterChipLabel.selectedBackground)
                                             .matchedGeometryEffect(id: "highlight", in: highlight)
                                     } else {
-                                        Capsule().fill(BeaverUI.ColorToken.Chip.filterBackground)
+                                        Capsule().fill(FilterChipLabel.background)
                                     }
                                 }
                         }

@@ -1,6 +1,28 @@
 import MapKit
 import SwiftUI
 
+/// 도면에 그릴 경로의 부스 공간과 표시 색.
+public struct IndoorMapRoute: Equatable {
+    public let startUnitID: UUID?
+    public let waypointUnitIDs: [UUID]
+    public let destinationUnitID: UUID?
+    let startLabel: String
+    let lineColor: UIColor
+    let startColor: UIColor
+    let destinationColor: UIColor
+
+    public init(startUnitID: UUID?, waypointUnitIDs: [UUID], destinationUnitID: UUID?,
+                startLabel: String, lineColor: UIColor, startColor: UIColor, destinationColor: UIColor) {
+        self.startUnitID = startUnitID
+        self.waypointUnitIDs = waypointUnitIDs
+        self.destinationUnitID = destinationUnitID
+        self.startLabel = startLabel
+        self.lineColor = lineColor
+        self.startColor = startColor
+        self.destinationColor = destinationColor
+    }
+}
+
 /// 선택한 층의 실내 지도와 시설, 찜 표시를 보여 줍니다.
 /// 편의시설을 숨겨도 계단, 엘리베이터와 찜은 표시합니다.
 /// 강조할 공간(`highlightedUnitID`)을 넘기면 그 공간이 있는 층을 열고, 공간을 강조색으로 칠한 뒤 그곳으로 지도를 옮깁니다.
@@ -27,6 +49,8 @@ public struct IndoorMapView: View {
     private let booths: [IndoorMapBooth]
     private let viewportUnitID: UUID?
     private let heading: Double?
+    private let viewportZoomScale: Double
+    private let route: IndoorMapRoute?
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -80,6 +104,8 @@ public struct IndoorMapView: View {
         booths: [IndoorMapBooth] = [],
         viewportUnitID: UUID? = nil,
         heading: Double? = nil,
+        viewportZoomScale: Double = 1,
+        route: IndoorMapRoute? = nil,
         onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
         onSelectFavorite: @escaping (IndoorMapMarker) -> Void = { _ in }
     ) {
@@ -95,6 +121,8 @@ public struct IndoorMapView: View {
         self.booths = booths
         self.viewportUnitID = viewportUnitID
         self.heading = heading
+        self.viewportZoomScale = viewportZoomScale
+        self.route = route
         self.onSelectBooth = onSelectBooth
         self.onSelectFavorite = onSelectFavorite
     }
@@ -116,7 +144,8 @@ public struct IndoorMapView: View {
         }
         MapSurface(map: map, floor: floor, markers: visibleMarkers, highlightedUnit: highlightedUnit,
                    focusTrigger: focusTrigger, zoomRequest: zoomRequest, viewportInsets: viewportInsets,
-                   booths: booths, viewportUnit: viewportUnit, heading: heading, onSelectBooth: onSelectBooth,
+                   booths: booths, viewportUnit: viewportUnit, heading: heading, viewportZoomScale: viewportZoomScale,
+                   route: route, onSelectBooth: onSelectBooth,
                    onSelectFavorite: onSelectFavorite)
     }
 }
@@ -133,6 +162,8 @@ private struct MapSurface: UIViewRepresentable {
     let booths: [IndoorMapBooth]
     let viewportUnit: IndoorMapElement?
     let heading: Double?
+    let viewportZoomScale: Double
+    let route: IndoorMapRoute?
     let onSelectBooth: ((IndoorMapBooth) -> Void)?
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -183,6 +214,10 @@ private struct MapSurface: UIViewRepresentable {
         private var renderedHighlightID: UUID?
         private var renderedFocusTrigger = 0
         private var renderedViewportUnitID: UUID?
+        private var renderedRoute: IndoorMapRoute?
+        private var routeLine: MKPolyline?
+        private var routePins: [IndoorMapRoutePin] = []
+        private var routeGeometry: IndoorMapGeometry?
         private var renderedBooths: [IndoorMapBooth] = []
         private var boothAnnotations: [IndoorMapBoothAnnotation] = []
         private var backgroundTiles: IndoorMapBackgroundTiles?
@@ -192,6 +227,7 @@ private struct MapSurface: UIViewRepresentable {
         private var pendingCameraGeometry: IndoorMapGeometry?
         private var pendingFocus = false
         private var pendingHeading: Double?
+        private var viewportZoomScale = 1.0
         private var styles: [ObjectIdentifier: IndoorOverlayStyle] = [:]
         private var onSelectFavorite: ((IndoorMapMarker) -> Void)?
         private var onSelectBooth: ((IndoorMapBooth) -> Void)?
@@ -200,28 +236,34 @@ private struct MapSurface: UIViewRepresentable {
             onSelectFavorite = surface.onSelectFavorite
             onSelectBooth = surface.onSelectBooth
             viewportInsets = surface.viewportInsets
+            viewportZoomScale = surface.viewportZoomScale
             let mapChanged = renderedMap != surface.map
             let floorChanged = renderedFloorID != surface.floor?.id
             let highlightChanged = renderedHighlightID != surface.highlightedUnit?.sourceID
             let focusTriggered = renderedFocusTrigger != surface.focusTrigger
             let viewportChanged = renderedViewportUnitID != surface.viewportUnit?.sourceID
             let boothsChanged = renderedBooths != surface.booths
+            let routeChanged = renderedRoute != surface.route
             if mapChanged || floorChanged || boothsChanged {
                 updateBooths(surface, in: view)
             }
-            if mapChanged || floorChanged || highlightChanged || focusTriggered || viewportChanged || boothsChanged {
-                if mapChanged || floorChanged || highlightChanged || boothsChanged {
-                    render(surface, in: view)
-                }
+            let redraw = mapChanged || floorChanged || highlightChanged || boothsChanged
+            if redraw { render(surface, in: view) }
+            if redraw || routeChanged { updateRoute(surface, in: view) }
+            if redraw || focusTriggered || viewportChanged || routeChanged {
                 if mapChanged { applyCameraLimits(for: surface.map, in: view) }
                 let highlightedBooth = boothAnnotations.contains { $0.booth.unitID == surface.highlightedUnit?.sourceID }
-                if let unit = surface.highlightedUnit,
+                if let routeGeometry, routeChanged || redraw || focusTriggered || viewportChanged {
+                    pendingCameraGeometry = routeGeometry
+                    pendingFocus = true
+                    animatesPendingCamera = renderedMap != nil
+                } else if let unit = surface.highlightedUnit,
                    focusTriggered || mapChanged || viewportChanged || (highlightChanged && !highlightedBooth) {
                     // 이미 보던 지도면 강조한 공간으로 부드럽게 옮긴다.
                     pendingCameraGeometry = unit.geometry
                     pendingFocus = true
                     animatesPendingCamera = renderedMap != nil
-                } else if mapChanged || floorChanged || viewportChanged {
+                } else if mapChanged || floorChanged || viewportChanged || routeChanged {
                     pendingCameraGeometry = surface.viewportUnit?.geometry ?? surface.floor?.geometry
                         ?? surface.map.venue.geometry
                     pendingFocus = false
@@ -245,6 +287,48 @@ private struct MapSurface: UIViewRepresentable {
                 view.setCamera(camera, animated: true)
             }
             annotations.update(surface.markers, in: view)
+        }
+
+        private func updateRoute(_ surface: MapSurface, in view: MKMapView) {
+            if let routeLine { view.removeOverlay(routeLine) }
+            view.removeAnnotations(routePins)
+            routeLine = nil
+            routePins = []
+            routeGeometry = nil
+            renderedRoute = surface.route
+            guard let route = surface.route else { return }
+
+            let units = Dictionary(uniqueKeysWithValues: surface.map.features.lazy
+                .filter { $0.kind == .unit && $0.floorID == surface.floor?.id }
+                .map { ($0.sourceID, $0.geometry) })
+
+            func center(of id: UUID) -> IndoorMapCoordinate? {
+                guard let geometry = units[id] else { return nil }
+                let rect = MapKitGeometry.mapRect(for: geometry)
+                guard !rect.isNull else { return nil }
+                let center = MKMapPoint(x: rect.midX, y: rect.midY).coordinate
+                return IndoorMapCoordinate(latitude: center.latitude, longitude: center.longitude)
+            }
+
+            let start = route.startUnitID.flatMap(center)
+            let destination = route.destinationUnitID.flatMap(center)
+            if let start {
+                routePins.append(IndoorMapRoutePin(coordinate: start.clCoordinate,
+                                                   label: route.startLabel,
+                                                   color: route.startColor))
+            }
+            if let destination {
+                routePins.append(IndoorMapRoutePin(coordinate: destination.clCoordinate,
+                                                   label: "도착", color: route.destinationColor))
+            }
+            if let start, let destination {
+                let points = [start] + route.waypointUnitIDs.compactMap(center) + [destination]
+                let line = MKPolyline(coordinates: points.map(\.clCoordinate), count: points.count)
+                routeLine = line
+                routeGeometry = .lineString(points)
+                view.addOverlay(line, level: .aboveLabels)
+            }
+            view.addAnnotations(routePins)
         }
 
         func installBoothGesture(in view: MKMapView) {
@@ -383,7 +467,8 @@ private struct MapSurface: UIViewRepresentable {
             defer { animatesPendingCamera = false }
             if let heading = pendingHeading, let camera = IndoorMapCamera.fitted(
                 to: geometry, in: view, padding: fits ? padding : .zero,
-                heading: heading, minimumSpan: pendingFocus ? MapSurface.highlightFocusMeters : 12
+                heading: heading, minimumSpan: pendingFocus ? MapSurface.highlightFocusMeters : 12,
+                zoomScale: pendingFocus ? 1 : viewportZoomScale
             ) {
                 view.setCamera(camera, animated: animatesPendingCamera)
                 return
@@ -399,6 +484,15 @@ private struct MapSurface: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
             if let tiles = overlay as? IndoorMapBackgroundTiles { return MKTileOverlayRenderer(tileOverlay: tiles) }
+            if let routeLine, (overlay as AnyObject) === routeLine {
+                let renderer = MKPolylineRenderer(polyline: routeLine)
+                renderer.strokeColor = renderedRoute?.lineColor
+                renderer.lineWidth = 4
+                renderer.lineDashPattern = [0.1, 8]
+                renderer.lineCap = .round
+                renderer.lineJoin = .round
+                return renderer
+            }
             let renderer: MKOverlayPathRenderer
             switch overlay {
             case let polygon as MKPolygon: renderer = MKPolygonRenderer(polygon: polygon)
@@ -412,6 +506,13 @@ private struct MapSurface: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+            if let pin = annotation as? IndoorMapRoutePin {
+                let reuseID = IndoorMapRoutePinView.reuseID
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapRoutePinView
+                    ?? IndoorMapRoutePinView(annotation: pin, reuseIdentifier: reuseID)
+                view.configure(pin)
+                return view
+            }
             if let booth = annotation as? IndoorMapBoothAnnotation {
                 let reuseID = IndoorMapBoothAnnotationView.reuseID
                 let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapBoothAnnotationView

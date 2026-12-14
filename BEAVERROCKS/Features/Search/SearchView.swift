@@ -36,12 +36,14 @@ struct SearchView: View {
     private var searchField: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 17, weight: .regular))
-                .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                .font(.system(size: 17))
+                .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
                 .accessibilityHidden(true)
-            TextField("가고싶은 부스를 입력하세요", text: $store.query)
-                .beaverTypography(.body1.size(17).weight(.regular))
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+            TextField("부스 검색", text: $store.query,
+                      prompt: Text("가고싶은 부스를 입력하세요").foregroundStyle(BeaverUI.ColorToken.Text.onOverlay))
+                .font(.system(size: 17))
+                .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
+                .tint(.blue)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
                 .focused($isFocused)
@@ -50,8 +52,8 @@ struct SearchView: View {
                 store.send(.clearButtonTapped)
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._500)
+                    .font(.system(size: 17))
+                    .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
                     .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
                     .contentShape(.rect)
             }
@@ -61,7 +63,7 @@ struct SearchView: View {
         .padding(.leading, 12)
         .padding(.trailing, 2)
         .frame(height: Theme.searchBarHeight)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular.tint(BeaverUI.ColorToken.glassBackground).interactive(), in: .capsule)
     }
 
     // MARK: - 최근 검색어
@@ -70,12 +72,12 @@ struct SearchView: View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
             Text("최근 검색어")
                 .beaverTypography(.body2)
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
             if store.recentSearches.isEmpty {
                 Text("부스 번호, 게임 이름, 팀 이름, 장르로 찾아보세요")
                     .beaverTypography(.caption1)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                    .foregroundStyle(BeaverUI.ColorToken.Text.onOverlaySecondary)
             } else {
                 FlowLayout(horizontalSpacing: BeaverUI.Spacing._8, verticalSpacing: BeaverUI.Spacing._8) {
                     ForEach(store.recentSearches, id: \.self) { term in
@@ -101,22 +103,23 @@ struct SearchView: View {
         } else {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(items, id: \.self) { term in
+                    ForEach(items) { game in
                         Button {
-                            store.send(.suggestionTapped(term))
+                            store.send(.suggestionTapped(game))
                         } label: {
-                            Text(term)
-                                .beaverTypography(.caption1)
-                                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                            Text(game.titleKo)
+                                .beaverTypography(.body2)
+                                .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
                                 .lineLimit(1)
-                                .frame(maxWidth: .infinity, minHeight: 35, alignment: .leading)
+                                .padding(.top, BeaverUI.Spacing._4)
+                                .frame(maxWidth: .infinity, minHeight: 35, alignment: .topLeading)
                                 .contentShape(.rect)
                         }
                         // 목록 줄은 크기를 바꾸지 않고 눌린 동안만 어두워진다.
                         .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
                     }
                 }
-                .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.horizontal, 19)
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.immediately)
@@ -128,41 +131,40 @@ struct SearchView: View {
     @ViewBuilder
     private var results: some View {
         let games = store.results
-        VStack(alignment: .leading, spacing: BeaverUI.Spacing._16) {
+        VStack(alignment: .leading, spacing: 27) {
             FilterChipRow(options: store.genreOptions, title: \.title,
                           selection: $store.genreFilter) {
                 sortMenu
             }
             .padding(.horizontal, BeaverUI.Spacing._16)
 
-            if store.matchedGames.isEmpty {
-                NoResultView(query: store.trimmedQuery)
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
-                        Text("총 \(games.count)개")
-                            .beaverTypography(.caption1)
-                            .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                            .contentTransition(.numericText(value: Double(games.count)))
-                        ForEach(games) { game in
-                            Button {
-                                store.send(.resultTapped(game))
-                            } label: {
-                                SearchResultCard(game: game)
-                            }
-                            // 넓은 카드는 조금만 줄인다.
-                            .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
-                            .accessibilityHint("부스 정보를 엽니다")
-                        }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 9) {
+                    Text("총 \(games.count)개")
+                        .beaverTypography(.caption1)
+                        .foregroundStyle(BeaverUI.ColorToken.Text.onOverlaySecondary)
+                        .contentTransition(.numericText(value: Double(games.count)))
+                    if games.isEmpty {
+                        NoResultView(query: store.trimmedQuery)
                     }
-                    .padding(.horizontal, BeaverUI.Spacing._16)
-                    .padding(.bottom, BeaverUI.Spacing._24)
+                    ForEach(games) { game in
+                        Button {
+                            store.send(.resultTapped(game))
+                        } label: {
+                            SearchResultCard(game: game)
+                        }
+                        // 넓은 카드는 조금만 줄인다.
+                        .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
+                        .accessibilityHint("부스 정보를 엽니다")
+                    }
                 }
-                .scrollIndicators(.hidden)
-                .scrollDismissesKeyboard(.immediately)
-                .id(ResultIdentity(filter: store.genreFilter, sort: store.sort))
-                .transition(.swapFade)
+                .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.bottom, BeaverUI.Spacing._24)
             }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.immediately)
+            .id(ResultIdentity(filter: store.genreFilter, sort: store.sort))
+            .transition(.swapFade)
         }
     }
 
@@ -176,10 +178,10 @@ struct SearchView: View {
             }
         } label: {
             Image(systemName: "line.3.horizontal.decrease")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .font(.system(size: 15))
+                .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
                 .frame(width: FilterChipLabel.height, height: FilterChipLabel.height)
-                .background(BeaverUI.ColorToken.Chip.filterBackground, in: .circle)
+                .background(FilterChipLabel.background, in: .circle)
                 .contentShape(.circle)
         }
         .accessibilityLabel("정렬")
@@ -203,14 +205,14 @@ private struct RecentSearchChip: View {
             Button(action: onTap) {
                 Text(term)
                     .beaverTypography(.caption1, scaling: .fixed)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
             }
             .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
             Button(action: onRemove) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                    .font(.system(size: 13, weight: .light))
+                    .foregroundStyle(.white)
                     .frame(width: 20, height: 20)
                     .contentShape(.rect)
             }
@@ -230,26 +232,21 @@ struct SearchResultCard: View {
     var body: some View {
         GameArtBackgroundView(art: game.art)
             .frame(height: 120)
-            .overlay {
-                // Hi-Fi: 왼쪽 70%에서 42% 지점까지 30%로 옅어지는 검은 그라데이션.
-                LinearGradient(stops: [.init(color: .black.opacity(0.7), location: 0),
-                                       .init(color: .black.opacity(0.3), location: 0.42)],
-                               startPoint: .leading, endPoint: .trailing)
-            }
+            .overlay { BoothBannerMetrics.imageScrim }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(game.titleKo)
                         .beaverTypography(.title2)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                        .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text(game.bannerSubtitle)
+                    Text(game.cardLocationSummary)
                         .beaverTypography(.caption1)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                        .foregroundStyle(BeaverUI.ColorToken.Text.onOverlaySecondary)
                         .lineLimit(1)
                     Text(game.coreKo)
                         .beaverTypography(.caption2)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                        .foregroundStyle(BeaverUI.ColorToken.Text.onOverlaySecondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
