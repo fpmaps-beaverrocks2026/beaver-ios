@@ -74,6 +74,7 @@ public struct IndoorMapView: View {
     private let heading: Double?
     private let viewportZoomScale: Double
     private let route: IndoorMapRoute?
+    private let placePins: [IndoorMapPlacePin]
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -114,6 +115,7 @@ public struct IndoorMapView: View {
     /// 지도, 보여 줄 층, 지도에 표시할 항목을 넘깁니다.
     /// 찜 표시를 눌렀을 때 할 일과 화면 아래 창처럼 지도를 가리는 부분의 여백도 정할 수 있습니다.
     /// `highlightedUnitID`에는 강조할 공간(IMDF unit)의 id를 넣습니다. 지도에 없는 id면 강조하지 않습니다.
+    /// `placePins`가 바뀌면 현재 층의 핀이 한 화면에 들어오도록 맞춥니다.
     public init(
         map: IndoorMap,
         floorID: UUID? = nil,
@@ -129,6 +131,7 @@ public struct IndoorMapView: View {
         heading: Double? = nil,
         viewportZoomScale: Double = 1,
         route: IndoorMapRoute? = nil,
+        placePins: [IndoorMapPlacePin] = [],
         onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
         onSelectFavorite: @escaping (IndoorMapMarker) -> Void = { _ in }
     ) {
@@ -146,6 +149,7 @@ public struct IndoorMapView: View {
         self.heading = heading
         self.viewportZoomScale = viewportZoomScale
         self.route = route
+        self.placePins = placePins
         self.onSelectBooth = onSelectBooth
         self.onSelectFavorite = onSelectFavorite
     }
@@ -168,7 +172,7 @@ public struct IndoorMapView: View {
         MapSurface(map: map, floor: floor, markers: visibleMarkers, highlightedUnit: highlightedUnit,
                    focusTrigger: focusTrigger, zoomRequest: zoomRequest, viewportInsets: viewportInsets,
                    booths: booths, viewportUnit: viewportUnit, heading: heading, viewportZoomScale: viewportZoomScale,
-                   route: route, onSelectBooth: onSelectBooth,
+                   route: route, placePins: placePins, onSelectBooth: onSelectBooth,
                    onSelectFavorite: onSelectFavorite)
     }
 }
@@ -187,6 +191,7 @@ private struct MapSurface: UIViewRepresentable {
     let heading: Double?
     let viewportZoomScale: Double
     let route: IndoorMapRoute?
+    let placePins: [IndoorMapPlacePin]
     let onSelectBooth: ((IndoorMapBooth) -> Void)?
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -241,6 +246,8 @@ private struct MapSurface: UIViewRepresentable {
         private var routeLine: MKPolyline?
         private var routePins: [IndoorMapRoutePin] = []
         private var routeGeometry: IndoorMapGeometry?
+        private var renderedPlacePins: [IndoorMapPlacePin] = []
+        private var placePinAnnotations: [IndoorMapPlacePinAnnotation] = []
         private var renderedBooths: [IndoorMapBooth] = []
         private var boothAnnotations: [IndoorMapBoothAnnotation] = []
         private var backgroundTiles: IndoorMapBackgroundTiles?
@@ -249,6 +256,7 @@ private struct MapSurface: UIViewRepresentable {
         private var viewportInsets = UIEdgeInsets.zero
         private var pendingCameraGeometry: IndoorMapGeometry?
         private var pendingFocus = false
+        private var pendingPlacePinFit = false
         private var pendingHeading: Double?
         private var viewportZoomScale = 1.0
         private var styles: [ObjectIdentifier: IndoorOverlayStyle] = [:]
@@ -267,30 +275,32 @@ private struct MapSurface: UIViewRepresentable {
             let viewportChanged = renderedViewportUnitID != surface.viewportUnit?.sourceID
             let boothsChanged = renderedBooths != surface.booths
             let routeChanged = renderedRoute != surface.route
+            let placePinsChanged = mapChanged || floorChanged || renderedPlacePins != surface.placePins
             if mapChanged || floorChanged || boothsChanged {
                 updateBooths(surface, in: view)
             }
             let redraw = mapChanged || floorChanged || highlightChanged || boothsChanged
             if redraw { render(surface, in: view) }
             if redraw || routeChanged { updateRoute(surface, in: view) }
-            if redraw || focusTriggered || viewportChanged || routeChanged {
+            let placePinGeometry = placePinsChanged ? updatePlacePins(surface, in: view) : nil
+            let cameraInputsChanged = redraw || focusTriggered || viewportChanged || routeChanged
+            if cameraInputsChanged || placePinsChanged {
                 if mapChanged { applyCameraLimits(for: surface.map, in: view) }
                 let highlightedBooth = boothAnnotations.contains { $0.booth.unitID == surface.highlightedUnit?.sourceID }
-                if let routeGeometry, routeChanged || redraw || focusTriggered || viewportChanged {
-                    pendingCameraGeometry = routeGeometry
-                    pendingFocus = true
-                    animatesPendingCamera = renderedMap != nil
+                if cameraInputsChanged, let routeGeometry {
+                    requestCameraFit(to: routeGeometry, focus: true, animated: renderedMap != nil)
                 } else if let unit = surface.highlightedUnit,
                    focusTriggered || mapChanged || viewportChanged || (highlightChanged && !highlightedBooth) {
                     // 이미 보던 지도면 강조한 공간으로 부드럽게 옮긴다.
-                    pendingCameraGeometry = unit.geometry
-                    pendingFocus = true
-                    animatesPendingCamera = renderedMap != nil
+                    requestCameraFit(to: unit.geometry, focus: true, animated: renderedMap != nil)
+                } else if let placePinGeometry, surface.route == nil, surface.highlightedUnit == nil {
+                    requestCameraFit(to: placePinGeometry, focus: true, animated: true, fitsPlacePins: true)
                 } else if mapChanged || floorChanged || viewportChanged || routeChanged {
-                    pendingCameraGeometry = surface.viewportUnit?.geometry ?? surface.floor?.geometry
-                        ?? surface.map.venue.geometry
-                    pendingFocus = false
-                    animatesPendingCamera = false
+                    requestCameraFit(to: surface.viewportUnit?.geometry ?? surface.floor?.geometry
+                                     ?? surface.map.venue.geometry)
+                } else if pendingPlacePinFit, placePinsChanged || highlightChanged {
+                    pendingCameraGeometry = nil
+                    pendingPlacePinFit = false
                 }
                 pendingHeading = surface.heading
                 renderedMap = surface.map
@@ -310,6 +320,21 @@ private struct MapSurface: UIViewRepresentable {
                 view.setCamera(camera, animated: true)
             }
             annotations.update(surface.markers, in: view)
+        }
+
+        private func updatePlacePins(_ surface: MapSurface, in view: MKMapView) -> IndoorMapGeometry? {
+            renderedPlacePins = surface.placePins
+            view.removeAnnotations(placePinAnnotations)
+            placePinAnnotations = surface.placePins.flatMap { pin in
+                pin.anchors(in: surface.map, floorID: surface.floor?.id).map {
+                    IndoorMapPlacePinAnnotation(anchor: $0, pin: pin)
+                }
+            }
+            view.addAnnotations(placePinAnnotations)
+
+            let anchors = placePinAnnotations.map(\.anchor)
+            guard let first = anchors.first else { return nil }
+            return anchors.count == 1 ? .point(first) : .lineString(anchors)
         }
 
         private func updateRoute(_ surface: MapSurface, in view: MKMapView) {
@@ -483,19 +508,38 @@ private struct MapSurface: UIViewRepresentable {
             view.addOverlays(batches.map(\.overlay), level: backgroundTiles == nil ? .aboveRoads : .aboveLabels)
         }
 
-        /// 지도를 처음 보거나 층을 바꿀 때, 가려지는 부분을 피해 층 전체가 화면에 들어오게 맞춥니다.
-        /// 강조할 공간이 있으면 층 대신 그 공간 주변을 맞춥니다.
+        private func requestCameraFit(to geometry: IndoorMapGeometry, focus: Bool = false,
+                                      animated: Bool = false, fitsPlacePins: Bool = false) {
+            pendingCameraGeometry = geometry
+            pendingFocus = focus
+            animatesPendingCamera = animated
+            pendingPlacePinFit = fitsPlacePins
+        }
+
+        /// 가려지는 부분을 피해 층이나 강조한 공간, 경로, 장소 핀이 화면에 들어오게 맞춥니다.
         func fitCamera(in view: MKMapView) {
             guard let geometry = pendingCameraGeometry, !view.bounds.isEmpty else { return }
+            let pinTopPadding = pendingPlacePinFit ? IndoorMapPlacePinView.pinHeight : 0
+            let pinSidePadding: CGFloat = if pendingPlacePinFit {
+                placePinAnnotations.map { IndoorMapPlacePinView.halfWidth(for: $0.pin.title) }.max() ?? 0
+            } else {
+                0
+            }
             let padding = UIEdgeInsets(
-                top: 24 + max(0, viewportInsets.top), left: 24 + max(0, viewportInsets.left),
-                bottom: 24 + max(0, viewportInsets.bottom), right: 24 + max(0, viewportInsets.right)
+                top: 24 + max(0, viewportInsets.top) + pinTopPadding,
+                left: 24 + max(0, viewportInsets.left) + pinSidePadding,
+                bottom: 24 + max(0, viewportInsets.bottom),
+                right: 24 + max(0, viewportInsets.right) + pinSidePadding
             )
             let fits = padding.left + padding.right < view.bounds.width
                 && padding.top + padding.bottom < view.bounds.height
             pendingCameraGeometry = nil
-            defer { animatesPendingCamera = false }
-            if let heading = pendingHeading, let camera = IndoorMapCamera.fitted(
+            defer {
+                animatesPendingCamera = false
+                pendingPlacePinFit = false
+            }
+            if let heading = pendingHeading ?? (pendingPlacePinFit ? view.camera.heading : nil),
+               let camera = IndoorMapCamera.fitted(
                 to: geometry, in: view, padding: fits ? padding : .zero,
                 heading: heading, minimumSpan: pendingFocus ? MapSurface.highlightFocusMeters : 12,
                 zoomScale: pendingFocus ? 1 : viewportZoomScale
@@ -540,6 +584,13 @@ private struct MapSurface: UIViewRepresentable {
                 let reuseID = IndoorMapRoutePinView.reuseID
                 let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapRoutePinView
                     ?? IndoorMapRoutePinView(annotation: pin, reuseIdentifier: reuseID)
+                view.configure(pin)
+                return view
+            }
+            if let pin = annotation as? IndoorMapPlacePinAnnotation {
+                let reuseID = IndoorMapPlacePinView.reuseID
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapPlacePinView
+                    ?? IndoorMapPlacePinView(annotation: pin, reuseIdentifier: reuseID)
                 view.configure(pin)
                 return view
             }

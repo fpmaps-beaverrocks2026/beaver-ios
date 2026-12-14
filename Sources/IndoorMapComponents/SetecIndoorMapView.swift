@@ -28,6 +28,7 @@ public struct SetecIndoorMapView: View {
     private let exhibitionHall: SetecExhibitionHall?
     private let hallZoomScale: Double
     private let route: IndoorMapRoute?
+    private let placePins: [IndoorMapPlacePin]
     private let onMapLoaded: ((IndoorMap) -> Void)?
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
 
@@ -38,7 +39,7 @@ public struct SetecIndoorMapView: View {
     public init(viewportInsets: UIEdgeInsets = .zero, highlightedUnitID: UUID? = nil, focusTrigger: Int = 0,
                 zoomRequest: IndoorMapZoomRequest = .none, booths: [IndoorMapBooth] = [],
                 exhibitionHall: SetecExhibitionHall? = nil, hallZoomScale: Double = 1,
-                route: IndoorMapRoute? = nil,
+                route: IndoorMapRoute? = nil, placePins: [IndoorMapPlacePin] = [],
                 onMapLoaded: ((IndoorMap) -> Void)? = nil, onSelectBooth: ((IndoorMapBooth) -> Void)? = nil) {
         self.viewportInsets = viewportInsets
         self.highlightedUnitID = highlightedUnitID
@@ -48,6 +49,7 @@ public struct SetecIndoorMapView: View {
         self.exhibitionHall = exhibitionHall
         self.hallZoomScale = hallZoomScale
         self.route = route
+        self.placePins = placePins
         self.onMapLoaded = onMapLoaded
         self.onSelectBooth = onSelectBooth
     }
@@ -70,6 +72,7 @@ public struct SetecIndoorMapView: View {
                     heading: exhibitionHall?.heading,
                     viewportZoomScale: hallZoomScale,
                     route: route,
+                    placePins: placePins,
                     onSelectBooth: onSelectBooth
                 )
             case .failed(let message):
@@ -82,18 +85,7 @@ public struct SetecIndoorMapView: View {
     private func loadMap() async {
         guard case .loading = loadState else { return }
         do {
-            #if SWIFT_PACKAGE
-            let bundledDirectory = Bundle.module.url(forResource: "SETEC", withExtension: "bundle")
-            #else
-            let bundledDirectory = Bundle(for: ResourceAnchor.self).url(forResource: "SETEC", withExtension: "bundle")
-                ?? Bundle.main.url(forResource: "SETEC", withExtension: "bundle")
-            #endif
-            guard let directory = bundledDirectory else {
-                throw IndoorMapLoadError.missingResource("SETEC.bundle")
-            }
-            let map = try await IMDFMapLoader().load(
-                directory: directory.appending(path: "IMDF", directoryHint: .isDirectory)
-            )
+            let map = try await IndoorMap.loadSetec()
             try Task.checkCancellation()
             loadState = .loaded(map)
             onMapLoaded?(map)
@@ -109,8 +101,4 @@ public struct SetecIndoorMapView: View {
         case loaded(IndoorMap)
         case failed(String)
     }
-
-    #if !SWIFT_PACKAGE
-    private final class ResourceAnchor: NSObject {}
-    #endif
 }

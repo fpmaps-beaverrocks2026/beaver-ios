@@ -44,12 +44,7 @@ public struct SetecBoothLocationMap<Pin: View>: View {
     private func loadMap() async {
         guard map == nil, loadError == nil else { return }
         do {
-            guard let directory = Bundle.module.url(forResource: "SETEC", withExtension: "bundle") else {
-                throw IndoorMapLoadError.missingResource("SETEC.bundle")
-            }
-            let loadedMap = try await IMDFMapLoader().load(
-                directory: directory.appending(path: "IMDF", directoryHint: .isDirectory)
-            )
+            let loadedMap = try await IndoorMap.loadSetec()
             try Task.checkCancellation()
             map = loadedMap
         } catch is CancellationError {
