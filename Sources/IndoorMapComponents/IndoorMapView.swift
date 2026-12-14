@@ -76,6 +76,7 @@ public struct IndoorMapView: View {
     private let route: IndoorMapRoute?
     private let placePins: [IndoorMapPlacePin]
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
+    private let onTapEmptySpace: (() -> Void)?
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
     /// 미리 준비한 지도와 현재 찜 목록을 넘깁니다.
@@ -96,6 +97,7 @@ public struct IndoorMapView: View {
         highlightedUnitID: UUID? = nil,
         focusTrigger: Int = 0,
         zoomRequest: IndoorMapZoomRequest = .none,
+        onTapEmptySpace: (() -> Void)? = nil,
         onSelectFavoriteItems: @escaping (Set<String>) -> Void = { _ in }
     ) {
         self.init(
@@ -108,6 +110,7 @@ public struct IndoorMapView: View {
             highlightedUnitID: highlightedUnitID,
             focusTrigger: focusTrigger,
             zoomRequest: zoomRequest,
+            onTapEmptySpace: onTapEmptySpace,
             onSelectFavorite: { onSelectFavoriteItems($0.favoriteIDs) }
         )
     }
@@ -116,6 +119,7 @@ public struct IndoorMapView: View {
     /// 찜 표시를 눌렀을 때 할 일과 화면 아래 창처럼 지도를 가리는 부분의 여백도 정할 수 있습니다.
     /// `highlightedUnitID`에는 강조할 공간(IMDF unit)의 id를 넣습니다. 지도에 없는 id면 강조하지 않습니다.
     /// `placePins`가 바뀌면 현재 층의 핀이 한 화면에 들어오도록 맞춥니다.
+    /// 부스 도형 밖을 한 번 누르면 `onTapEmptySpace`를 호출합니다.
     public init(
         map: IndoorMap,
         floorID: UUID? = nil,
@@ -133,6 +137,7 @@ public struct IndoorMapView: View {
         route: IndoorMapRoute? = nil,
         placePins: [IndoorMapPlacePin] = [],
         onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
+        onTapEmptySpace: (() -> Void)? = nil,
         onSelectFavorite: @escaping (IndoorMapMarker) -> Void = { _ in }
     ) {
         self.map = map
@@ -151,6 +156,7 @@ public struct IndoorMapView: View {
         self.route = route
         self.placePins = placePins
         self.onSelectBooth = onSelectBooth
+        self.onTapEmptySpace = onTapEmptySpace
         self.onSelectFavorite = onSelectFavorite
     }
 
@@ -173,7 +179,7 @@ public struct IndoorMapView: View {
                    focusTrigger: focusTrigger, zoomRequest: zoomRequest, viewportInsets: viewportInsets,
                    booths: booths, viewportUnit: viewportUnit, heading: heading, viewportZoomScale: viewportZoomScale,
                    route: route, placePins: placePins, onSelectBooth: onSelectBooth,
-                   onSelectFavorite: onSelectFavorite)
+                   onTapEmptySpace: onTapEmptySpace, onSelectFavorite: onSelectFavorite)
     }
 }
 
@@ -193,6 +199,7 @@ private struct MapSurface: UIViewRepresentable {
     let route: IndoorMapRoute?
     let placePins: [IndoorMapPlacePin]
     let onSelectBooth: ((IndoorMapBooth) -> Void)?
+    let onTapEmptySpace: (() -> Void)?
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
     /// 지도를 옮길 수 있는 범위. 건물 바깥으로 이만큼(미터)까지만 나갈 수 있습니다.
@@ -262,10 +269,12 @@ private struct MapSurface: UIViewRepresentable {
         private var styles: [ObjectIdentifier: IndoorOverlayStyle] = [:]
         private var onSelectFavorite: ((IndoorMapMarker) -> Void)?
         private var onSelectBooth: ((IndoorMapBooth) -> Void)?
+        private var onTapEmptySpace: (() -> Void)?
 
         func update(_ surface: MapSurface, in view: LayoutMapView) {
             onSelectFavorite = surface.onSelectFavorite
             onSelectBooth = surface.onSelectBooth
+            onTapEmptySpace = surface.onTapEmptySpace
             viewportInsets = surface.viewportInsets
             viewportZoomScale = surface.viewportZoomScale
             let mapChanged = renderedMap != surface.map
@@ -398,7 +407,7 @@ private struct MapSurface: UIViewRepresentable {
         }
 
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-            onSelectBooth != nil
+            onSelectBooth != nil || onTapEmptySpace != nil
         }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
@@ -407,12 +416,13 @@ private struct MapSurface: UIViewRepresentable {
         }
 
         @objc private func boothTapped(_ recognizer: UITapGestureRecognizer) {
-            guard let view = recognizer.view as? MKMapView,
-                  let onSelectBooth else { return }
+            guard let view = recognizer.view as? MKMapView else { return }
             let point = view.convert(recognizer.location(in: view), toCoordinateFrom: view)
             let coordinate = IndoorMapCoordinate(latitude: point.latitude, longitude: point.longitude)
             if let annotation = boothAnnotations.first(where: { $0.geometry.contains(coordinate) }) {
-                onSelectBooth(annotation.booth)
+                onSelectBooth?(annotation.booth)
+            } else {
+                onTapEmptySpace?()
             }
         }
 

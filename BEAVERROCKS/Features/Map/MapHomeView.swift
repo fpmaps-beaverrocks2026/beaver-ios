@@ -40,6 +40,9 @@ struct MapHomeView: View {
                     onMapLoaded: { facilities = MapFacility.from($0) },
                     onSelectBooth: { booth in
                         withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothTapped(booth.code)) }
+                    },
+                    onTapEmptySpace: {
+                        store.send(.mapEmptySpaceTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
                     }
                 )
                 .overlay(alignment: .bottomLeading) {

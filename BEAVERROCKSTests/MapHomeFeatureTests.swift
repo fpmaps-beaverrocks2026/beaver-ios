@@ -57,6 +57,39 @@ struct MapHomeFeatureTests {
         #expect(!store.state.visitLog.isVisited(game))
     }
 
+    @Test func 지도_빈_곳을_누르면_선택_시트를_닫고_편의시설_탭으로_돌아간다() async throws {
+        let booth = try #require(EventBooth.byCode["S003"])
+        var state = MapHomeFeature.State()
+        state.sheetTab = .facilities
+        let store = TestStore(initialState: state) { MapHomeFeature() }
+
+        await store.send(.mapBoothTapped(booth.code)) {
+            $0.selectedMapBooth = booth
+            $0.selectedHall = .second
+        }
+        await store.send(.mapEmptySpaceTapped) {
+            $0.selectedMapBooth = nil
+        }
+        #expect(store.state.focusedUnitID == nil)
+    }
+
+    @Test func 지도_빈_곳을_누르면_다른_화면에서_표시한_부스_강조를_끈다() async {
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        await store.send(.showBooth(game)) {
+            $0.focusedGame = game
+            $0.focusRevision = 1
+        }
+        await store.send(.mapEmptySpaceTapped) {
+            $0.focusedGame = nil
+        }
+        #expect(store.state.focusedUnitID == nil)
+    }
+
+    @Test func 선택된_부스가_없으면_지도_빈_곳을_눌러도_상태가_바뀌지_않는다() async {
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        await store.send(.mapEmptySpaceTapped)
+    }
+
     @Test func 카탈로그에_없는_부스도_홀_전환_후_시트에서_볼_수_있다() async throws {
         let booth = try #require(EventBooth.byCode["S003"])
         let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }

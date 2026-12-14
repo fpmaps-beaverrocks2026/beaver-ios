@@ -115,6 +115,8 @@ struct MapHomeFeature {
         /// 시트의 부스 카드를 눌렀을 때. 부스 상세를 연다.
         case boothCardTapped(CatalogGame)
         case mapBoothTapped(String)
+        /// 부스 밖을 누르면 아래쪽 선택 시트와 위쪽 부스 강조를 닫는다.
+        case mapEmptySpaceTapped
         case mapBoothSheetClosed
         case exhibitionHallTapped(SetecExhibitionHall)
         /// 시트 부스 카드의 「이 부스 찾아가기」. 그 부스가 도착지다.
@@ -171,6 +173,12 @@ struct MapHomeFeature {
                 state.focusedGame = nil
                 state.selectedMapBooth = booth
                 state.selectedHall = booth.hall
+                return .none
+
+            case .mapEmptySpaceTapped:
+                guard state.selectedMapBooth != nil || state.focusedGame != nil else { return .none }
+                state.selectedMapBooth = nil
+                state.focusedGame = nil
                 return .none
 
             case .mapBoothSheetClosed:
