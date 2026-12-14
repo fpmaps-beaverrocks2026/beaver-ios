@@ -15,6 +15,7 @@ nonisolated struct GraphRoutePlanner: Sendable {
         let path: Path
         let shortest: Path
         let appliedPenalty: Double
+        let usedLinkedNodeFallback: Bool
     }
 
     private struct Traversal: Sendable {
@@ -27,6 +28,7 @@ nonisolated struct GraphRoutePlanner: Sendable {
 
     let configuration: RouteFlowConfiguration
     private let graph: SetecRoutingGraph
+    private let linkedNodes: Set<NodeID>
     private let points: [NodeID: RouteFlow.Point]
     private let outgoing: [NodeID: [Traversal]]
     private let boothUnitsByNode: [NodeID: [UUID]]
@@ -34,6 +36,7 @@ nonisolated struct GraphRoutePlanner: Sendable {
     init(graph: SetecRoutingGraph, boothUnitsByHall: [SetecExhibitionHall: [UUID]],
          configuration: RouteFlowConfiguration = .init()) {
         self.graph = graph
+        linkedNodes = Set(graph.nodeByUnitID.values)
         self.configuration = configuration
         let origin = graph.nodes.min(by: { $0.key < $1.key })?.value
             ?? IndoorMapCoordinate(latitude: 0, longitude: 0)
@@ -69,25 +72,30 @@ nonisolated struct GraphRoutePlanner: Sendable {
     func nodeID(for unitID: UUID) -> NodeID? { graph.nodeByUnitID[unitID] }
 
     func plan(from startUnitID: UUID, to destinationUnitID: UUID) -> Plan? {
-        guard let start = graph.nodeByUnitID[startUnitID], let destination = graph.nodeByUnitID[destinationUnitID],
-              let shortest = search(from: start, to: destination, penalty: 1) else { return nil }
+        guard let start = nodeID(for: startUnitID), let destination = nodeID(for: destinationUnitID) else { return nil }
+        let corridorShortest = search(from: start, to: destination, penalty: 1, allowsLinkedTransit: false)
+        let usedLinkedNodeFallback = corridorShortest == nil
+        guard let shortest = corridorShortest
+            ?? search(from: start, to: destination, penalty: 1, allowsLinkedTransit: true) else { return nil }
+
         let maximum = configuration.maximumLength(shortest: shortest.lengthMeters)
         for penalty in [configuration.againstFlowPenalty] + configuration.reducedPenalties {
-            if let path = search(from: start, to: destination, penalty: penalty), path.lengthMeters <= maximum {
-                return Plan(path: path, shortest: shortest, appliedPenalty: penalty)
+            if let path = search(from: start, to: destination, penalty: penalty,
+                                 allowsLinkedTransit: usedLinkedNodeFallback), path.lengthMeters <= maximum {
+                return Plan(path: path, shortest: shortest, appliedPenalty: penalty,
+                            usedLinkedNodeFallback: usedLinkedNodeFallback)
             }
         }
-        return Plan(path: shortest, shortest: shortest, appliedPenalty: 1)
+        return Plan(path: shortest, shortest: shortest, appliedPenalty: 1,
+                    usedLinkedNodeFallback: usedLinkedNodeFallback)
     }
 
-    /// 경로 위의 부스와 경로에서 가지 하나로 연결된 부스를 처음 만나는 순서로 돌려준다.
+    /// 경로의 통로에서 가지 하나로 연결된 부스를 처음 만나는 순서로 돌려준다.
     func passingBoothUnitIDs(along path: Path, excluding endpoints: Set<UUID>) -> [UUID] {
-        let routeNodes = Set(path.nodeIDs)
         var seen = endpoints
         var units: [UUID] = []
-        for node in path.nodeIDs {
-            let branches = outgoing[node, default: []].map(\.to).filter { !routeNodes.contains($0) }.sorted()
-            for boothNode in [node] + branches {
+        for node in path.nodeIDs where !linkedNodes.contains(node) {
+            for boothNode in outgoing[node, default: []].map(\.to).sorted() {
                 for unit in boothUnitsByNode[boothNode, default: []] where seen.insert(unit).inserted {
                     units.append(unit)
                 }
@@ -96,7 +104,8 @@ nonisolated struct GraphRoutePlanner: Sendable {
         return units
     }
 
-    private func search(from start: NodeID, to destination: NodeID, penalty: Double) -> Path? {
+    private func search(from start: NodeID, to destination: NodeID, penalty: Double,
+                        allowsLinkedTransit: Bool) -> Path? {
         guard let origin = graph.nodes[start], let startPoint = points[start], let target = points[destination] else {
             return nil
         }
@@ -118,7 +127,11 @@ nonisolated struct GraphRoutePlanner: Sendable {
                             coordinates: [origin] + traversals.flatMap { $0.coordinates.dropFirst() },
                             lengthMeters: traversals.reduce(0) { $0 + $1.meters })
             }
+            guard allowsLinkedTransit || entry.node == start || !linkedNodes.contains(entry.node) else { continue }
             for traversal in outgoing[entry.node, default: []] {
+                guard allowsLinkedTransit || traversal.to == destination || !linkedNodes.contains(traversal.to) else {
+                    continue
+                }
                 let cost = entry.cost + traversal.meters * (traversal.isAgainstFlow ? penalty : 1)
                 guard cost < bestCost[traversal.to, default: .infinity], let point = points[traversal.to] else {
                     continue

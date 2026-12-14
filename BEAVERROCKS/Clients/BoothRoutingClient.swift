@@ -4,7 +4,7 @@ import IndoorMapComponents
 import os
 
 nonisolated enum BoothRoutingResult: Equatable, Sendable {
-    case graph(coordinates: [IndoorMapCoordinate], passingGames: [CatalogGame])
+    case graph(coordinates: [IndoorMapCoordinate], passingGames: [CatalogGame], usedLinkedNodeFallback: Bool)
     case fallback(FallbackReason)
 
     enum FallbackReason: Equatable, Sendable {
@@ -26,9 +26,13 @@ nonisolated struct BoothRoutingClient: Sendable, DependencyKey {
             return .fallback(.missingLink)
         }
         guard let plan = planner.plan(from: startID, to: destinationID) else { return .fallback(.unreachable) }
+        if plan.usedLinkedNodeFallback {
+            logger.notice("통로만으로 연결되지 않아 공간 링크를 경유해요: \(startID.uuidString, privacy: .public) → \(destinationID.uuidString, privacy: .public)")
+        }
         let passing = planner.passingBoothUnitIDs(along: plan.path, excluding: [startID, destinationID])
         return .graph(coordinates: plan.path.coordinates,
-                      passingGames: passing.flatMap { gamesByUnitID[$0, default: []] })
+                      passingGames: passing.flatMap { gamesByUnitID[$0, default: []] },
+                      usedLinkedNodeFallback: plan.usedLinkedNodeFallback)
     }
 
     static let testValue = Self { _, _ in .fallback(.graphUnavailable) }
@@ -38,14 +42,15 @@ nonisolated struct BoothRoutingClient: Sendable, DependencyKey {
         Task.detached(priority: .utility) { _ = bundledPlanner }
     }
 
+    private static let logger = Logger(subsystem: "BEAVERROCKS", category: "Route")
+
     private static let bundledPlanner: GraphRoutePlanner? = {
         do {
             let graph = try SetecRoutingGraphLoader.loadBundled()
             let boothUnits = Dictionary(grouping: EventBooth.bundled, by: \.hall).mapValues { $0.map(\.unitID) }
             return GraphRoutePlanner(graph: graph, boothUnitsByHall: boothUnits)
         } catch {
-            Logger(subsystem: "BEAVERROCKS", category: "Route")
-                .error("SETEC 통로를 읽을 수 없어요: \(error.localizedDescription, privacy: .public)")
+            logger.error("SETEC 통로를 읽을 수 없어요: \(error.localizedDescription, privacy: .public)")
             return nil
         }
     }()

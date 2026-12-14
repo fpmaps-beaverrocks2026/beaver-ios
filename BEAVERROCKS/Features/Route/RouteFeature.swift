@@ -55,13 +55,13 @@ struct RouteFeature {
         }
 
         var routeCoordinates: [IndoorMapCoordinate]? {
-            guard case let .graph(coordinates, _) = routing else { return nil }
+            guard case let .graph(coordinates, _, _) = routing else { return nil }
             return coordinates
         }
 
         /// 지나가는 부스 (가는 순서).
         var passingGames: [CatalogGame] {
-            if case let .graph(_, games) = routing { return games }
+            if case let .graph(_, games, _) = routing { return games }
             guard case .fallback = routing, let start, let destination else { return [] }
             let path = BoothRoute.path(from: start.no, to: destination.no, boothNumbers: Self.boothNumbers)
             return path.passing.compactMap { Catalog.bundled.games.booth($0) }
