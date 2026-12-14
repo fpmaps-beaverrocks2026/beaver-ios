@@ -13,7 +13,7 @@ struct RootView: View {
             Tab("지도", systemImage: "map.fill", value: AppFeature.Tab.map) {
                 MapHomeView(store: store.scope(state: \.map, action: \.map))
             }
-            Tab("평론", systemImage: "pencil.and.list.clipboard", value: AppFeature.Tab.review) {
+            Tab("평론", systemImage: "long.text.page.and.pencil.fill", value: AppFeature.Tab.review) {
                 ReviewTabView(
                     onScan: { store.send(.tabSelected(.scan)) },
                     onShowBooth: { game in
@@ -22,10 +22,10 @@ struct RootView: View {
                     }
                 )
             }
-            Tab("나의 기록", systemImage: "quote.bubble", value: AppFeature.Tab.records) {
+            Tab("나의 기록", systemImage: "quote.bubble.fill", value: AppFeature.Tab.records) {
                 MyRecordsView(store: store.scope(state: \.records, action: \.records))
             }
-            Tab("간판 스캔", systemImage: "camera.fill", value: AppFeature.Tab.scan, role: Self.cameraTabRole) {
+            Tab("카메라", systemImage: "camera.fill", value: AppFeature.Tab.scan, role: Self.cameraTabRole) {
                 ScanView(store: store.scope(state: \.scan, action: \.scan))
             }
         }
