@@ -1,11 +1,12 @@
 import ComposableArchitecture
 import Foundation
+import UIKit
 
 /// 지도 홈의 검색 화면.
 ///
 /// - 검색어가 비어 있으면 최근 검색어를 보여준다. 누르면 그 검색어로 찾고, ✕로 하나씩 지운다.
 /// - 입력하는 동안에는 일치하는 부스를 보여준다. 후보를 누르면 해당 부스 상세를 바로 연다.
-/// - 키보드의 「검색」이나 최근 검색어를 누르면 결과 카드를 보여주고 최근 검색어에 남긴다.
+/// - 키보드의 「검색」, 음성 입력 완료, 최근 검색어로 검색을 확정하고 최근 검색어에 남긴다.
 ///   결과는 장르 칩으로 거르고 정렬 버튼으로 순서를 바꾼다.
 /// - 결과 카드를 누르면 부모가 부스 상세를 연다. 상세에서 돌아오면 검색 결과가 그대로 있다.
 @Reducer
@@ -33,6 +34,16 @@ struct SearchFeature {
         case results
     }
 
+    struct VoiceInput: Equatable {
+        let id: UUID
+        var isListening = false
+        var transcript: String?
+    }
+
+    nonisolated enum VoiceEnd: Equatable, Sendable {
+        case completed, permissionDenied, unavailable
+    }
+
     @ObservableState
     struct State: Equatable {
         /// 검색창에 입력한 글자.
@@ -47,6 +58,10 @@ struct SearchFeature {
         var sort = ResultSort.relevance
         /// 최근 검색어.
         @Shared(.recentSearches) var recentSearches
+        var voiceInput: VoiceInput?
+        @Presents var voiceNotice: AlertState<Action.VoiceNotice>?
+
+        var isListening: Bool { voiceInput?.isListening == true }
 
         var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -100,9 +115,20 @@ struct SearchFeature {
         case recentRemoved(String)
         /// 검색창 오른쪽 ✕. 글자가 있으면 지우고, 비어 있으면 검색을 닫는다.
         case clearButtonTapped
+        case microphoneTapped
+        case voiceStarted(UUID)
+        case voiceTranscript(UUID, SpeechTranscript)
+        case voiceEnded(UUID, VoiceEnd)
+        case voiceNotice(PresentationAction<VoiceNotice>)
+        case sceneEnteredBackground
         /// 결과 카드를 눌렀을 때.
         case resultTapped(CatalogGame)
         case delegate(Delegate)
+
+        @CasePathable
+        enum VoiceNotice: Equatable {
+            case openSettings
+        }
 
         @CasePathable
         enum Delegate: Equatable {
@@ -113,31 +139,49 @@ struct SearchFeature {
         }
     }
 
+    nonisolated private enum CancelID {
+        case voiceInput, voiceLimit, voicePause
+    }
+
+    @Dependency(\.speechRecognition) private var speechRecognition
+    @Dependency(\.continuousClock) private var clock
+    @Dependency(\.uuid) private var uuid
+    @Dependency(\.openURL) private var openURL
+
     var body: some Reducer<State, Action> {
         BindingReducer()
         Reduce { state, action in
             switch action {
+            case .binding(\.query):
+                return stopVoiceInput(in: &state)
+
+            case .binding(\.isFocused) where state.isFocused:
+                return stopVoiceInput(in: &state)
+
             case .binding:
                 return .none
 
             case .submitted:
                 search(state.trimmedQuery, in: &state)
-                return .none
+                return stopVoiceInput(in: &state)
 
             case let .recentTapped(term):
                 search(term, in: &state)
-                return .none
+                return stopVoiceInput(in: &state)
 
             case let .suggestionTapped(game):
                 state.isFocused = false
                 remember(game.titleKo, in: &state)
-                return .send(.delegate(.openBooth(game)))
+                return .concatenate(stopVoiceInput(in: &state), .send(.delegate(.openBooth(game))))
 
             case let .recentRemoved(term):
                 state.$recentSearches.withLock { $0.removeAll { $0 == term } }
                 return .none
 
             case .clearButtonTapped:
+                if state.voiceInput != nil {
+                    return .concatenate(stopVoiceInput(in: &state), .send(.delegate(.close)))
+                }
                 guard state.query.isEmpty else {
                     state.query = ""
                     state.submittedQuery = nil
@@ -146,13 +190,122 @@ struct SearchFeature {
                 }
                 return .send(.delegate(.close))
 
+            case .microphoneTapped:
+                guard state.voiceInput == nil else { return stopVoiceInput(in: &state) }
+                let id = uuid()
+                state.voiceInput = VoiceInput(id: id)
+                state.isFocused = false
+                return recognizeVoice(id: id)
+
+            case let .voiceStarted(id):
+                guard state.voiceInput?.id == id else { return .none }
+                state.voiceInput?.isListening = true
+                return voiceDeadline(id: id, after: .seconds(15), cancelID: .voiceLimit)
+
+            case let .voiceTranscript(id, result):
+                guard state.voiceInput?.id == id else { return .none }
+                let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                let changed = !text.isEmpty && state.voiceInput?.transcript != text
+                if changed {
+                    state.query = text
+                    state.submittedQuery = nil
+                    state.voiceInput?.transcript = text
+                }
+                if result.isFinal { return completeVoiceInput(in: &state) }
+                guard changed else { return .none }
+                return voiceDeadline(id: id, after: .milliseconds(1500), cancelID: .voicePause)
+
+            case let .voiceEnded(id, end):
+                guard state.voiceInput?.id == id else { return .none }
+                switch end {
+                case .completed:
+                    return completeVoiceInput(in: &state)
+                case .permissionDenied:
+                    state.voiceNotice = AlertState {
+                        TextState("음성 검색 권한이 필요해요")
+                    } actions: {
+                        ButtonState(action: .openSettings) { TextState("설정 열기") }
+                        ButtonState(role: .cancel) { TextState("취소") }
+                    } message: {
+                        TextState("설정에서 음성 인식과 마이크 사용을 허용해 주세요.")
+                    }
+                case .unavailable:
+                    state.voiceNotice = AlertState {
+                        TextState("지금은 음성 인식을 사용할 수 없어요")
+                    } actions: {
+                        ButtonState(role: .cancel) { TextState("확인") }
+                    }
+                }
+                return stopVoiceInput(in: &state)
+
+            case .voiceNotice(.presented(.openSettings)):
+                guard let url = URL(string: UIApplication.openSettingsURLString) else { return .none }
+                return .run { _ in await openURL(url) }
+
+            case .voiceNotice:
+                return .none
+
+            case .sceneEnteredBackground:
+                return stopVoiceInput(in: &state)
+
             case let .resultTapped(game):
-                return .send(.delegate(.openBooth(game)))
+                return .concatenate(stopVoiceInput(in: &state), .send(.delegate(.openBooth(game))))
 
             case .delegate:
                 return .none
             }
         }
+        .ifLet(\.$voiceNotice, action: \.voiceNotice)
+    }
+
+    private func recognizeVoice(id: UUID) -> Effect<Action> {
+        .run { @MainActor send in
+            try Task.checkCancellation()
+            let authorized = await speechRecognition.authorize()
+            try Task.checkCancellation()
+            guard authorized else {
+                send(.voiceEnded(id, .permissionDenied))
+                return
+            }
+
+            do {
+                let transcripts = try speechRecognition.start(id)
+                defer { speechRecognition.stop(id) }
+                send(.voiceStarted(id))
+                for try await transcript in transcripts {
+                    try Task.checkCancellation()
+                    send(.voiceTranscript(id, transcript))
+                    if transcript.isFinal { return }
+                }
+                try Task.checkCancellation()
+                send(.voiceEnded(id, .completed))
+            } catch is CancellationError {
+                return
+            } catch {
+                send(.voiceEnded(id, .unavailable))
+            }
+        }
+        .cancellable(id: CancelID.voiceInput, cancelInFlight: true)
+    }
+
+    /// 인식기가 새 글자를 보낼 때마다 말이 멈췄는지 확인하는 시간을 다시 센다.
+    private func voiceDeadline(id: UUID, after duration: Duration, cancelID: CancelID) -> Effect<Action> {
+        .run { send in
+            try await clock.sleep(for: duration)
+            await send(.voiceEnded(id, .completed))
+        }
+        .cancellable(id: cancelID, cancelInFlight: true)
+    }
+
+    private func completeVoiceInput(in state: inout State) -> Effect<Action> {
+        if let transcript = state.voiceInput?.transcript { search(transcript, in: &state) }
+        return stopVoiceInput(in: &state)
+    }
+
+    private func stopVoiceInput(in state: inout State) -> Effect<Action> {
+        guard state.voiceInput != nil else { return .none }
+        state.voiceInput = nil
+        return .merge(.cancel(id: CancelID.voiceInput), .cancel(id: CancelID.voiceLimit), .cancel(id: CancelID.voicePause))
     }
 
     /// 검색을 확정하고 결과를 보여준다. 빈 검색어는 무시한다.

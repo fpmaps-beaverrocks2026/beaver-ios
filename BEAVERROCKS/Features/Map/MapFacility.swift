@@ -14,12 +14,35 @@ nonisolated struct MapFacility: Identifiable {
             case .rewardZone: "리워드존"
             }
         }
+
+        var mapIconName: String? {
+            switch self {
+            case .all: nil
+            case .toilet: "MapFacilityToilet"
+            case .infoDesk: "MapFacilityInfoDesk"
+            case .rewardZone: "MapFacilityRewardZone"
+            }
+        }
+    }
+
+    struct PinGroup: Equatable {
+        let category: Category
+        let unitIDs: [UUID]
     }
 
     let id: UUID
     let category: Category
     let name: String
     let location: String?
+
+    static func pinGroups(_ facilities: [Self], filter: Category) -> [PinGroup] {
+        let idsByCategory = Dictionary(grouping: facilities, by: \.category)
+        return Category.allCases.compactMap { category in
+            guard category != .all, filter == .all || category == filter,
+                  let facilities = idsByCategory[category] else { return nil }
+            return PinGroup(category: category, unitIDs: facilities.map(\.id))
+        }
+    }
 
     static func from(_ map: IndoorMap) -> [Self] {
         let floorNames = Dictionary(uniqueKeysWithValues: map.floors.map { ($0.id, $0.name) })

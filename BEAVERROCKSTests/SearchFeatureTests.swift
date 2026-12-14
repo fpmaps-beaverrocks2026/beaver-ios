@@ -99,4 +99,182 @@ struct SearchFeatureTests {
         await store.send(.submitted)
         #expect(store.state.phase == .recent)
     }
+
+    @Test func 음성_부분_결과로_추천하고_최종_결과로_검색한다() async {
+        let voice = VoiceStub()
+        let store = voice.store()
+        await startVoice(voice, in: store)
+
+        let partial = SpeechTranscript(text: game.titleKo, isFinal: false)
+        voice.continuation.yield(partial)
+        await store.receive(\.voiceTranscript) {
+            $0.query = partial.text
+            $0.voiceInput?.transcript = partial.text
+        }
+        #expect(store.state.phase == .suggestions)
+        #expect(store.state.suggestions.first == game)
+
+        voice.continuation.yield(SpeechTranscript(text: game.titleKo, isFinal: true))
+        await store.receive(\.voiceTranscript) {
+            $0.voiceInput = nil
+            $0.submittedQuery = game.titleKo
+            $0.$recentSearches.withLock { $0 = [game.titleKo] }
+        }
+        #expect(store.state.results.first == game)
+        await store.finish()
+        #expect(voice.stopped.value == [voice.id])
+    }
+
+    @Test func 음성_검색_권한이_없으면_설정_안내를_띄운다() async {
+        let voice = VoiceStub()
+        let store = TestStore(initialState: SearchFeature.State()) { SearchFeature() } withDependencies: {
+            $0.speechRecognition = .testValue
+            $0.speechRecognition.start = { _ in
+                Issue.record("권한 없이 녹음을 시작함")
+                return .finished()
+            }
+            $0.uuid = .constant(voice.id)
+        }
+        await store.send(.microphoneTapped) {
+            $0.voiceInput = SearchFeature.VoiceInput(id: voice.id)
+            $0.isFocused = false
+        }
+        await store.receive(\.voiceEnded) {
+            $0.voiceInput = nil
+            $0.voiceNotice = AlertState {
+                TextState("음성 검색 권한이 필요해요")
+            } actions: {
+                ButtonState(action: .openSettings) { TextState("설정 열기") }
+                ButtonState(role: .cancel) { TextState("취소") }
+            } message: {
+                TextState("설정에서 음성 인식과 마이크 사용을 허용해 주세요.")
+            }
+        }
+    }
+
+    @Test func 듣는_중_마이크를_다시_누르면_검색하지_않고_받은_글자를_남긴다() async {
+        let voice = VoiceStub()
+        let store = voice.store()
+        await startVoice(voice, in: store)
+
+        voice.continuation.yield(SpeechTranscript(text: "퍼즐", isFinal: false))
+        await store.receive(\.voiceTranscript) {
+            $0.query = "퍼즐"
+            $0.voiceInput?.transcript = "퍼즐"
+        }
+        await store.send(.microphoneTapped) { $0.voiceInput = nil }
+        await store.finish()
+        #expect(store.state.phase == .suggestions)
+        #expect(store.state.recentSearches.isEmpty)
+        #expect(voice.stopped.value == [voice.id])
+    }
+
+    @Test func 지도에서_마이크로_열고_검색_화면을_닫으면_녹음도_멈춘다() async {
+        let voice = VoiceStub()
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() } withDependencies: {
+            $0.speechRecognition = voice.client
+            $0.continuousClock = voice.clock
+            $0.uuid = .constant(voice.id)
+        }
+        await store.send(.searchMicrophoneTapped) {
+            var search = SearchFeature.State()
+            search.isFocused = false
+            $0.search = search
+        }
+        await store.receive(\.search.microphoneTapped) {
+            $0.search?.voiceInput = SearchFeature.VoiceInput(id: voice.id)
+        }
+        await store.receive(\.search.voiceStarted) { $0.search?.voiceInput?.isListening = true }
+        voice.continuation.yield(SpeechTranscript(text: "퍼즐", isFinal: false))
+        await store.receive(\.search.voiceTranscript) {
+            $0.search?.query = "퍼즐"
+            $0.search?.voiceInput?.transcript = "퍼즐"
+        }
+        let recent = store.state.search?.$recentSearches
+        await store.send(\.search.clearButtonTapped) { $0.search?.voiceInput = nil }
+        await store.receive(\.search.delegate.close) { $0.search = nil }
+        await store.finish()
+        #expect(recent?.wrappedValue.isEmpty == true)
+        #expect(voice.stopped.value == [voice.id])
+    }
+
+    @Test func 마지막_부분_결과_후_일점오_초가_지나면_검색한다() async {
+        let voice = VoiceStub()
+        let store = voice.store()
+        await startVoice(voice, in: store)
+
+        voice.continuation.yield(SpeechTranscript(text: "퍼", isFinal: false))
+        await store.receive(\.voiceTranscript) {
+            $0.query = "퍼"
+            $0.voiceInput?.transcript = "퍼"
+        }
+        await voice.clock.advance(by: .seconds(1))
+        voice.continuation.yield(SpeechTranscript(text: "퍼즐", isFinal: false))
+        await store.receive(\.voiceTranscript) {
+            $0.query = "퍼즐"
+            $0.voiceInput?.transcript = "퍼즐"
+        }
+        await voice.clock.advance(by: .seconds(1))
+        #expect(store.state.phase == .suggestions)
+        await voice.clock.advance(by: .milliseconds(500))
+        await store.receive(\.voiceEnded) {
+            $0.voiceInput = nil
+            $0.submittedQuery = "퍼즐"
+            $0.$recentSearches.withLock { $0 = ["퍼즐"] }
+        }
+        await store.finish()
+        #expect(voice.stopped.value == [voice.id])
+    }
+
+    @Test func 음성이_없으면_십오_초_후_기존_검색어를_그대로_둔다() async {
+        let voice = VoiceStub()
+        var state = SearchFeature.State()
+        state.query = "호러"
+        let store = voice.store(initialState: state)
+        await startVoice(voice, in: store)
+
+        await voice.clock.advance(by: .seconds(15))
+        await store.receive(\.voiceEnded) { $0.voiceInput = nil }
+        #expect(store.state.query == "호러")
+        #expect(store.state.submittedQuery == nil)
+        #expect(store.state.recentSearches.isEmpty)
+        await store.finish()
+        #expect(voice.stopped.value == [voice.id])
+    }
+
+    private func startVoice(_ voice: VoiceStub, in store: TestStoreOf<SearchFeature>) async {
+        await store.send(.microphoneTapped) {
+            $0.voiceInput = SearchFeature.VoiceInput(id: voice.id)
+            $0.isFocused = false
+        }
+        await store.receive(\.voiceStarted) { $0.voiceInput?.isListening = true }
+    }
+
+    private struct VoiceStub {
+        let id = UUID()
+        let clock = TestClock()
+        let stopped = LockIsolated<[UUID]>([])
+        let stream: AsyncThrowingStream<SpeechTranscript, Error>
+        let continuation: AsyncThrowingStream<SpeechTranscript, Error>.Continuation
+
+        init() {
+            let voice = AsyncThrowingStream<SpeechTranscript, Error>.makeStream()
+            stream = voice.stream
+            continuation = voice.continuation
+        }
+
+        var client: SpeechRecognitionClient {
+            SpeechRecognitionClient(authorize: { true }, start: { _ in stream },
+                                    stop: { id in stopped.withValue { $0.append(id) } })
+        }
+
+        @MainActor
+        func store(initialState: SearchFeature.State? = nil) -> TestStoreOf<SearchFeature> {
+            TestStore(initialState: initialState ?? SearchFeature.State()) { SearchFeature() } withDependencies: {
+                $0.speechRecognition = client
+                $0.continuousClock = clock
+                $0.uuid = .constant(id)
+            }
+        }
+    }
 }

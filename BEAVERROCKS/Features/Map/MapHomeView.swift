@@ -36,9 +36,13 @@ struct MapHomeView: View {
                     booths: EventBooth.mapBooths,
                     exhibitionHall: store.displayedHall,
                     hallZoomScale: 1.13,
+                    placePins: facilityPins,
                     onMapLoaded: { facilities = MapFacility.from($0) },
                     onSelectBooth: { booth in
                         withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothTapped(booth.code)) }
+                    },
+                    onTapEmptySpace: {
+                        store.send(.mapEmptySpaceTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
                     }
                 )
                 .overlay(alignment: .bottomLeading) {
@@ -121,35 +125,60 @@ struct MapHomeView: View {
         }
     }
 
-    /// 지도 위에 떠 있는 유리 캡슐 검색창. 누르면 검색 화면을 연다 (마이크도 같은 화면을 열어 키보드 받아쓰기를 쓰게 한다).
+    private var facilityPins: [IndoorMapPlacePin] {
+        guard store.sheetTab == .facilities else { return [] }
+        return MapFacility.pinGroups(facilities, filter: store.facilityFilter).compactMap { group in
+            guard let iconName = group.category.mapIconName else { return nil }
+            return IndoorMapPlacePin(
+                id: iconName,
+                unitIDs: group.unitIDs,
+                title: group.category.title,
+                icon: UIImage(named: iconName),
+                fillColor: UIColor(BeaverUI.ColorToken.Pin.facilityBackgroundFill),
+                strokeColor: UIColor(BeaverUI.ColorToken.Pin.facilityStroke),
+                iconColor: UIColor(BeaverUI.ColorToken.Pin.facilityIcon)
+            )
+        }
+    }
+
+    /// 지도 위에 떠 있는 유리 캡슐 검색창. 마이크를 누르면 검색 화면을 열고 음성 입력을 시작한다.
     private var searchBar: some View {
-        Button {
-            store.send(.searchBarTapped)
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
-                Text("가고싶은 부스를 입력하세요")
-                    .font(.system(size: 17))
-                    .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
+        HStack(spacing: 0) {
+            Button {
+                store.send(.searchBarTapped)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 17, weight: .regular))
+                        .foregroundStyle(BeaverUI.ColorToken.SearchBar.icon)
+                    Text("가고싶은 부스를 입력하세요")
+                        .font(.system(size: 17))
+                        .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 12)
+                .frame(height: Theme.searchBarHeight)
+                .contentShape(.rect)
+            }
+            .buttonStyle(GlassContentButtonStyle())
+            .accessibilityLabel("부스 검색")
+            .accessibilityHint("검색 화면을 엽니다")
+
+            Button {
+                store.send(.searchMicrophoneTapped)
+            } label: {
                 Image(systemName: "microphone")
                     .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
+                    .foregroundStyle(BeaverUI.ColorToken.SearchBar.icon)
                     .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
+                    .contentShape(.rect)
             }
-            // Hi-Fi: 왼쪽 12, 오른쪽 16. 오른쪽 아이콘은 44 터치 영역 안에서 16 안쪽에 오게 줄인다.
-            .padding(.leading, 12)
-            .padding(.trailing, 2)
-            .frame(height: Theme.searchBarHeight)
-            .contentShape(.capsule)
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityLabel("음성으로 검색")
         }
-        .buttonStyle(GlassContentButtonStyle())
+        .padding(.trailing, 2)
         .glassEffect(.regular.tint(BeaverUI.ColorToken.glassBackground).interactive(), in: .capsule)
-        .accessibilityLabel("부스 검색")
-        .accessibilityHint("검색 화면을 엽니다")
     }
 
     /// 검색창 위쪽 위치: 상태 막대 아래 16 (Hi-Fi 78 = 62 + 16).

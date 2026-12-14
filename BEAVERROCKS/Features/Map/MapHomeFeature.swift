@@ -106,6 +106,8 @@ struct MapHomeFeature {
         case binding(BindingAction<State>)
         /// 지도 위 검색창을 눌렀을 때. 검색 화면을 연다.
         case searchBarTapped
+        /// 검색 화면을 열면서 음성 입력을 시작한다.
+        case searchMicrophoneTapped
         /// 검색에서 고른 부스를 지도에서 보여준다.
         case searchResultSelected(CatalogGame)
         /// 부모가 보낸다: 이 부스를 지도에서 보여준다.
@@ -115,6 +117,8 @@ struct MapHomeFeature {
         /// 시트의 부스 카드를 눌렀을 때. 부스 상세를 연다.
         case boothCardTapped(CatalogGame)
         case mapBoothTapped(String)
+        /// 부스 밖을 누르면 아래쪽 선택 시트와 위쪽 부스 강조를 닫는다.
+        case mapEmptySpaceTapped
         case mapBoothSheetClosed
         case exhibitionHallTapped(SetecExhibitionHall)
         /// 시트 부스 카드의 「이 부스 찾아가기」. 그 부스가 도착지다.
@@ -136,6 +140,13 @@ struct MapHomeFeature {
             case .searchBarTapped:
                 state.search = SearchFeature.State()
                 return .none
+
+            case .searchMicrophoneTapped:
+                guard state.search == nil else { return .none }
+                var search = SearchFeature.State()
+                search.isFocused = false
+                state.search = search
+                return .send(.search(.presented(.microphoneTapped)))
 
             case .search(.presented(.delegate(.close))):
                 state.search = nil
@@ -171,6 +182,12 @@ struct MapHomeFeature {
                 state.focusedGame = nil
                 state.selectedMapBooth = booth
                 state.selectedHall = booth.hall
+                return .none
+
+            case .mapEmptySpaceTapped:
+                guard state.selectedMapBooth != nil || state.focusedGame != nil else { return .none }
+                state.selectedMapBooth = nil
+                state.focusedGame = nil
                 return .none
 
             case .mapBoothSheetClosed:

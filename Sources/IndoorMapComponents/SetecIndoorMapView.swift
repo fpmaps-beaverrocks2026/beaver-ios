@@ -28,18 +28,22 @@ public struct SetecIndoorMapView: View {
     private let exhibitionHall: SetecExhibitionHall?
     private let hallZoomScale: Double
     private let route: IndoorMapRoute?
+    private let placePins: [IndoorMapPlacePin]
     private let onMapLoaded: ((IndoorMap) -> Void)?
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
+    private let onTapEmptySpace: (() -> Void)?
 
     /// 헤더나 바텀시트가 지도를 덮을 때 지도 화면을 맞출 여백을 지정합니다.
     /// `highlightedUnitID`를 넘기면 그 공간을 강조하고 그곳으로 지도를 옮깁니다.
     /// 같은 공간을 다시 가운데로 맞추려면 `focusTrigger` 값을 바꿉니다.
     /// 확대 · 축소 버튼을 따로 두려면 누를 때마다 새 `zoomRequest`를 넘깁니다.
+    /// 부스 도형 밖을 한 번 누르면 `onTapEmptySpace`를 호출합니다.
     public init(viewportInsets: UIEdgeInsets = .zero, highlightedUnitID: UUID? = nil, focusTrigger: Int = 0,
                 zoomRequest: IndoorMapZoomRequest = .none, booths: [IndoorMapBooth] = [],
                 exhibitionHall: SetecExhibitionHall? = nil, hallZoomScale: Double = 1,
-                route: IndoorMapRoute? = nil,
-                onMapLoaded: ((IndoorMap) -> Void)? = nil, onSelectBooth: ((IndoorMapBooth) -> Void)? = nil) {
+                route: IndoorMapRoute? = nil, placePins: [IndoorMapPlacePin] = [],
+                onMapLoaded: ((IndoorMap) -> Void)? = nil, onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
+                onTapEmptySpace: (() -> Void)? = nil) {
         self.viewportInsets = viewportInsets
         self.highlightedUnitID = highlightedUnitID
         self.focusTrigger = focusTrigger
@@ -48,8 +52,10 @@ public struct SetecIndoorMapView: View {
         self.exhibitionHall = exhibitionHall
         self.hallZoomScale = hallZoomScale
         self.route = route
+        self.placePins = placePins
         self.onMapLoaded = onMapLoaded
         self.onSelectBooth = onSelectBooth
+        self.onTapEmptySpace = onTapEmptySpace
     }
 
     public var body: some View {
@@ -70,7 +76,9 @@ public struct SetecIndoorMapView: View {
                     heading: exhibitionHall?.heading,
                     viewportZoomScale: hallZoomScale,
                     route: route,
-                    onSelectBooth: onSelectBooth
+                    placePins: placePins,
+                    onSelectBooth: onSelectBooth,
+                    onTapEmptySpace: onTapEmptySpace
                 )
             case .failed(let message):
                 ContentUnavailableView("세텍 지도를 열 수 없습니다", systemImage: "map", description: Text(message))
@@ -82,18 +90,7 @@ public struct SetecIndoorMapView: View {
     private func loadMap() async {
         guard case .loading = loadState else { return }
         do {
-            #if SWIFT_PACKAGE
-            let bundledDirectory = Bundle.module.url(forResource: "SETEC", withExtension: "bundle")
-            #else
-            let bundledDirectory = Bundle(for: ResourceAnchor.self).url(forResource: "SETEC", withExtension: "bundle")
-                ?? Bundle.main.url(forResource: "SETEC", withExtension: "bundle")
-            #endif
-            guard let directory = bundledDirectory else {
-                throw IndoorMapLoadError.missingResource("SETEC.bundle")
-            }
-            let map = try await IMDFMapLoader().load(
-                directory: directory.appending(path: "IMDF", directoryHint: .isDirectory)
-            )
+            let map = try await IndoorMap.loadSetec()
             try Task.checkCancellation()
             loadState = .loaded(map)
             onMapLoaded?(map)
@@ -109,8 +106,4 @@ public struct SetecIndoorMapView: View {
         case loaded(IndoorMap)
         case failed(String)
     }
-
-    #if !SWIFT_PACKAGE
-    private final class ResourceAnchor: NSObject {}
-    #endif
 }

@@ -154,6 +154,15 @@ extension BeaverUI {
             public static let tertiary = Color(beaverHex: 0x5F5F5F)
         }
 
+        public enum Label {
+            /// 유리 검색창 아이콘 색 (`Constants.LabelsVibrantPrimary`).
+            public static let vibrantPrimary = Color(beaverHex: 0x1A1A1A)
+        }
+
+        public enum SearchBar {
+            public static let icon = Label.vibrantPrimary
+        }
+
         /// 별점 색.
         public enum Rating {
             /// 채운 별 (Hi-Fi #F24B50).
@@ -175,6 +184,9 @@ extension BeaverUI {
             public static let startStroke = Color(beaverHex: 0x087F4A)
             public static let endBackgroundFill = Color(beaverHex: 0xC83434)
             public static let endStroke = Color(beaverHex: 0x7D2121)
+            public static let facilityBackgroundFill = Gray._0
+            public static let facilityStroke = Gray._400
+            public static let facilityIcon = Gray._900
             public static let text = Gray._0
         }
 
