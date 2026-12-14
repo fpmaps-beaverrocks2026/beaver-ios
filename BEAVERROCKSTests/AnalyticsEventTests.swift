@@ -44,6 +44,10 @@ struct AnalyticsEventTests {
             }
         }
         #expect(Set(events.map { $0.payload.name }).count == 25)
+        #expect(AnalyticsEvent.mapFilterSelect(.genre, value: "퍼즐").payload.parameters == [
+            "filter_type": .text("genre"),
+            "filter_value": .text("퍼즐"),
+        ])
         #expect(AnalyticsEvent.reviewSubmitFail(boothCode: "R001", reason: .contentRejected).payload.parameters["reason"] == .text("content_rejected"))
         #expect(AnalyticsEvent.reviewReport(.personalInformation, mailOpened: false).payload.parameters == [
             "reason": .text("personal_information"),

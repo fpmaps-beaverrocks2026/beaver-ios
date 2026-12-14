@@ -133,7 +133,7 @@ nonisolated enum AnalyticsEvent: Equatable, Sendable {
         case let .searchSelect(code, position):
             ("search_select", ["booth_code": .text(code), "position": .integer(position)])
         case let .mapFilterSelect(type, value):
-            ("map_filter_select", ["filter_type": .text(type.rawValue), "value": .text(value)])
+            ("map_filter_select", ["filter_type": .text(type.rawValue), "filter_value": .text(value)])
         case .scanOpen:
             ("scan_open", [:])
         case let .scanSuccess(code):
