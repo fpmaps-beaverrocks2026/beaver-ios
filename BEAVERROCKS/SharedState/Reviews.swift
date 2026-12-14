@@ -2,8 +2,8 @@ import ComposableArchitecture
 import Foundation
 
 extension SharedKey where Self == FileStorageKey<IdentifiedArrayOf<Review>>.Default {
-    /// 내가 남긴 평론. 부스마다 하나이고(식별자 = 게임 번호), 기기 안 문서 폴더의 JSON 파일에 저장한다.
-    static var reviews: Self {
+    /// 내가 남긴 평론과 서버 문서 ID를 이 기기의 JSON 파일에 저장한다. 항목당 부스 하나다.
+    nonisolated static var reviews: Self {
         Self[.fileStorage(.documentsDirectory.appending(component: "reviews.json")), default: []]
     }
 }
