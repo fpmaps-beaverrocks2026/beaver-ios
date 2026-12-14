@@ -27,6 +27,14 @@ struct ReviewSettingsView: View {
                 }
 
                 Section {
+                    Toggle("사용 통계 보내기", isOn: $store.analyticsCollectionEnabled.sending(\.analyticsCollectionChanged))
+                } header: {
+                    Text("앱 사용 통계")
+                } footer: {
+                    Text("어떤 화면과 기능을 많이 쓰는지 익명 통계로 모아 행사 앱을 개선하는 데 써요. 평론 본문, 닉네임, 음성은 보내지 않아요. 끄면 바로 수집을 멈추고 기기에 남은 통계를 지워요.")
+                }
+
+                Section {
                     if let support = URL(string: "mailto:\(ReviewReportDraft.address)") {
                         Link("평론 운영팀에 문의", destination: support).analyticsLink(.supportEmail)
                     }
@@ -47,7 +55,7 @@ struct ReviewSettingsView: View {
                 }
             }
             .analyticsScreen(.reviewSettings)
-            .navigationTitle("평론 설정")
+            .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

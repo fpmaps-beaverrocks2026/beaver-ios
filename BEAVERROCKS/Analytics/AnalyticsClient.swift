@@ -1,7 +1,10 @@
 import ComposableArchitecture
 
 nonisolated struct AnalyticsClient: Sendable {
+    static let collectionEnabledKey = "analyticsCollectionEnabled"
+
     var log: @MainActor @Sendable (AnalyticsEvent) -> Void
+    var setCollectionEnabled: @MainActor @Sendable (Bool) -> Void
 
     @MainActor
     func logSearch(term: String?, method: AnalyticsEvent.SearchMethod, resultCount: Int) {
@@ -11,7 +14,7 @@ nonisolated struct AnalyticsClient: Sendable {
 }
 
 extension AnalyticsClient: TestDependencyKey {
-    nonisolated static let testValue = Self(log: { _ in })
+    nonisolated static let testValue = Self(log: { _ in }, setCollectionEnabled: { _ in })
     nonisolated static let previewValue = testValue
 }
 

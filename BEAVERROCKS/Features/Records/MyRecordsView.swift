@@ -58,7 +58,7 @@ struct MyRecordsView: View {
             Spacer()
             Menu {
                 Button("방문 진행 현황", systemImage: "chart.bar") { showsProgress = true }
-                Button("평론 설정", systemImage: "gearshape") { store.send(.reviewSettingsTapped) }
+                Button("설정", systemImage: "gearshape") { store.send(.reviewSettingsTapped) }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 18, weight: .semibold))

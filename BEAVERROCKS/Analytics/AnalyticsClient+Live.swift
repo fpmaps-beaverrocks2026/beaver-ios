@@ -6,15 +6,23 @@ import Foundation
 extension AnalyticsClient: DependencyKey {
     @MainActor private static var collectionEnabled = false
 
-    static let liveValue = Self { event in
-        guard collectionEnabled else { return }
-        let payload = event.payload
-        Analytics.logEvent(payload.name, parameters: payload.parameters.mapValues(\.firebaseValue))
-    }
+    static let liveValue = Self(
+        log: { event in
+            guard collectionEnabled, FirebaseApp.app() != nil else { return }
+            let payload = event.payload
+            Analytics.logEvent(payload.name, parameters: payload.parameters.mapValues(\.firebaseValue))
+        },
+        setCollectionEnabled: { enabled in
+            updateCollection(userEnabled: enabled, resetData: !enabled)
+        }
+    )
 
     @MainActor
     static func configureAtLaunch() {
         let arguments = ProcessInfo.processInfo.arguments
+        let userEnabled = UserDefaults.standard.object(forKey: collectionEnabledKey) as? Bool ?? true
+        defer { updateCollection(userEnabled: userEnabled) }
+
         guard !arguments.contains("-ReviewFirebaseEmulator"),
               let url = Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist"),
               let data = try? Data(contentsOf: url),
@@ -29,11 +37,24 @@ extension AnalyticsClient: DependencyKey {
         else { return }
 
         FirebaseApp.configure(options: options)
+    }
+
+    nonisolated static func shouldCollect(userEnabled: Bool, isDebug: Bool, arguments: [String]) -> Bool {
+        userEnabled && (!isDebug || arguments.contains("-FIRDebugEnabled"))
+    }
+
+    @MainActor
+    private static func updateCollection(userEnabled: Bool, resetData: Bool = false) {
         #if DEBUG
-        collectionEnabled = arguments.contains("-FIRDebugEnabled")
+        let isDebug = true
         #else
-        collectionEnabled = true
+        let isDebug = false
         #endif
+        collectionEnabled = shouldCollect(
+            userEnabled: userEnabled, isDebug: isDebug, arguments: ProcessInfo.processInfo.arguments
+        )
+        guard FirebaseApp.app() != nil else { return }
         Analytics.setAnalyticsCollectionEnabled(collectionEnabled)
+        if resetData { Analytics.resetAnalyticsData() }
     }
 }

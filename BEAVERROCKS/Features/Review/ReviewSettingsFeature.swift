@@ -5,12 +5,14 @@ struct ReviewSettingsFeature {
     @ObservableState
     struct State: Equatable {
         @Shared(.blockedReviewAuthors) var blockedAuthors
+        @Shared(.appStorage(AnalyticsClient.collectionEnabledKey)) var analyticsCollectionEnabled = true
         @Presents var notice: AlertState<Action.Notice>?
         var isDeleting = false
     }
 
     enum Action {
         case unblockAuthor(String)
+        case analyticsCollectionChanged(Bool)
         case deleteConfirmed
         case deletionFinished(succeeded: Bool)
         case notice(PresentationAction<Notice>)
@@ -28,6 +30,11 @@ struct ReviewSettingsFeature {
             case let .unblockAuthor(id):
                 let removed = state.$blockedAuthors.withLock { $0.remove(id: id) }
                 if removed != nil { analytics.log(.authorUnblock) }
+                return .none
+
+            case let .analyticsCollectionChanged(enabled):
+                state.$analyticsCollectionEnabled.withLock { $0 = enabled }
+                analytics.setCollectionEnabled(enabled)
                 return .none
 
             case .deleteConfirmed:
