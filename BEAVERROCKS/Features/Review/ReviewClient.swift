@@ -44,7 +44,7 @@ nonisolated struct ReviewReportDraft: Equatable, Sendable {
     let gameNo: Int
     let reason: ReviewReportReason
 
-    var subject: String { "[BEAVERMAPS 평론 신고] \(reason.title)" }
+    var subject: String { "[BeaverMaps 2026 평론 신고] \(reason.title)" }
 
     var body: String {
         """
