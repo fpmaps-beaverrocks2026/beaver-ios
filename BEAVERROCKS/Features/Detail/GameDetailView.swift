@@ -16,7 +16,9 @@ struct GameDetailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            BoothScreenHeader(title: game.titleKo) { store.send(.closeButtonTapped) }
+            BoothScreenHeader(title: game.titleKo, canGoBack: !store.isDeletingReview) {
+                store.send(.closeButtonTapped)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     DetailHeroView(game: game, matchPercent: store.matchPercent)
@@ -40,6 +42,7 @@ struct GameDetailView: View {
         }
         .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .nativeSwipeBack(isEnabled: !store.isDeletingReview)
         .tint(BoothScreenColors.primaryText)
         .fullScreenCover(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
             ReviewEditorView(store: editorStore)
