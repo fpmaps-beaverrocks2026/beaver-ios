@@ -66,6 +66,13 @@ struct AnalyticsEventTests {
         #expect(AnalyticsEvent.searchNoResult(term: "12345", method: .text).payload.parameters["search_term"] == .text("12345"))
     }
 
+    @Test(arguments: AnalyticsEvent.Screen.allCases)
+    func 화면_이름과_짧은_클래스_이름을_함께_보낸다(screen: AnalyticsEvent.Screen) {
+        let payload = AnalyticsEvent.screenView(screen).payload
+        #expect(payload.name == "screen_view")
+        #expect(payload.parameters == ["screen_name": .text(screen.rawValue), "screen_class": .text(screen.rawValue)])
+    }
+
     @Test(arguments: ["user@example.com", "123456", "텍스트 １２３４５６", String(repeating: "가", count: 41) + "@", " \n\t "])
     func 개인정보_패턴과_빈_문자열은_검색어에서_제외한다(term: String) {
         #expect(AnalyticsEvent.search(term: term, method: .text, resultCount: 0).payload.parameters["search_term"] == nil)
