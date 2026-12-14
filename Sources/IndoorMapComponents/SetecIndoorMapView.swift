@@ -31,16 +31,19 @@ public struct SetecIndoorMapView: View {
     private let placePins: [IndoorMapPlacePin]
     private let onMapLoaded: ((IndoorMap) -> Void)?
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
+    private let onTapEmptySpace: (() -> Void)?
 
     /// 헤더나 바텀시트가 지도를 덮을 때 지도 화면을 맞출 여백을 지정합니다.
     /// `highlightedUnitID`를 넘기면 그 공간을 강조하고 그곳으로 지도를 옮깁니다.
     /// 같은 공간을 다시 가운데로 맞추려면 `focusTrigger` 값을 바꿉니다.
     /// 확대 · 축소 버튼을 따로 두려면 누를 때마다 새 `zoomRequest`를 넘깁니다.
+    /// 부스 도형 밖을 한 번 누르면 `onTapEmptySpace`를 호출합니다.
     public init(viewportInsets: UIEdgeInsets = .zero, highlightedUnitID: UUID? = nil, focusTrigger: Int = 0,
                 zoomRequest: IndoorMapZoomRequest = .none, booths: [IndoorMapBooth] = [],
                 exhibitionHall: SetecExhibitionHall? = nil, hallZoomScale: Double = 1,
                 route: IndoorMapRoute? = nil, placePins: [IndoorMapPlacePin] = [],
-                onMapLoaded: ((IndoorMap) -> Void)? = nil, onSelectBooth: ((IndoorMapBooth) -> Void)? = nil) {
+                onMapLoaded: ((IndoorMap) -> Void)? = nil, onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
+                onTapEmptySpace: (() -> Void)? = nil) {
         self.viewportInsets = viewportInsets
         self.highlightedUnitID = highlightedUnitID
         self.focusTrigger = focusTrigger
@@ -52,6 +55,7 @@ public struct SetecIndoorMapView: View {
         self.placePins = placePins
         self.onMapLoaded = onMapLoaded
         self.onSelectBooth = onSelectBooth
+        self.onTapEmptySpace = onTapEmptySpace
     }
 
     public var body: some View {
@@ -73,7 +77,8 @@ public struct SetecIndoorMapView: View {
                     viewportZoomScale: hallZoomScale,
                     route: route,
                     placePins: placePins,
-                    onSelectBooth: onSelectBooth
+                    onSelectBooth: onSelectBooth,
+                    onTapEmptySpace: onTapEmptySpace
                 )
             case .failed(let message):
                 ContentUnavailableView("세텍 지도를 열 수 없습니다", systemImage: "map", description: Text(message))
