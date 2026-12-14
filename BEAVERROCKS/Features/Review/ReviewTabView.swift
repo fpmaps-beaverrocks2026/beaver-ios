@@ -76,14 +76,14 @@ struct ReviewTabView: View {
             }
             .buttonStyle(PressScaleButtonStyle())
         }
-        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+        .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
         .padding(.bottom, BeaverUI.Spacing._4)
     }
 
     private func featured(_ published: PublishedReview) -> some View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .lastTextBaseline, spacing: BeaverUI.Spacing._8) {
+                HStack(alignment: .bottom, spacing: BeaverUI.Spacing._8) {
                     sectionTitle("지금 막 올라온 평론")
                     updateTime
                 }
@@ -99,10 +99,13 @@ struct ReviewTabView: View {
     @ViewBuilder
     private var updateTime: some View {
         if let lastUpdated = list.lastUpdated {
-            let time = lastUpdated.formatted(.dateTime.day().hour().minute().second())
+            let time = lastUpdated.formatted(.verbatim(
+                "\(day: .defaultDigits)일 \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits)",
+                locale: Locale(identifier: "ko_KR"), timeZone: .current, calendar: .current
+            ))
             Text("\(time) 업데이트")
                 .beaverTypography(.caption2)
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .foregroundStyle(BeaverUI.ColorToken.Text.contentSecondary)
                 .fixedSize(horizontal: true, vertical: false)
         }
     }
@@ -147,7 +150,7 @@ struct ReviewTabView: View {
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
             .beaverTypography(.title2)
-            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+            .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
             .accessibilityAddTraits(.isHeader)
     }
 

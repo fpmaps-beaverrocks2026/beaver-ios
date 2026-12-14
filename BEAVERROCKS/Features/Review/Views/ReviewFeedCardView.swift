@@ -12,23 +12,27 @@ struct ReviewFeedCardView: View {
             HStack(spacing: 2) {
                 Image(systemName: "star.fill")
                     .font(.system(size: 21))
+                    .foregroundStyle(BeaverUI.ColorToken.Rating.reviewGradient)
+                    .frame(width: 23.3, height: 23.3)
                     .accessibilityHidden(true)
                 Text(published.review.stars.formatted())
                     .beaverTypography(.body1)
+                    .foregroundStyle(isFeatured
+                        ? AnyShapeStyle(BeaverUI.ColorToken.primaryLight)
+                        : AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient))
             }
-            .foregroundStyle(BeaverUI.ColorToken.primaryLight)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("별 5개 중 \(published.review.stars)개")
 
             let comment = ReviewContentFilter.maskProfanity(in: published.review.text)
             Text(verbatim: "“\(comment)”")
                 .beaverTypography(isFeatured ? .body2 : .caption1)
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
                 .lineLimit(2, reservesSpace: !isFeatured)
 
             Text(game?.titleKo ?? "\(published.review.gameNo)번 부스")
                 .beaverTypography(.caption1)
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .foregroundStyle(BeaverUI.ColorToken.Text.contentSecondary)
                 .lineLimit(1)
         }
         .multilineTextAlignment(.leading)
@@ -37,7 +41,7 @@ struct ReviewFeedCardView: View {
         .frame(maxWidth: .infinity, minHeight: 210, alignment: .bottomLeading)
         .background {
             ZStack {
-                BeaverUI.ColorToken.Surface.card
+                BeaverUI.ColorToken.Surface.reviewCardBacking
                 if let game { GameArtBackgroundView(art: game.art) }
                 let background = BeaverUI.ColorToken.Surface.background
                 LinearGradient(stops: [
