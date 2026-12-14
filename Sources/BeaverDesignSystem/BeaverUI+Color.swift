@@ -175,6 +175,9 @@ extension BeaverUI {
             public static let startStroke = Color(beaverHex: 0x087F4A)
             public static let endBackgroundFill = Color(beaverHex: 0xC83434)
             public static let endStroke = Color(beaverHex: 0x7D2121)
+            public static let facilityBackgroundFill = Gray._0
+            public static let facilityStroke = Gray._400
+            public static let facilityIcon = Gray._900
             public static let text = Gray._0
         }
 

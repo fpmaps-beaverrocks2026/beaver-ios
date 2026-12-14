@@ -36,6 +36,7 @@ struct MapHomeView: View {
                     booths: EventBooth.mapBooths,
                     exhibitionHall: store.displayedHall,
                     hallZoomScale: 1.13,
+                    placePins: facilityPins,
                     onMapLoaded: { facilities = MapFacility.from($0) },
                     onSelectBooth: { booth in
                         withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothTapped(booth.code)) }
@@ -118,6 +119,22 @@ struct MapHomeView: View {
         }
         .onChange(of: store.selectedMapBooth) { _, booth in
             if booth != nil { isSheetExpanded = false }
+        }
+    }
+
+    private var facilityPins: [IndoorMapPlacePin] {
+        guard store.sheetTab == .facilities else { return [] }
+        return MapFacility.pinGroups(facilities, filter: store.facilityFilter).compactMap { group in
+            guard let iconName = group.category.mapIconName else { return nil }
+            return IndoorMapPlacePin(
+                id: iconName,
+                unitIDs: group.unitIDs,
+                title: group.category.title,
+                icon: UIImage(named: iconName),
+                fillColor: UIColor(BeaverUI.ColorToken.Pin.facilityBackgroundFill),
+                strokeColor: UIColor(BeaverUI.ColorToken.Pin.facilityStroke),
+                iconColor: UIColor(BeaverUI.ColorToken.Pin.facilityIcon)
+            )
         }
     }
 
