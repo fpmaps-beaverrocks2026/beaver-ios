@@ -12,7 +12,7 @@ struct ReviewEditorFeature {
         var stars = 5
         var text = ""
         var authorName = ""
-        var communityRulesConsent = false
+        var showsCommunityRules = false
         var monitorConsent = false
         var isSubmitting = false
         var isTakingLonger = false
@@ -23,7 +23,6 @@ struct ReviewEditorFeature {
 
         init(game: CatalogGame) {
             self.game = game
-            communityRulesConsent = hasAcceptedCommunityRules
             if let existing = reviews[id: game.no] {
                 stars = max(1, existing.stars)
                 text = existing.text
@@ -40,7 +39,7 @@ struct ReviewEditorFeature {
 
         var canSubmit: Bool {
             !isSubmitting && savedReview == nil
-                && communityRulesConsent
+                && hasAcceptedCommunityRules
                 && (1...5).contains(stars)
                 && text.count <= textLimit
                 && authorName.count <= authorNameLimit
@@ -52,6 +51,10 @@ struct ReviewEditorFeature {
 
     enum Action: BindableAction {
         case binding(BindingAction<State>)
+        case viewDidAppear
+        case acceptCommunityRulesTapped
+        case deferCommunityRulesTapped
+        case communityRulesSheetDismissed
         case closeButtonTapped
         case submitButtonTapped
         case publishSucceeded(SavedReview)
@@ -99,6 +102,24 @@ struct ReviewEditorFeature {
             case .binding, .delegate:
                 return .none
 
+            case .viewDidAppear:
+                state.showsCommunityRules = !state.hasAcceptedCommunityRules
+                return .none
+
+            case .acceptCommunityRulesTapped:
+                guard state.showsCommunityRules else { return .none }
+                state.$hasAcceptedCommunityRules.withLock { $0 = true }
+                state.showsCommunityRules = false
+                return .none
+
+            case .deferCommunityRulesTapped:
+                state.showsCommunityRules = false
+                return .none
+
+            case .communityRulesSheetDismissed:
+                guard !state.hasAcceptedCommunityRules else { return .none }
+                return .send(.closeButtonTapped)
+
             case .closeButtonTapped:
                 guard !state.isSubmitting || state.isTakingLonger else { return .none }
                 return .run { _ in await dismiss() }
@@ -141,7 +162,6 @@ struct ReviewEditorFeature {
                 return .none
 
             case let .publishSucceeded(saved):
-                state.$hasAcceptedCommunityRules.withLock { $0 = true }
                 state.isSubmitting = false
                 state.isTakingLonger = false
                 state.savedReview = saved
