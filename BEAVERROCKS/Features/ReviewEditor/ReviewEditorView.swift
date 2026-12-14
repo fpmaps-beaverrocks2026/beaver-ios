@@ -79,7 +79,7 @@ struct ReviewEditorView: View {
     private var form: some View {
         VStack(alignment: .leading, spacing: 30) {
             VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
-                Text("이 부스 방문 경험은 어떠셨나요?")
+                Text("이 부스 방문 경험은 어땠나요?")
                     .beaverTypography(.body1)
                 ratingPicker
             }
@@ -109,7 +109,8 @@ struct ReviewEditorView: View {
                         store.stars = star
                     } label: {
                         RatingStarGlyph(isFilled: star <= store.stars)
-                            .frame(maxWidth: 48)
+                            .frame(maxWidth: 244 / 5)
+                            .offset(y: -2)
                             .frame(height: 52)
                             .contentShape(.rect)
                     }

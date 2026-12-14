@@ -108,6 +108,7 @@ struct ReviewCompletionView: View {
             .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
         }
         .padding(.horizontal, BeaverUI.Spacing._16)
+        .padding(.bottom, -4)
     }
 
     private var completionBackground: some View {
@@ -120,7 +121,7 @@ struct ReviewCompletionView: View {
                     .init(color: Color(red: 74 / 255, green: 28 / 255, blue: 28 / 255), location: 1)
                 ],
                 center: .top,
-                endRadiusFraction: 2
+                endRadiusFraction: 1
             )
             Canvas { context, size in
                 let scale = size.width / 402
