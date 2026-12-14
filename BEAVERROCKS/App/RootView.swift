@@ -14,7 +14,13 @@ struct RootView: View {
                 MapHomeView(store: store.scope(state: \.map, action: \.map))
             }
             Tab("평론", systemImage: "pencil.and.list.clipboard", value: AppFeature.Tab.review) {
-                ReviewTabView(onScan: { store.send(.tabSelected(.scan)) })
+                ReviewTabView(
+                    onScan: { store.send(.tabSelected(.scan)) },
+                    onShowBooth: { game in
+                        store.send(.tabSelected(.map))
+                        store.send(.map(.showBooth(game)))
+                    }
+                )
             }
             Tab("나의 기록", systemImage: "quote.bubble", value: AppFeature.Tab.records) {
                 MyRecordsView(store: store.scope(state: \.records, action: \.records))

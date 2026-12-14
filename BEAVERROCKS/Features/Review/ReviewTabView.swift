@@ -4,154 +4,167 @@ import SwiftUI
 
 struct ReviewTabView: View {
     let onScan: () -> Void
-    @State private var store = Store(initialState: ReviewListFeature.State()) { ReviewListFeature() }
-
-    var body: some View {
-        NavigationStack {
-            ReviewListView(store: store, onScan: onScan)
-                .navigationDestination(for: CatalogGame.self) { game in
-                    BoothReviewListView(game: game)
-                }
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("간판 찍으러 가기", systemImage: "camera", action: onScan)
-                            .labelStyle(.iconOnly)
-                    }
-                }
-        }
-    }
-}
-
-private struct BoothReviewListView: View {
-    @State private var store: StoreOf<ReviewListFeature>
-
-    init(game: CatalogGame) {
-        _store = State(initialValue: Store(initialState: ReviewListFeature.State(game: game)) { ReviewListFeature() })
-    }
-
-    var body: some View {
-        ReviewListView(store: store)
-    }
-}
-
-private struct ReviewListView: View {
-    let store: StoreOf<ReviewListFeature>
-    var onScan: (() -> Void)? = nil
+    @State private var store: StoreOf<ReviewTabFeature>
     @Environment(\.scenePhase) private var scenePhase
 
+    init(onScan: @escaping () -> Void, onShowBooth: @escaping @MainActor @Sendable (CatalogGame) -> Void) {
+        self.onScan = onScan
+        _store = State(initialValue: Store(initialState: ReviewTabFeature.State()) {
+            ReviewTabFeature(onShowBooth: onShowBooth)
+        })
+    }
+
+    private var list: StoreOf<ReviewListFeature> {
+        store.scope(state: \.reviewList, action: \.reviewList)
+    }
+
     var body: some View {
-        // 불러오는 중 → 목록처럼 내용이 바뀌면 움직이지 않고 밝기만 바뀐다 (두 화면이 같은 자리에서 겹친다).
-        ZStack {
-            if store.visibleReviews.isEmpty {
-                emptyState
-                    .transition(.swapFade)
-            } else {
-                reviewList
-                    .transition(.swapFade)
+        @Bindable var store = store
+        let latest = store.latestReview
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                    header
+                    if let latest {
+                        featured(latest)
+                            .transition(.swapFade)
+                    }
+                    allReviews(featuredID: latest?.id)
+                }
+                .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.top, BeaverUI.Spacing._16)
+                .padding(.bottom, BeaverUI.Spacing._24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .background(BeaverUI.ColorToken.Surface.background)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(item: $store.selectedReviewID) { id in
+                VisitorReviewDetailView(reviewID: id, store: store)
+            }
+            .refreshable {
+                await Task { await list.send(.refresh).finish() }.value
             }
         }
-        .motion(Motion.swap, value: store.visibleReviews.isEmpty)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(BeaverUI.ColorToken.neutralDark)
-        .navigationTitle(store.game?.titleKo ?? "부스 평론")
-        .onAppear { store.send(.refresh) }
-        .onChange(of: store.revision) { _, _ in store.send(.refresh) }
+        .fullScreenCover(item: $store.scope(state: \.editor, action: \.editor)) { editorStore in
+            ReviewEditorView(store: editorStore)
+        }
+        .onAppear {
+            if !list.isLoading { list.send(.refresh) }
+        }
+        .onChange(of: list.revision) { _, _ in list.send(.refresh) }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.send(.refresh) }
+            if phase == .active { list.send(.refresh) }
         }
-        .modifier(ReviewModerationAlert(store: store))
+    }
+
+    private var header: some View {
+        HStack(spacing: BeaverUI.Spacing._4) {
+            Text("모든 방문자 평론")
+                .beaverTypography(.largeTitle)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Button(action: onScan) {
+                Label("간판 찍으러 가기", systemImage: "camera")
+                    .labelStyle(.iconOnly)
+                    .font(.system(size: 18))
+                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+        }
+        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+        .padding(.bottom, BeaverUI.Spacing._4)
+    }
+
+    private func featured(_ published: PublishedReview) -> some View {
+        VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .lastTextBaseline, spacing: BeaverUI.Spacing._8) {
+                    sectionTitle("지금 막 올라온 평론")
+                    updateTime
+                }
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
+                    sectionTitle("지금 막 올라온 평론")
+                    updateTime
+                }
+            }
+            reviewLink(published, isFeatured: true)
+        }
     }
 
     @ViewBuilder
-    private var emptyState: some View {
-        if store.loadFailed {
-            ContentUnavailableView {
-                Label("평론을 불러오지 못했어요", systemImage: "exclamationmark.circle")
-            } actions: {
-                Button("다시 시도") { store.send(.refresh) }
+    private var updateTime: some View {
+        if let lastUpdated = list.lastUpdated {
+            let time = lastUpdated.formatted(.dateTime.day().hour().minute().second())
+            Text("\(time) 업데이트")
+                .beaverTypography(.caption2)
+                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+    }
+
+    private func allReviews(featuredID: PublishedReview.ID?) -> some View {
+        @Bindable var store = store
+        let reviews = store.sortedReviews
+        return VStack(alignment: .leading, spacing: BeaverUI.Spacing._24) {
+            if list.didLoad {
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                    sectionTitle("전체 평론 \(reviews.count)개")
+                    SegmentedToggle(options: ReviewTabFeature.Sort.allCases, title: \.title,
+                                    selection: $store.sort, appearance: .system)
+                        .accessibilityLabel("평론 정렬")
+                }
             }
-        } else if store.isLoading || !store.didLoad {
-            ProgressView("평론 불러오는 중")
-        } else if store.nextCursor != nil {
-            ContentUnavailableView {
-                Label("표시할 평론이 없어요", systemImage: "pencil.tip")
-            } actions: {
-                Button("평론 더 보기") { store.send(.loadMore) }
+
+            if list.loadFailed {
+                loadFailure
             }
-        } else {
-            ContentUnavailableView {
-                Label("아직 남긴 평론이 없어요", systemImage: "pencil.tip")
-            } actions: {
-                if let onScan {
+            if !reviews.isEmpty {
+                let columns = Array(repeating: GridItem(.flexible(), spacing: BeaverUI.Spacing._10), count: 2)
+                LazyVGrid(columns: columns, spacing: BeaverUI.Spacing._12) {
+                    ForEach(reviews.filter { $0.id != featuredID }) { published in reviewLink(published) }
+                }
+            } else if list.isLoading || (!list.didLoad && !list.loadFailed) {
+                ProgressView("평론 불러오는 중")
+                    .frame(maxWidth: .infinity, minHeight: 160)
+                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+            } else if !list.loadFailed {
+                ContentUnavailableView {
+                    Label("아직 남긴 평론이 없어요", systemImage: "pencil.tip")
+                } actions: {
                     Button("간판 찍으러 가기", action: onScan)
-                        .primaryButton()
-                        .padding(.horizontal, BeaverUI.Spacing._24)
+                        .buttonStyle(.capsulePrimary)
                 }
             }
         }
+        .motion(Motion.swap, value: reviews.isEmpty)
     }
 
-    private var reviewList: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                ForEach(store.visibleReviews) { published in
-                    let review = published.review
-                    let author = ReviewContentFilter.maskProfanity(in: review.displayAuthor)
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            if store.game == nil { boothTitle(for: review.gameNo) }
-                            Spacer()
-                            ReviewModerationMenu(review: published, store: store)
-                        }
-                        ReviewPreviewCardView(
-                            score: review.score,
-                            grade: review.grade,
-                            text: review.text,
-                            tags: review.tags,
-                            byline: "\(author) · \(review.date.formatted(.relative(presentation: .named)))"
-                        )
-                    }
-                }
-                if store.isLoading {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                } else {
-                    if store.loadFailed {
-                        Text("평론을 불러오지 못했어요")
-                            .beaverTypography(.caption1)
-                    }
-                    if store.nextCursor != nil {
-                        Button("평론 더 보기") { store.send(.loadMore) }
-                            .frame(maxWidth: .infinity)
-                    } else if store.loadFailed {
-                        Button("다시 시도") { store.send(.refresh) }
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-            }
-            .padding(BeaverUI.Spacing._24)
-        }
-        .refreshable {
-            // 새로 고침 도중 화면을 벗어나도 요청 결과로 로딩 상태를 정리한다.
-            await Task { await store.send(.refresh).finish() }.value
-        }
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .beaverTypography(.title2)
+            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    @ViewBuilder
-    private func boothTitle(for gameNo: Int) -> some View {
-        if let game = Catalog.bundled.games.first(where: { $0.no == gameNo }) {
-            NavigationLink(value: game) {
-                HStack {
-                    Text(game.titleKo)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .accessibilityHidden(true)
-                }
-            }
-            .beaverTypography(.body1.weight(.bold))
-        } else {
-            Text("\(gameNo)번 부스")
-                .beaverTypography(.body1.weight(.bold))
+    private var loadFailure: some View {
+        VStack(spacing: BeaverUI.Spacing._12) {
+            Text(list.didLoad ? "평론을 새로 고치지 못했어요" : "평론을 불러오지 못했어요")
+                .beaverTypography(.body2)
+                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+            Button("다시 시도") { list.send(.refresh) }
+                .buttonStyle(.capsuleSecondary)
         }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func reviewLink(_ published: PublishedReview, isFeatured: Bool = false) -> some View {
+        Button {
+            store.send(.binding(.set(\.selectedReviewID, published.id)))
+        } label: {
+            ReviewFeedCardView(published: published, isFeatured: isFeatured)
+        }
+        .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
     }
 }

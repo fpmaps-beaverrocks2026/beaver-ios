@@ -72,6 +72,19 @@ nonisolated struct ReviewClient: Sendable {
     var deleteReview: @Sendable (Review) async throws -> Void
     var hasAnonymousAccount: @Sendable () async -> Bool = { false }
     var deleteAnonymousAccount: @Sendable () async throws -> Void
+
+    /// 문서 조회 한도를 지키면서 전체 목록을 읽는다.
+    func fetchFeed() async throws -> [PublishedReview] {
+        var reviews: [PublishedReview] = []
+        var cursor: ReviewCursor?
+        repeat {
+            try Task.checkCancellation()
+            let page = try await fetchPage(nil, cursor)
+            reviews.append(contentsOf: page.reviews)
+            cursor = page.nextCursor
+        } while cursor != nil
+        return reviews
+    }
 }
 
 extension ReviewClient: DependencyKey {

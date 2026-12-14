@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Foundation
 
 @Reducer
 struct ReviewListFeature {
@@ -10,6 +11,7 @@ struct ReviewListFeature {
         var isLoading = false
         var didLoad = false
         var loadFailed = false
+        var lastUpdated: Date?
         var isReporting = false
         var isDeletingReview = false
         @Shared(.reviews) var localReviews
@@ -35,6 +37,7 @@ struct ReviewListFeature {
         case refresh
         case loadMore
         case pageLoaded(ReviewPage, append: Bool)
+        case feedLoaded([PublishedReview], at: Date)
         case loadFailed
         case reportRequested(String, ReviewReportReason)
         case reportFinished(ReviewReportDraft, mailOpened: Bool)
@@ -52,6 +55,7 @@ struct ReviewListFeature {
     }
 
     @Dependency(\.reviewClient) var reviewClient
+    @Dependency(\.date) var date
 
     nonisolated private enum CancelID: Hashable { case request(Int?) }
 
@@ -71,6 +75,17 @@ struct ReviewListFeature {
                 state.nextCursor = page.nextCursor
                 if !append { state.reviews.removeAll() }
                 for review in page.reviews {
+                    state.reviews.updateOrAppend(review)
+                }
+                return .none
+
+            case let .feedLoaded(reviews, updatedAt):
+                state.isLoading = false
+                state.didLoad = true
+                state.nextCursor = nil
+                state.lastUpdated = updatedAt
+                state.reviews.removeAll()
+                for review in reviews {
                     state.reviews.updateOrAppend(review)
                 }
                 return .none
@@ -199,8 +214,13 @@ struct ReviewListFeature {
         let gameNo = state.game?.no
         return .run { send in
             do {
-                let page = try await reviewClient.fetchPage(gameNo, cursor)
-                await send(.pageLoaded(page, append: cursor != nil))
+                if let gameNo {
+                    let page = try await reviewClient.fetchPage(gameNo, cursor)
+                    await send(.pageLoaded(page, append: cursor != nil))
+                } else {
+                    let reviews = try await reviewClient.fetchFeed()
+                    await send(.feedLoaded(reviews, at: date.now))
+                }
             } catch {
                 if !Task.isCancelled { await send(.loadFailed) }
             }
