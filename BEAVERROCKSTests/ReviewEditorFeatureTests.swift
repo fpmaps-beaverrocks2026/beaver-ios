@@ -26,10 +26,45 @@ struct ReviewEditorFeatureTests {
 
     @Test func 공백만_있으면_등록할_수_없고_한_글자라도_있으면_등록할_수_있다() {
         var state = ReviewEditorFeature.State(game: game)
+        state.communityRulesConsent = true
         state.text = "  \n\t"
         #expect(!state.canSubmit)
         state.text = "  굿 \n"
         #expect(state.canSubmit)
+    }
+
+    @Test func 커뮤니티_규칙에_동의해야_등록할_수_있고_성공하면_동의를_기억한다() async {
+        var state = ReviewEditorFeature.State(game: game)
+        state.text = "손맛이 좋은 게임이에요"
+        let receipt = receipt
+        let saved = SavedReview(
+            review: Review(gameNo: game.no, score: 100, text: state.text, tags: [], date: now, monitorConsent: false),
+            receipt: receipt
+        )
+        let store = TestStore(initialState: state) {
+            ReviewEditorFeature()
+        } withDependencies: {
+            $0.date.now = now
+            $0.continuousClock = TestClock()
+            $0.reviewClient.publish = { review in SavedReview(review: review, receipt: receipt) }
+        }
+
+        #expect(!store.state.communityRulesConsent)
+        #expect(!store.state.canSubmit)
+        await store.send(.submitButtonTapped)
+        await store.send(.binding(.set(\.communityRulesConsent, true))) {
+            $0.communityRulesConsent = true
+        }
+        #expect(store.state.canSubmit)
+        #expect(!ReviewEditorFeature.State(game: game).communityRulesConsent)
+
+        await store.send(.submitButtonTapped) { $0.isSubmitting = true }
+        await store.receive(\.publishSucceeded, saved) {
+            $0.$hasAcceptedCommunityRules.withLock { $0 = true }
+            $0.isSubmitting = false
+            $0.savedReview = saved
+        }
+        #expect(ReviewEditorFeature.State(game: game).communityRulesConsent)
     }
 
     @Test func 글자_수를_제한한다() async {
@@ -51,6 +86,7 @@ struct ReviewEditorFeatureTests {
         state.stars = 4
         state.text = " 시발 손맛이 좋은 게임이에요 \n"
         state.authorName = "  ㅆㅂ 비버  "
+        state.communityRulesConsent = true
         state.monitorConsent = true
         let expected = Review(gameNo: game.no, score: 80, text: "*** 손맛이 좋은 게임이에요", tags: [], date: now,
                               authorName: "*** 비버", monitorConsent: true)
@@ -68,6 +104,7 @@ struct ReviewEditorFeatureTests {
 
         await store.send(.submitButtonTapped) { $0.isSubmitting = true }
         await store.receive(\.publishSucceeded, saved) {
+            $0.$hasAcceptedCommunityRules.withLock { $0 = true }
             $0.isSubmitting = false
             $0.savedReview = saved
         }
@@ -91,6 +128,7 @@ struct ReviewEditorFeatureTests {
         #expect(!state.monitorConsent)
 
         state.stars = 4
+        state.communityRulesConsent = true
         let receipt = receipt
         let store = TestStore(initialState: state) {
             ReviewEditorFeature()
@@ -103,6 +141,7 @@ struct ReviewEditorFeatureTests {
         await store.send(.submitButtonTapped) { $0.isSubmitting = true }
         let saved = SavedReview(review: updated, receipt: receipt)
         await store.receive(\.publishSucceeded, saved) {
+            $0.$hasAcceptedCommunityRules.withLock { $0 = true }
             $0.isSubmitting = false
             $0.savedReview = saved
         }
@@ -122,7 +161,8 @@ struct ReviewEditorFeatureTests {
         let review = Review(gameNo: game.no, score: 80, text: text, tags: [], date: now, authorName: author)
         $reviews.withLock { $0 = [review] }
 
-        let state = ReviewEditorFeature.State(game: game)
+        var state = ReviewEditorFeature.State(game: game)
+        state.communityRulesConsent = true
         #expect(state.textLimit == 102)
         #expect(state.authorNameLimit == 32)
         #expect(state.canSubmit)
@@ -132,6 +172,7 @@ struct ReviewEditorFeatureTests {
         let clock = TestClock()
         var state = ReviewEditorFeature.State(game: game)
         state.text = "굿"
+        state.communityRulesConsent = true
         let store = TestStore(initialState: state) {
             ReviewEditorFeature()
         } withDependencies: {
@@ -158,6 +199,7 @@ struct ReviewEditorFeatureTests {
     @Test func 서버_등록이_실패하면_입력을_보존하고_다시_등록할_수_있다() async {
         var state = ReviewEditorFeature.State(game: game)
         state.text = "손맛이 좋은 게임이에요"
+        state.communityRulesConsent = true
         let store = TestStore(initialState: state) {
             ReviewEditorFeature()
         } withDependencies: {
@@ -173,6 +215,7 @@ struct ReviewEditorFeatureTests {
         }
         #expect(store.state.text == state.text)
         #expect(store.state.canSubmit)
+        #expect(!store.state.hasAcceptedCommunityRules)
         #expect(store.state.savedReview == nil)
         #expect(store.state.reviews[id: game.no] == nil)
     }

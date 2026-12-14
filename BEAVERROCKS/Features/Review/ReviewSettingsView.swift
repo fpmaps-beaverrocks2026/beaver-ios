@@ -33,6 +33,9 @@ struct ReviewSettingsView: View {
                     if let privacy = URL(string: "https://fpmaps-beaverrocks2026.github.io/beaver-ios/privacy/") {
                         Link("개인정보 처리방침", destination: privacy)
                     }
+                    if let terms = ReviewCommunityRules.url {
+                        Link("커뮤니티 이용 규칙", destination: terms)
+                    }
                 }
 
                 Section {
