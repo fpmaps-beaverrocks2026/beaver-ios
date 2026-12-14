@@ -34,6 +34,8 @@ struct SearchFeature {
         case results
     }
 
+    enum QuerySource { case typed, voice, retainedText }
+
     struct VoiceInput: Equatable {
         let id: UUID
         var isListening = false
@@ -48,6 +50,7 @@ struct SearchFeature {
     struct State: Equatable {
         /// 검색창에 입력한 글자.
         var query = ""
+        var querySource = QuerySource.typed
         /// 검색창에 키보드가 올라와 있는지. 화면을 열면 바로 입력할 수 있게 true로 시작한다.
         var isFocused = true
         /// 결과를 보여주고 있는 검색어. 검색창 글자를 고치면 다시 입력 중으로 돌아간다.
@@ -147,12 +150,18 @@ struct SearchFeature {
     @Dependency(\.continuousClock) private var clock
     @Dependency(\.uuid) private var uuid
     @Dependency(\.openURL) private var openURL
+    @Dependency(\.analytics) private var analytics
 
     var body: some Reducer<State, Action> {
         BindingReducer()
         Reduce { state, action in
             switch action {
             case .binding(\.query):
+                if state.trimmedQuery.isEmpty {
+                    state.querySource = .typed
+                } else if state.querySource == .voice {
+                    state.querySource = .retainedText
+                }
                 return stopVoiceInput(in: &state)
 
             case .binding(\.isFocused) where state.isFocused:
@@ -162,14 +171,15 @@ struct SearchFeature {
                 return .none
 
             case .submitted:
-                search(state.trimmedQuery, in: &state)
+                search(state.trimmedQuery, source: state.querySource, in: &state)
                 return stopVoiceInput(in: &state)
 
             case let .recentTapped(term):
-                search(term, in: &state)
+                search(term, source: .retainedText, in: &state)
                 return stopVoiceInput(in: &state)
 
             case let .suggestionTapped(game):
+                logSelection(game, in: state.suggestions)
                 state.isFocused = false
                 remember(game.titleKo, in: &state)
                 return .concatenate(stopVoiceInput(in: &state), .send(.delegate(.openBooth(game))))
@@ -184,6 +194,7 @@ struct SearchFeature {
                 }
                 guard state.query.isEmpty else {
                     state.query = ""
+                    state.querySource = .typed
                     state.submittedQuery = nil
                     state.isFocused = true
                     return .none
@@ -208,6 +219,7 @@ struct SearchFeature {
                 let changed = !text.isEmpty && state.voiceInput?.transcript != text
                 if changed {
                     state.query = text
+                    state.querySource = .voice
                     state.submittedQuery = nil
                     state.voiceInput?.transcript = text
                 }
@@ -249,6 +261,7 @@ struct SearchFeature {
                 return stopVoiceInput(in: &state)
 
             case let .resultTapped(game):
+                logSelection(game, in: state.results)
                 return .concatenate(stopVoiceInput(in: &state), .send(.delegate(.openBooth(game))))
 
             case .delegate:
@@ -298,7 +311,7 @@ struct SearchFeature {
     }
 
     private func completeVoiceInput(in state: inout State) -> Effect<Action> {
-        if let transcript = state.voiceInput?.transcript { search(transcript, in: &state) }
+        if let transcript = state.voiceInput?.transcript { search(transcript, source: .voice, in: &state) }
         return stopVoiceInput(in: &state)
     }
 
@@ -309,15 +322,27 @@ struct SearchFeature {
     }
 
     /// 검색을 확정하고 결과를 보여준다. 빈 검색어는 무시한다.
-    private func search(_ term: String, in state: inout State) {
+    private func search(_ term: String, source: QuerySource, in state: inout State) {
         let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         state.query = trimmed
+        state.querySource = source
         state.submittedQuery = trimmed
         state.isFocused = false
         state.genreFilter = .all
         state.sort = .relevance
         remember(trimmed, in: &state)
+
+        let count = state.matchedGames.count
+        let method: AnalyticsEvent.SearchMethod = source == .voice ? .voice : .text
+        // 최근 검색어와 편집한 음성 인식 결과에는 음성 입력이 남을 수 있다.
+        let searchTerm = source == .typed ? trimmed : nil
+        analytics.logSearch(term: searchTerm, method: method, resultCount: count)
+    }
+
+    private func logSelection(_ game: CatalogGame, in games: [CatalogGame]) {
+        guard let index = games.firstIndex(of: game) else { return }
+        analytics.log(.searchSelect(boothCode: game.displayBooth, position: index + 1))
     }
 
     private func remember(_ term: String, in state: inout State) {

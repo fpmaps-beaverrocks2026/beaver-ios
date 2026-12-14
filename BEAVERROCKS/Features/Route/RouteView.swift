@@ -45,6 +45,7 @@ struct RouteView: View {
         }
         .background(BeaverUI.ColorToken.Surface.background)
         .motion(Motion.swap, value: store.phase)
+        .analyticsScreen(store.phase != .locating && store.locate == nil ? .route : nil)
         .fullScreenCover(item: $store.scope(state: \.locate, action: \.locate)) { scanStore in
             ScanView(store: scanStore, onPickStartManually: { store.send(.pickStartManuallyButtonTapped) })
                 .sheet(isPresented: $store.isStartPickerPresented) {

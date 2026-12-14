@@ -25,6 +25,7 @@ struct VisitorReviewDetailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { backdrop }
+        .analyticsScreen(.reviewDetail)
         .navigationTitle(game?.titleKo ?? "평론")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)

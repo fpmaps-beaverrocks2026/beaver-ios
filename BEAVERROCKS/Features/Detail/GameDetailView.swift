@@ -43,6 +43,7 @@ struct GameDetailView: View {
         }
         .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .analyticsScreen(.boothDetail)
         .nativeSwipeBack(
             isEnabled: !store.isDeletingReview,
             allowsContentSwipe: store.selectedTab == .othersReviews
@@ -123,9 +124,9 @@ struct GameDetailView: View {
         case .othersReviews: othersReviews
         case .myReview: myReview
         case .gameInfo:
-            GameInfoView(game: game, videoURL: store.videoURL, isPlayingVideo: store.isPlayingVideo) {
-                store.send(.videoButtonTapped)
-            }
+            GameInfoView(game: game, videoURL: store.videoURL, isPlayingVideo: store.isPlayingVideo,
+                         onPlay: { store.send(.videoButtonTapped) },
+                         onPlaybackStarted: { store.send(.trailerPlaybackStarted) })
         }
     }
 

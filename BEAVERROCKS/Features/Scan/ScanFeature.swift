@@ -52,6 +52,7 @@ struct ScanFeature {
         var showsOCR = false
         /// 스캔 화면이 지금 보이는지. 다른 탭에 있는 동안 앱이 다시 켜져도 카메라를 켜지 않기 위해 쓴다.
         var isOnScreen = false
+        var didFindBooth = false
         /// 카메라 세션이 돌고 있는지.
         var isRunning = false
         /// 「목록에서 찾기」 시트가 떠 있는지.
@@ -127,6 +128,7 @@ struct ScanFeature {
         enum Delegate: Equatable {
             /// 출발 위치를 고른 길찾기에 부스를 전달한다.
             case startLocated(CatalogGame)
+            case startPickedFromList(CatalogGame)
             /// 스캔 탭의 부스 상세에서 지도 열기를 요청한다.
             case showOnMapRequested(CatalogGame)
             /// 「홈으로 돌아가기」. 지도 탭으로 옮긴다.
@@ -141,6 +143,7 @@ struct ScanFeature {
     @Dependency(\.cameraScanClient) var camera
     @Dependency(\.date.now) var now
     @Dependency(\.openURL) var openURL
+    @Dependency(\.analytics) private var analytics
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -150,11 +153,16 @@ struct ScanFeature {
                 return .none
 
             case .onAppear:
+                if !state.isOnScreen { analytics.log(.scanOpen) }
                 state.isOnScreen = true
                 return start(&state)
 
             case .onDisappear:
+                if state.purpose == .checkIn, state.isOnScreen, !state.didFindBooth {
+                    analytics.log(.scanClose)
+                }
                 state.isOnScreen = false
+                state.didFindBooth = false
                 return stop(&state)
 
             case .sceneBecameActive:
@@ -220,8 +228,10 @@ struct ScanFeature {
 
             case let .searchResultSelected(game):
                 state.isSearchPresented = false
-                if state.purpose == .routeStart { return .send(.delegate(.startLocated(game))) }
+                state.didFindBooth = true
+                if state.purpose == .routeStart { return .send(.delegate(.startPickedFromList(game))) }
                 state.detail = GameDetailFeature.State(game: game)
+                analytics.log(.boothView(game, source: .list))
                 return .none
 
             case .openSettingsButtonTapped:
@@ -253,6 +263,8 @@ struct ScanFeature {
     private func confirm(_ game: CatalogGame, in state: inout State) -> Effect<Action> {
         state.signs = state.signs.filter { $0.game.no == game.no }
         state.phase = .recognized(game)
+        state.didFindBooth = true
+        analytics.log(.scanSuccess(boothCode: game.displayBooth))
         let now = now
         state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
 
@@ -261,6 +273,7 @@ struct ScanFeature {
         var detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
         detail.selectedTab = .myReview
         state.detail = detail
+        analytics.log(.boothView(game, source: .scan))
         return .none
     }
 

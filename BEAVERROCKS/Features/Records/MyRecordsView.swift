@@ -34,6 +34,7 @@ struct MyRecordsView: View {
                 .padding(.bottom, BeaverUI.Spacing._24)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .analyticsScreen(.myRecords)
             .background(BeaverUI.ColorToken.Surface.background)
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showsProgress) {

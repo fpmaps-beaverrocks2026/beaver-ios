@@ -27,6 +27,7 @@ struct ReviewEditorView: View {
         .foregroundStyle(BoothScreenColors.primaryText)
         .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
         .motion(Motion.swap, value: store.savedReview != nil)
+        .analyticsScreen(.reviewEditor)
         .interactiveDismissDisabled(store.isSubmitting && !store.isTakingLonger)
         .background {
             ReviewEditorAppearance { store.send(.viewDidAppear) }
@@ -257,6 +258,7 @@ private struct ReviewCommunityRulesSheet: View {
                             .contentShape(.rect)
                     }
                     .foregroundStyle(BeaverUI.ColorToken.primaryLight)
+                    .analyticsLink(.communityRules)
                 }
 
                 VStack(spacing: BeaverUI.Spacing._8) {

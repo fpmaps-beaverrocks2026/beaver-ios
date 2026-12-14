@@ -22,12 +22,14 @@ struct ScanFeatureTests {
         events: [ScanEvent] = [],
         paused: LockIsolated<[Bool]> = LockIsolated([]),
         restarts: LockIsolated<Int> = LockIsolated(0),
-        torch: LockIsolated<[Bool]> = LockIsolated([])
+        torch: LockIsolated<[Bool]> = LockIsolated([]),
+        analytics: AnalyticsClient = .testValue
     ) -> TestStoreOf<ScanFeature> {
         TestStore(initialState: initialState ?? ScanFeature.State()) {
             ScanFeature()
         } withDependencies: {
             $0.date.now = now
+            $0.analytics = analytics
             $0.cameraScanClient.hasCamera = { true }
             $0.cameraScanClient.events = {
                 AsyncStream { continuation in
@@ -91,6 +93,7 @@ struct ScanFeatureTests {
         let game = games[24]
         await store.send(.confirmBoothButtonTapped) {
             $0.phase = .recognized(game)
+            $0.didFindBooth = true
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
             var detail = GameDetailFeature.State(game: game, matchPercent: 100)
             detail.selectedTab = .myReview
@@ -127,17 +130,23 @@ struct ScanFeatureTests {
         var state = ScanFeature.State()
         state.phase = .candidates([game])
         let paused = LockIsolated<[Bool]>([])
-        let store = makeStore(initialState: state, paused: paused)
+        let recorder = AnalyticsRecorder()
+        let store = makeStore(initialState: state, paused: paused, analytics: recorder.client)
 
         await store.send(.candidateSelected(game)) {
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
             $0.phase = .recognized(game)
+            $0.didFindBooth = true
             var detail = GameDetailFeature.State(game: game)
             detail.selectedTab = .myReview
             $0.detail = detail
         }
         // 상세가 떠 있는 동안 프레임 분석을 멈춘다.
         #expect(paused.value == [true])
+        #expect(recorder.events == [
+            .scanSuccess(boothCode: game.displayBooth),
+            .boothView(game, source: .scan),
+        ])
     }
 
     @Test func 목록에서_고르면_방문을_기록하지_않고_상세를_연다() async {
@@ -148,6 +157,7 @@ struct ScanFeatureTests {
 
         await store.send(.searchResultSelected(game)) {
             $0.isSearchPresented = false
+            $0.didFindBooth = true
             $0.detail = GameDetailFeature.State(game: game)
         }
         #expect(!store.state.visitLog.isVisited(game))
@@ -187,6 +197,7 @@ struct ScanFeatureTests {
         await store.send(.torchButtonTapped) { $0.isTorchOn = true }
         await store.send(.confirmBoothButtonTapped) {
             $0.phase = .recognized(game)
+            $0.didFindBooth = true
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
             var detail = GameDetailFeature.State(game: game, matchPercent: 100)
             detail.selectedTab = .myReview
@@ -238,6 +249,7 @@ struct ScanFeatureTests {
 
         await store.send(.confirmBoothButtonTapped) {
             $0.phase = .recognized(game)
+            $0.didFindBooth = true
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
         }
         await store.receive(\.delegate.startLocated, game)
@@ -252,8 +264,9 @@ struct ScanFeatureTests {
 
         await store.send(.searchResultSelected(game)) {
             $0.isSearchPresented = false
+            $0.didFindBooth = true
         }
-        await store.receive(\.delegate.startLocated, game)
+        await store.receive(\.delegate.startPickedFromList, game)
         #expect(!store.state.visitLog.isVisited(game))
     }
 

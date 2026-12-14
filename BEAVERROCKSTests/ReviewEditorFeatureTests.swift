@@ -118,9 +118,11 @@ struct ReviewEditorFeatureTests {
         let expected = Review(gameNo: game.no, score: 80, text: "*** 손맛이 좋은 게임이에요", tags: [], date: now,
                               authorName: "*** 비버", monitorConsent: true)
         let saved = SavedReview(review: expected, receipt: receipt)
+        let recorder = AnalyticsRecorder()
         let store = TestStore(initialState: state) {
             ReviewEditorFeature()
         } withDependencies: {
+            $0.analytics = recorder.client
             $0.date.now = now
             $0.continuousClock = TestClock()
             $0.reviewClient.publish = { review in
@@ -136,6 +138,7 @@ struct ReviewEditorFeatureTests {
         }
         #expect(published.value?.text == "시발 손맛이 좋은 게임이에요")
         #expect(published.value?.authorName == "ㅆㅂ 비버")
+        #expect(recorder.events == [.reviewSubmit(boothCode: game.displayBooth, mode: .new, metrics: .init(expected))])
         await store.send(.browseReviewsButtonTapped)
         await store.receive(\.delegate.browseReviews)
         await store.send(.continueButtonTapped)
@@ -225,9 +228,11 @@ struct ReviewEditorFeatureTests {
         var state = ReviewEditorFeature.State(game: game)
         state.text = "손맛이 좋은 게임이에요"
         state.$hasAcceptedCommunityRules.withLock { $0 = true }
+        let recorder = AnalyticsRecorder()
         let store = TestStore(initialState: state) {
             ReviewEditorFeature()
         } withDependencies: {
+            $0.analytics = recorder.client
             $0.date.now = now
             $0.continuousClock = TestClock()
             $0.reviewClient.publish = { _ in throw URLError(.notConnectedToInternet) }
@@ -242,6 +247,7 @@ struct ReviewEditorFeatureTests {
         #expect(store.state.canSubmit)
         #expect(store.state.hasAcceptedCommunityRules)
         #expect(store.state.savedReview == nil)
+        #expect(recorder.events == [.reviewSubmitFail(boothCode: game.displayBooth, reason: .unavailable)])
         #expect(store.state.reviews[id: game.no] == nil)
     }
 }

@@ -20,12 +20,14 @@ struct ReviewSettingsFeature {
     }
 
     @Dependency(\.reviewClient) var reviewClient
+    @Dependency(\.analytics) private var analytics
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
             case let .unblockAuthor(id):
-                state.$blockedAuthors.withLock { _ = $0.remove(id: id) }
+                let removed = state.$blockedAuthors.withLock { $0.remove(id: id) }
+                if removed != nil { analytics.log(.authorUnblock) }
                 return .none
 
             case .deleteConfirmed:
@@ -33,7 +35,8 @@ struct ReviewSettingsFeature {
                 state.isDeleting = true
                 return .run { send in
                     do {
-                        try await reviewClient.deleteAllReviews()
+                        let count = try await reviewClient.deleteAllReviews()
+                        await analytics.log(.reviewDeleteAll(count: count))
                         await send(.deletionFinished(succeeded: true))
                     } catch {
                         await send(.deletionFinished(succeeded: false))

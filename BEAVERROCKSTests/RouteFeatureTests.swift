@@ -23,6 +23,7 @@ struct RouteFeatureTests {
         await store.send(\.locate.delegate.startLocated, start) {
             $0.locate = nil
             $0.start = start
+            $0.startType = .scan
             $0.routing = route
         }
         #expect(store.state.phase == .guiding)
@@ -47,6 +48,7 @@ struct RouteFeatureTests {
         await store.send(.startPicked(destination)) {
             $0.locate = nil
             $0.start = destination
+            $0.startType = .list
             $0.destination = nil
             $0.routing = nil
             $0.recommendations = nearby
@@ -66,6 +68,7 @@ struct RouteFeatureTests {
         await store.send(.startPicked(start)) {
             $0.locate = nil
             $0.start = start
+            $0.startType = .list
             $0.routing = .fallback(.missingLink)
         }
 
@@ -85,6 +88,7 @@ struct RouteFeatureTests {
         await store.send(.startPicked(start)) {
             $0.locate = nil
             $0.start = start
+            $0.startType = .list
             $0.routing = .fallback(.missingLink)
         }
 
@@ -105,6 +109,7 @@ struct RouteFeatureTests {
             $0.isStartPickerPresented = false
             $0.locate = nil
             $0.start = destination
+            $0.startType = .list
             $0.destination = nil
             $0.recommendations = nearby
         }
@@ -156,6 +161,7 @@ struct RouteFeatureTests {
         await store.send(.startPicked(start)) {
             $0.locate = nil
             $0.start = start
+            $0.startType = .list
             $0.destination = nil
             $0.recommendations = fresh + visited
         }
@@ -172,6 +178,7 @@ struct RouteFeatureTests {
         await store.send(.startPicked(start)) {
             $0.locate = nil
             $0.start = start
+            $0.startType = .list
             $0.destination = nil
             $0.recommendations = expected
         }

@@ -102,6 +102,7 @@ struct MapHomeView: View {
             }
             // 키보드가 올라와도 지도 크기가 바뀌지 않게 한다 (바뀌면 보이는 범위가 달라진다).
             .ignoresSafeArea(.keyboard)
+            .analyticsScreen(store.search == nil ? .map : nil)
             .toolbar(.hidden, for: .navigationBar)
             // 검색하는 동안에는 탭 바를 숨긴다 (Hi-Fi 검색 화면에는 탭 바가 없다).
             .toolbar(store.search == nil ? .automatic : .hidden, for: .tabBar)

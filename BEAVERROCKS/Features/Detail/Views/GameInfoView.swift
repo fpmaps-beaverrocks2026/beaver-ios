@@ -6,6 +6,7 @@ struct GameInfoView: View {
     let videoURL: URL?
     let isPlayingVideo: Bool
     let onPlay: () -> Void
+    let onPlaybackStarted: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._20) {
@@ -41,6 +42,7 @@ struct GameInfoView: View {
                     .frame(minHeight: Theme.touchMinimum, alignment: .topLeading)
                     .contentShape(.rect)
                 }
+                .analyticsLink(.officialGameSite)
             }
         }
     }
@@ -48,7 +50,7 @@ struct GameInfoView: View {
     @ViewBuilder
     private func video(_ url: URL) -> some View {
         if isPlayingVideo {
-            InlineVideoPlayerView(url: url)
+            InlineVideoPlayerView(url: url, onPlaybackStarted: onPlaybackStarted)
                 .accessibilityLabel("게임 소개 영상")
         } else {
             Button(action: onPlay) {

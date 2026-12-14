@@ -79,6 +79,7 @@ struct ReviewEditorFeature {
     @Dependency(\.date.now) var now
     @Dependency(\.reviewClient) var reviewClient
     @Dependency(\.continuousClock) var clock
+    @Dependency(\.analytics) private var analytics
 
     nonisolated private enum CancelID { case submissionNotice }
 
@@ -112,11 +113,14 @@ struct ReviewEditorFeature {
 
             case .acceptCommunityRulesTapped:
                 guard state.showsCommunityRules else { return .none }
+                analytics.log(.reviewRulesAgree(boothCode: state.game.displayBooth))
                 state.$hasAcceptedCommunityRules.withLock { $0 = true }
                 state.showsCommunityRules = false
                 return .none
 
             case .deferCommunityRulesTapped:
+                guard state.showsCommunityRules else { return .none }
+                analytics.log(.reviewRulesLater(boothCode: state.game.displayBooth))
                 state.showsCommunityRules = false
                 return .none
 
@@ -140,17 +144,21 @@ struct ReviewEditorFeature {
                     authorName: authorName.isEmpty ? nil : authorName,
                     monitorConsent: state.monitorConsent
                 )
+                let boothCode = state.game.displayBooth
+                let mode = AnalyticsEvent.EditorMode(isEditing: state.isEditing)
                 state.isSubmitting = true
                 state.submissionError = nil
                 return .merge(
                     .run { send in
                         do {
                             let saved = try await reviewClient.publish(review)
+                            await analytics.log(.reviewSubmit(boothCode: boothCode, mode: mode, metrics: .init(saved.review)))
                             await send(.publishSucceeded(saved))
                         } catch is CancellationError {
                             return
                         } catch {
                             let failure = error as? ReviewSaveError ?? (error is URLError ? .unavailable : .unknown)
+                            await analytics.log(.reviewSubmitFail(boothCode: boothCode, reason: failure))
                             await send(.publishFailed(failure))
                         }
                     },

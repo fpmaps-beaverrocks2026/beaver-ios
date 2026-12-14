@@ -29,6 +29,7 @@ struct SearchView: View {
         .padding(.top, BeaverUI.Spacing._4)
         .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
         .bind($store.isFocused, to: $isFocused)
+        .analyticsScreen(.search)
         .alert($store.scope(state: \.voiceNotice, action: \.voiceNotice))
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { store.send(.sceneEnteredBackground) }

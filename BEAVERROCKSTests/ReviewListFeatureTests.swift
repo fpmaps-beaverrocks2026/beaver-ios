@@ -367,10 +367,12 @@ struct ReviewListFeatureTests {
         let author = BlockedReviewAuthor(id: "author", name: "작성자")
         let review = published("review", score: 80, seconds: 100, authorID: author.id)
         let draft = ReviewReportDraft(reviewID: review.id, gameNo: review.review.gameNo, reason: .spam)
+        let recorder = AnalyticsRecorder()
         let store = TestStore(initialState: ReviewListFeature.State(reviews: [review])) {
             ReviewListFeature()
         } withDependencies: {
             $0.defaultFileStorage = .inMemory
+            $0.analytics = recorder.client
             $0.reviewClient.report = { sent in
                 #expect(sent == draft)
                 if !mailOpened { throw ReviewSaveError.unavailable }
@@ -391,5 +393,6 @@ struct ReviewListFeatureTests {
         await store.send(.blockAuthor(id: author.id, name: author.name))
         #expect(store.state.blockedAuthors == [author])
         #expect(store.state.visibleReviews.isEmpty)
+        #expect(recorder.events == [.reviewReport(.spam, mailOpened: mailOpened), .authorBlock])
     }
 }

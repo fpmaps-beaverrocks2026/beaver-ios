@@ -31,6 +31,7 @@ private final class BeaverRocksAppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         configureSearchBarAppearance()
         if !isTesting {
+            AnalyticsClient.configureAtLaunch()
             FirestoreReviewService.shared.configureAtLaunch()
             CameraScanEngine.prewarm()
             BoothRoutingClient.prewarm()

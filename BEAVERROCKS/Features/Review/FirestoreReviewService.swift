@@ -146,10 +146,11 @@ final class FirestoreReviewService {
         }
         guard !isDeletingAll, pendingGames.insert(review.gameNo).inserted else { throw ReviewSaveError.alreadySaving }
         defer { pendingGames.remove(review.gameNo) }
-        try await deleteRemoteReview(receipt, gameNo: review.gameNo, firestore: Firestore.firestore(app: app))
+        _ = try await deleteRemoteReview(receipt, gameNo: review.gameNo, firestore: Firestore.firestore(app: app))
     }
 
-    func deleteAllReviews() async throws {
+    @discardableResult
+    func deleteAllReviews() async throws -> Int {
         guard let app = try? firebaseApp(), let projectID = app.options.projectID else {
             throw ReviewSaveError.configuration
         }
@@ -161,43 +162,60 @@ final class FirestoreReviewService {
 
         let firestore = Firestore.firestore(app: app)
         let keys = ReviewEditKeyStore(projectID: projectID)
+        var removedGames: Set<Int> = []
         for (gameNo, reviewID) in try keys.reviewIDsByGame() {
             let receipt = ReviewSaveReceipt(projectID: projectID, reviewID: reviewID)
-            try await deleteRemoteReview(receipt, gameNo: gameNo, firestore: firestore)
+            if try await deleteRemoteReview(receipt, gameNo: gameNo, firestore: firestore) {
+                removedGames.insert(gameNo)
+            }
         }
         // Clear local-only records and any old receipts that could not be claimed.
-        $reviews.withLock { $0.removeAll { $0.saveReceipt?.projectID == nil || $0.saveReceipt?.projectID == projectID } }
+        $reviews.withLock { reviews in
+            reviews.removeAll { review in
+                guard review.saveReceipt?.projectID == nil || review.saveReceipt?.projectID == projectID else {
+                    return false
+                }
+                removedGames.insert(review.gameNo)
+                return true
+            }
+        }
         try await $reviews.save()
         $revision.withLock { $0 += 1 }
+        return removedGames.count
     }
 
-    private func deleteRemoteReview(_ receipt: ReviewSaveReceipt, gameNo: Int, firestore: Firestore) async throws {
+    private func deleteRemoteReview(_ receipt: ReviewSaveReceipt, gameNo: Int, firestore: Firestore) async throws -> Bool {
         let keys = ReviewEditKeyStore(projectID: receipt.projectID)
         let key = try keys.key(for: receipt.reviewID)
         let document = firestore.document(receipt.documentPath)
         let proof = firestore.collection("boothReviewEditKeys").document(receipt.reviewID)
+        let removedRemote: Bool
         do {
-            _ = try await firestore.runTransaction { transaction, errorPointer in
+            let result = try await firestore.runTransaction { transaction, errorPointer in
                 do {
                     // A lost delete response can be retried even when the document is already gone.
-                    guard try transaction.getDocument(document).exists else { return nil }
+                    guard try transaction.getDocument(document).exists else { return false }
                     guard let key else { throw ReviewSaveError.permissionDenied }
                     transaction.setData(Self.editProof(key), forDocument: proof)
                     transaction.deleteDocument(document)
+                    return true
                 } catch {
                     errorPointer?.pointee = error as NSError
                 }
                 return nil
             }
+            removedRemote = (result as? Bool) == true
         } catch {
             throw Self.saveError(error, projectID: receipt.projectID)
         }
-        if reviews[id: gameNo]?.saveReceipt == receipt {
+        let removedLocal = reviews[id: gameNo]?.saveReceipt == receipt
+        if removedLocal {
             $reviews.withLock { _ = $0.remove(id: gameNo) }
             try await $reviews.save()
         }
         try keys.removeKey(for: receipt.reviewID)
         $revision.withLock { $0 += 1 }
+        return removedRemote || removedLocal
     }
 
     private func migrateLegacyReviews(app: FirebaseApp, projectID: String) async throws {

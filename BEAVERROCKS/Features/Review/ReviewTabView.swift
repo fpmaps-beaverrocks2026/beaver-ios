@@ -37,6 +37,7 @@ struct ReviewTabView: View {
                 .padding(.bottom, BeaverUI.Spacing._24)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .analyticsScreen(.reviewFeed)
             .background(BeaverUI.ColorToken.Surface.background)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $store.selectedReviewID) { id in

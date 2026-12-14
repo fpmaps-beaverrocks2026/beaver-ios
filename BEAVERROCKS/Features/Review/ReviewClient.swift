@@ -66,7 +66,7 @@ nonisolated struct ReviewClient: Sendable {
     var report: @Sendable (ReviewReportDraft) async throws -> Void
     var copyReport: @Sendable (ReviewReportDraft) async -> Void
     var deleteReview: @Sendable (Review) async throws -> Void
-    var deleteAllReviews: @Sendable () async throws -> Void
+    var deleteAllReviews: @Sendable () async throws -> Int
 }
 
 extension ReviewClient: DependencyKey {
@@ -109,8 +109,13 @@ extension ReviewClient: DependencyKey {
         deleteAllReviews: {
             @Shared(.reviews) var reviews
             @Shared(.reviewFeedRevision) var revision
-            $reviews.withLock { $0.removeAll() }
+            let count = $reviews.withLock { reviews in
+                let count = reviews.count
+                reviews.removeAll()
+                return count
+            }
             $revision.withLock { $0 += 1 }
+            return count
         }
     )
 }

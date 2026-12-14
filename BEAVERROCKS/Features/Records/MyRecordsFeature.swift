@@ -37,6 +37,8 @@ struct MyRecordsFeature {
         case delegate(GameDetailFeature.Action.Delegate)
     }
 
+    @Dependency(\.analytics) private var analytics
+
     var body: some Reducer<State, Action> {
         BindingReducer()
         Reduce { state, action in
@@ -45,6 +47,7 @@ struct MyRecordsFeature {
                 return .none
             case let .gameTapped(game):
                 state.detail = GameDetailFeature.State(game: game)
+                analytics.log(.boothView(game, source: .records))
                 return .none
             case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
                 state.detail = nil

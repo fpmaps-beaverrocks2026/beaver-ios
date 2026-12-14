@@ -78,6 +78,7 @@ struct ReviewListFeature {
 
     @Dependency(\.reviewClient) var reviewClient
     @Dependency(\.date) var date
+    @Dependency(\.analytics) private var analytics
 
     nonisolated private enum CancelID: Hashable { case request(Int?) }
 
@@ -120,12 +121,15 @@ struct ReviewListFeature {
                 state.isReporting = true
                 let draft = ReviewReportDraft(reviewID: reviewID, gameNo: published.review.gameNo, reason: reason)
                 return .run { send in
+                    let mailOpened: Bool
                     do {
                         try await reviewClient.report(draft)
-                        await send(.reportFinished(draft, mailOpened: true))
+                        mailOpened = true
                     } catch {
-                        await send(.reportFinished(draft, mailOpened: false))
+                        mailOpened = false
                     }
+                    await analytics.log(.reviewReport(reason, mailOpened: mailOpened))
+                    await send(.reportFinished(draft, mailOpened: mailOpened))
                 }
 
             case let .reportFinished(draft, mailOpened):
@@ -143,7 +147,8 @@ struct ReviewListFeature {
                 return .none
 
             case let .blockAuthor(id, name):
-                state.$blockedAuthors.withLock { $0.updateOrAppend(BlockedReviewAuthor(id: id, name: name)) }
+                if state.blockedAuthors[id: id] == nil { analytics.log(.authorBlock) }
+                _ = state.$blockedAuthors.withLock { $0.updateOrAppend(BlockedReviewAuthor(id: id, name: name)) }
                 state.notice = AlertState {
                     TextState("작성자를 차단했어요")
                 } actions: {
@@ -155,7 +160,8 @@ struct ReviewListFeature {
                 return .none
 
             case let .notice(.presented(.undoBlock(id))):
-                state.$blockedAuthors.withLock { _ = $0.remove(id: id) }
+                let removed = state.$blockedAuthors.withLock { $0.remove(id: id) }
+                if removed != nil { analytics.log(.authorUnblock) }
                 return .none
 
             case let .notice(.presented(.copyReport(draft))):
@@ -178,11 +184,13 @@ struct ReviewListFeature {
             case let .notice(.presented(.confirmDelete(review))):
                 guard !state.isDeletingReview, state.canDelete(review) else { return .none }
                 state.isDeletingReview = true
+                let boothCode = Catalog.bundled.games.booth(review.gameNo)?.displayBooth ?? String(review.gameNo)
                 return .run { send in
                     // A confirmed deletion can finish after leaving the screen.
                     let deletion = Task { try await reviewClient.deleteReview(review) }
                     do {
                         try await deletion.value
+                        await analytics.log(.reviewDelete(boothCode: boothCode))
                         await send(.deletionFinished(review, nil))
                     } catch {
                         await send(.deletionFinished(review, error as? ReviewSaveError ?? .unavailable))
