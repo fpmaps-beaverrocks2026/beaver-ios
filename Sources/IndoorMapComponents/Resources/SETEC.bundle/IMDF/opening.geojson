@@ -5,17 +5,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07233136787666,
-            37.496413402257396
+            127.07232833122391,
+            37.496434865552935
           ],
           [
-            127.07233580948076,
-            37.496405720018771
+            127.07233273916617,
+            37.496427011639348
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "0da04a5b-b161-4330-acf3-090de96bf6ae",
+      "id" : "539fe8fb-9686-4349-a084-eae14f89d286",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -23,7 +23,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -33,17 +33,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07233923071634,
-            37.496399802618747
+            127.07233613447305,
+            37.496420962003214
           ],
           [
-            127.07234349225541,
-            37.496392431822223
+            127.07234036371493,
+            37.496413426491529
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "abd40e55-9c51-4f03-9a31-b5b7528ba198",
+      "id" : "88418ec9-217d-4695-b402-0c572ce92284",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -51,7 +51,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -61,17 +61,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07236516008079,
-            37.496354954955407
+            127.07236603700022,
+            37.496367682751597
           ],
           [
-            127.07236936159818,
-            37.496347687972921
+            127.07236186732511,
+            37.496375112129314
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "b46a00e4-eeb8-40aa-aece-3cd8140fb6c5",
+      "id" : "731ed925-5918-4003-b4ca-92b33d141a64",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -79,7 +79,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -89,17 +89,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07240693516796,
-            37.496282700386693
+            127.07240332580901,
+            37.49630124288803
           ],
           [
-            127.07241119670702,
-            37.496275329590176
+            127.0724075550509,
+            37.496293707376353
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "e1436a89-c272-4406-9c6b-6c5f8da6ac0e",
+      "id" : "9d803ec4-c0dd-474c-af60-8ed07ef8e67b",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -107,7 +107,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -117,17 +117,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07200182419545,
-            37.496000516286465
+            127.07207367429548,
+            37.496503317335851
           ],
           [
-            127.07196458111179,
-            37.495988055308494
+            127.0720419035983,
+            37.496492093041212
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "eeef7930-e5f8-4c6e-8127-301a79581a51",
+      "id" : "69697d28-9bd6-4f33-a791-4bff189598fd",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -135,7 +135,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -145,17 +145,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07193317954365,
-            37.495977339211635
+            127.0720419035983,
+            37.496492093041212
           ],
           [
-            127.07189645567581,
-            37.49596480682716
+            127.07201013290113,
+            37.49648086874658
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "a96a9696-d5e0-4047-a256-596f8189c43b",
+      "id" : "1535ab5b-9b00-4c32-a08b-5c01ada8da58",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -163,7 +163,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -173,17 +173,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07199884695757,
-            37.495854942830185
+            127.07201013290113,
+            37.49648086874658
           ],
           [
-            127.07198460497361,
-            37.49582584469119
+            127.07197836220395,
+            37.496469644451942
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "2962d3cb-d0c7-4d42-956a-0897bd8c0c0a",
+      "id" : "0ef73249-f7c3-4fc5-b81a-c4a853889ade",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -191,7 +191,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -201,17 +201,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07189557431492,
-            37.495643944017161
+            127.07197836220395,
+            37.496469644451942
           ],
           [
-            127.07188131300931,
-            37.495614806401655
+            127.07194659150677,
+            37.49645842015731
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "fc279230-b32d-4628-9e9a-ef1587866c52",
+      "id" : "980fe93f-8af3-4b19-bdfa-81c17a2aefd5",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -219,7 +219,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -229,17 +229,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07210592949589,
-            37.495490627892103
+            127.07194659150677,
+            37.49645842015731
           ],
           [
-            127.07209627553745,
-            37.495493548234371
+            127.0719148208096,
+            37.496447195862672
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "3b2b6ae1-6232-4301-8014-e2f1f9b40353",
+      "id" : "97627195-b938-4b0b-99bf-7ec479cd4e64",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -247,7 +247,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -257,17 +257,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07209144855821,
-            37.495495008405506
+            127.0719148208096,
+            37.496447195862672
           ],
           [
-            127.07208179459975,
-            37.495497928747774
+            127.07188305011242,
+            37.49643597156804
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "2012f207-6a48-4b9f-8e31-c755c5233562",
+      "id" : "56f14bf4-5197-4e42-96fc-1b19ed83ddd1",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -275,7 +275,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -285,17 +285,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07210454457937,
-            37.496035570637225
+            127.07188305011242,
+            37.49643597156804
           ],
           [
-            127.07211018661701,
-            37.496025812117892
+            127.07185127941524,
+            37.496424747273402
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "656737fa-c43b-4379-8d95-0124638b0710",
+      "id" : "73bd6e94-479a-4975-a1c5-0247058b97ea",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -303,7 +303,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -313,17 +313,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07212945357531,
-            37.495992487812494
+            127.07185127941524,
+            37.496424747273402
           ],
           [
-            127.07213527567798,
-            37.495982417851046
+            127.07181950871806,
+            37.496413522978763
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "8ca783c2-6b4d-4553-9890-193a9ed124b3",
+      "id" : "918b1653-7f88-40bf-a800-e1eee141dc8f",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -331,7 +331,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -341,17 +341,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.0722291669536,
-            37.496356232505732
+            127.07225529569371,
+            37.496355836507732
           ],
           [
-            127.07227518357261,
-            37.496276641745176
+            127.0722385673543,
+            37.496385642463565
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "e7dd6a98-eccf-4860-8695-b585a1bee280",
+      "id" : "227ac021-f0d0-4ce6-9bfa-8ea473b10886",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -359,7 +359,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -369,17 +369,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07228818826928,
-            37.496254148704146
+            127.07233471807666,
+            37.496214324551254
           ],
           [
-            127.07233420488829,
-            37.49617455794359
+            127.07234876591063,
+            37.496189294623953
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "e99e8c36-0358-4ec3-b4cb-77ce87e24204",
+      "id" : "51572ce0-fbd3-4421-9cd0-43e789b457e8",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -387,7 +387,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -397,17 +397,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07230509248666,
-            37.496169802090385
+            127.0722499180991,
+            37.496160731520966
           ],
           [
-            127.07227426750099,
-            37.496159282758008
+            127.07221814740193,
+            37.496149507226328
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "e7b13465-1819-4e82-88e8-3705f16543e0",
+      "id" : "1b948828-bc30-4009-9da0-ab9a513ddf66",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -415,7 +415,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -425,17 +425,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07227426750099,
-            37.496159282758008
+            127.07221814740193,
+            37.496149507226328
           ],
           [
-            127.0722434425153,
-            37.49614876342563
+            127.07218637670475,
+            37.496138282931696
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "e550951f-558f-4c3b-8b0a-073da4237f11",
+      "id" : "fcee9406-b712-454b-8278-e004e4c15b59",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -443,7 +443,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -453,17 +453,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.0722434425153,
-            37.49614876342563
+            127.07218637670475,
+            37.496138282931696
           ],
           [
-            127.07221261752963,
-            37.49613824409326
+            127.07215460600757,
+            37.496127058637057
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "77f453ff-4286-4c03-a512-c7bb41c89e41",
+      "id" : "adf75af1-a75f-4d11-80d5-21c61262b5b2",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -471,7 +471,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -481,17 +481,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07221261752963,
-            37.49613824409326
+            127.07215460600757,
+            37.496127058637057
           ],
           [
-            127.07218179254396,
-            37.496127724760882
+            127.0721228353104,
+            37.496115834342426
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "0631a130-0f88-4af1-86e2-f5a0b8a657b9",
+      "id" : "6c23699f-c906-4fe7-9343-a3d173f87c35",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -499,7 +499,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -509,17 +509,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07218179254396,
-            37.496127724760882
+            127.0721228353104,
+            37.496115834342426
           ],
           [
-            127.07215096755827,
-            37.496117205428511
+            127.07209106461322,
+            37.496104610047787
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "131850cd-bd73-4a86-8b38-9c6bd3f079e7",
+      "id" : "e49e29fb-56d6-4f78-a25a-419371ad898b",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -527,7 +527,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -537,17 +537,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07215096755827,
-            37.496117205428511
+            127.07209106461322,
+            37.496104610047787
           ],
           [
-            127.0721201425726,
-            37.496106686096134
+            127.07205929391604,
+            37.496093385753156
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "3d8ee08a-3d04-493e-a298-ddb072978f66",
+      "id" : "114bc50e-8d0f-48fd-ba9f-ffa8422b5cbc",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -555,7 +555,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -565,17 +565,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.0721201425726,
-            37.496106686096134
+            127.07205929391604,
+            37.496093385753156
           ],
           [
-            127.07208931758692,
-            37.496096166763756
+            127.07202752321886,
+            37.496082161458517
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "a96179a1-74cc-4583-9269-63382b0718d2",
+      "id" : "8bea2739-6777-4bc7-bc86-73aea843207a",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -583,7 +583,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -593,17 +593,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07208931758692,
-            37.496096166763756
+            127.07202752321886,
+            37.496082161458517
           ],
           [
-            127.07205849260124,
-            37.496085647431386
+            127.07199575252169,
+            37.496070937163886
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "cd086fd3-95d3-4e0e-b52e-4c33018a6432",
+      "id" : "3153c644-2794-4015-9bb7-8e8c6190ed4f",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -611,7 +611,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -621,17 +621,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07205849260124,
-            37.496085647431386
+            127.07229968255795,
+            37.496210107436973
           ],
           [
-            127.07202766761556,
-            37.496075128099008
+            127.07228776920051,
+            37.496231334230444
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "bcb57d07-26ec-4e59-b80d-fb7387c498cf",
+      "id" : "42d9784b-4a2d-4602-98d0-c4ee45732bf3",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -639,7 +639,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -649,17 +649,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07202766761556,
-            37.496075128099008
+            127.07228776920051,
+            37.496231334230444
           ],
           [
-            127.07199684262989,
-            37.496064608766638
+            127.07227585584307,
+            37.496252561023915
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "18ca38d1-7a8d-425a-9fca-c5afe5406fd5",
+      "id" : "b8e7ddb9-016e-45bc-8e6f-b8b721b673a9",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -667,7 +667,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -677,17 +677,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07202866922512,
-            37.496450432611255
+            127.07227585584307,
+            37.496252561023915
           ],
           [
-            127.07199762247696,
-            37.496439837600228
+            127.07224910157177,
+            37.496243108986327
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "d2cbeda4-6d5c-4b04-a271-b98e83b9c2d4",
+      "id" : "ba25cd42-f805-4d97-96ac-92458ed41b5c",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -695,7 +695,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -705,17 +705,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07199762247696,
-            37.496439837600228
+            127.07224910157177,
+            37.496243108986327
           ],
           [
-            127.07196657572879,
-            37.496429242589201
+            127.07222234730045,
+            37.496233656948739
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "9b0ce484-2192-42d7-b2b0-b654e487c99a",
+      "id" : "a16be510-c623-43ad-8d4e-54279e9669ec",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -723,7 +723,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -733,17 +733,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07196657572879,
-            37.496429242589201
+            127.07222234730045,
+            37.496233656948739
           ],
           [
-            127.07193552898062,
-            37.496418647578182
+            127.07223426065789,
+            37.496212430155268
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "6f8faede-8bbe-4f4e-bb1c-60782f0ce50f",
+      "id" : "2de4fec4-6b6d-4546-b38c-32f11694509f",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -751,7 +751,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -761,17 +761,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07193552898062,
-            37.496418647578182
+            127.07224617401535,
+            37.496191203361796
           ],
           [
-            127.07190448223245,
-            37.496408052567155
+            127.07223426065789,
+            37.496212430155268
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "d4cef86b-f070-497d-808c-00373d652d63",
+      "id" : "d822e310-796f-4714-9928-9d02cfd2b48d",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -779,7 +779,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -789,17 +789,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07190448223245,
-            37.496408052567155
+            127.07227292828665,
+            37.496200655399385
           ],
           [
-            127.07187343548429,
-            37.496397457556128
+            127.07224617401535,
+            37.496191203361796
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "49a626d7-bbab-4592-819e-45ffecd76110",
+      "id" : "e30f7e61-7c7b-4e31-a32b-bda20749bb49",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -807,7 +807,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -817,17 +817,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07187343548429,
-            37.496397457556128
+            127.07229968255795,
+            37.496210107436973
           ],
           [
-            127.07184238873613,
-            37.496386862545101
+            127.07227292828665,
+            37.496200655399385
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "939e3c4f-740c-46ac-bf70-b2f97ad819b3",
+      "id" : "093d0e76-0b5a-49b3-9a3f-cc1b9f88e382",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -835,7 +835,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -845,17 +845,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07179079218047,
-            37.495845841992313
+            127.07226195692606,
+            37.496277325616298
           ],
           [
-            127.07176924661499,
-            37.495801821730758
+            127.07225004356862,
+            37.496298552409769
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "1d0223aa-b3f5-4cf2-9465-4b0aca1e7e26",
+      "id" : "d745211a-44e5-4257-b8b2-92cc278e2e30",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -863,7 +863,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -873,17 +873,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.071755808025,
-            37.495774365025241
+            127.07225004356862,
+            37.496298552409769
           ],
           [
-            127.07173426245953,
-            37.495730344763686
+            127.07223813021118,
+            37.49631977920324
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "303384f8-e33b-4d78-9c53-f93c745f1282",
+      "id" : "08ca1532-a03d-46bb-8914-edbe4f97b985",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -891,7 +891,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -901,17 +901,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07171097073358,
-            37.495586290984626
+            127.07223813021118,
+            37.49631977920324
           ],
           [
-            127.07172753671641,
-            37.495557638310821
+            127.07221137593987,
+            37.496310327165659
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "013d1932-6a55-4176-a83e-9f538439cbcb",
+      "id" : "d0701de0-e763-46e1-b320-61fdd5c1cc32",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -919,7 +919,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -929,17 +929,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07174170183218,
-            37.495533138198446
+            127.07221137593987,
+            37.496310327165659
           ],
           [
-            127.07175820779334,
-            37.49550458933868
+            127.07218462166855,
+            37.496300875128071
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "69b85050-33f7-4284-a953-23555a4adef5",
+      "id" : "f89efd41-3ceb-4016-b29a-dd63be200a03",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -947,7 +947,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -957,17 +957,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07187344228061,
-            37.495447459757223
+            127.07218462166855,
+            37.496300875128071
           ],
           [
-            127.07186053570388,
-            37.495443055259777
+            127.07219653502599,
+            37.4962796483346
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "b9fffd78-064e-4a9b-9015-98d2d33a7f4e",
+      "id" : "35b8b66e-74a3-4af0-bb15-0c0151321924",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -975,7 +975,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -985,17 +985,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.0718178242489,
-            37.495428479551755
+            127.07219653502599,
+            37.4962796483346
           ],
           [
-            127.07180531684465,
-            37.495424211275889
+            127.07220844838345,
+            37.496258421541128
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "01dabcdf-9631-4f8e-bc54-925dd6600e8a",
+      "id" : "c03cdc20-7cec-4037-b12a-41deb8744805",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1003,7 +1003,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1013,17 +1013,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07195683220195,
-            37.49550189547471
+            127.07220844838345,
+            37.496258421541128
           ],
           [
-            127.07194717824351,
-            37.495504815816979
+            127.07223520265475,
+            37.496267873578709
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "bbe0a42e-581a-4681-9247-3db8df0c3c28",
+      "id" : "618816c2-9f39-4cdc-85ef-002c51730f66",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1031,7 +1031,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1041,17 +1041,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07194067357342,
-            37.495506697835687
+            127.07223520265475,
+            37.496267873578709
           ],
           [
-            127.07193101961496,
-            37.495509618177955
+            127.07226195692606,
+            37.496277325616298
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "09239c4a-ad8e-4f62-8a95-10bd2451bee4",
+      "id" : "5291777e-6cce-41a0-b684-91565091a8ae",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1059,7 +1059,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1069,17 +1069,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07189452765201,
-            37.495520657071737
+            127.07210948207839,
+            37.496363353858236
           ],
           [
-            127.07188528588017,
-            37.495523966670838
+            127.07208272780707,
+            37.496353901820648
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "fd71b01a-018c-4241-aa45-a4f552240b13",
+      "id" : "75512fd6-0fdb-481d-9e80-76a760b9e115",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1087,7 +1087,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1097,17 +1097,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07218956640067,
-            37.49603786131663
+            127.07208272780707,
+            37.496353901820648
           ],
           [
-            127.07217799039884,
-            37.496033910891093
+            127.07205597353577,
+            37.496344449783059
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "47cc83d7-7995-4c18-b41f-f97bd8aad363",
+      "id" : "ee76205b-cc7f-4798-a5b1-8af723c5f6f7",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1115,7 +1115,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1125,17 +1125,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07216593813965,
-            37.495999096571921
+            127.07205597353577,
+            37.496344449783059
           ],
           [
-            127.07215449519532,
-            37.495995191553568
+            127.07206788689321,
+            37.496323222989588
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "87fd77bc-9364-404f-bbc8-dbf4b16e4416",
+      "id" : "fb951190-c5ee-45d2-bed7-1af75a040773",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1143,7 +1143,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1153,17 +1153,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07186269770088,
-            37.495387237914692
+            127.07206788689321,
+            37.496323222989588
           ],
           [
-            127.07186791958678,
-            37.495378206093605
+            127.07207980025065,
+            37.496301996196117
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "f54cc8ab-b2e4-432c-9de2-11a7bf4de540",
+      "id" : "f27b4ef9-c0c5-44aa-9635-8224f11497d5",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1171,7 +1171,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1181,17 +1181,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07187534939365,
-            37.495427352974694
+            127.07207980025065,
+            37.496301996196117
           ],
           [
-            127.07188051125786,
-            37.495418424967639
+            127.07210655452197,
+            37.496311448233705
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "36adff3e-076d-4a23-9f5d-bdfb2080510c",
+      "id" : "b38cad36-6dd5-414d-bb7a-412c631ff4d2",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1199,7 +1199,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1209,17 +1209,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07203011338473,
-            37.496009175876914
+            127.07210655452197,
+            37.496311448233705
           ],
           [
-            127.07203623559577,
-            37.495998586845289
+            127.07213330879327,
+            37.496320900271293
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "779af1c3-d4c0-44fd-885e-46919c9dfc94",
+      "id" : "7123a4b8-de76-4805-b258-6ee469a35694",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1227,7 +1227,7 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
@@ -1237,17 +1237,17 @@
       "geometry" : {
         "coordinates" : [
           [
-            127.07178616096463,
-            37.495487653368791
+            127.07213330879327,
+            37.496320900271293
           ],
           [
-            127.07177258910045,
-            37.495483021835398
+            127.07212139543583,
+            37.496342127064764
           ]
         ],
         "type" : "LineString"
       },
-      "id" : "36bf0f43-27e6-4156-9ffb-d96e63a39d05",
+      "id" : "c7a21d9f-0cc9-40a7-a122-0f44d56f0882",
       "properties" : {
         "access_control" : null,
         "accessibility" : null,
@@ -1255,7 +1255,5887 @@
         "category" : null,
         "display_point" : null,
         "door" : null,
-        "level_id" : "c395e596-5213-4c47-bd08-8a3e5c96bf98",
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212139543583,
+            37.496342127064764
+          ],
+          [
+            127.07210948207839,
+            37.496363353858236
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "c13e03e3-d515-4d28-a3e3-bae1ec1dbc63",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07215117882943,
+            37.496289060081082
+          ],
+          [
+            127.07212442455813,
+            37.496279608043494
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "c03e01b3-0c4f-4799-919c-60c18c35f482",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212442455813,
+            37.496279608043494
+          ],
+          [
+            127.07209767028682,
+            37.496270156005906
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ee3b2f76-3146-4e3e-8f30-81547e4f2881",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07209767028682,
+            37.496270156005906
+          ],
+          [
+            127.07210958364426,
+            37.496248929212435
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a8da269f-c097-4fe6-b463-4ada3d59c931",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07210958364426,
+            37.496248929212435
+          ],
+          [
+            127.0721214970017,
+            37.496227702418963
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2778d2b1-073f-462a-ada8-c1d09e2e6ab5",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0721214970017,
+            37.496227702418963
+          ],
+          [
+            127.07214825127301,
+            37.496237154456551
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "e0480c78-a5b8-4a2c-a757-08fcfc1f6c30",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07214825127301,
+            37.496237154456551
+          ],
+          [
+            127.07217500554431,
+            37.49624660649414
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "454c1a55-2f23-4916-a681-a6f0a1d3550b",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07217500554431,
+            37.49624660649414
+          ],
+          [
+            127.07216309218687,
+            37.496267833287611
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "e839f773-281e-4c47-a43e-9ff61198bb4e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07216309218687,
+            37.496267833287611
+          ],
+          [
+            127.07215117882943,
+            37.496289060081082
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "643be718-b131-4c1a-bb15-d8bcc4265137",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07221273117621,
+            37.496179388314815
+          ],
+          [
+            127.07220081781877,
+            37.496200615108286
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d7963123-6e58-401d-8ad6-08ad04a1ce63",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07220081781877,
+            37.496200615108286
+          ],
+          [
+            127.07218890446133,
+            37.496221841901757
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "1f5feec4-37ae-45ac-b198-c7ddc2e4627b",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07218890446133,
+            37.496221841901757
+          ],
+          [
+            127.07216215019002,
+            37.496212389864169
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "02afa89b-cf47-4a0e-82af-b7571002af00",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07216215019002,
+            37.496212389864169
+          ],
+          [
+            127.07213539591871,
+            37.496202937826581
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "1221832f-63bd-447d-b0f4-e26010a400b0",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07213539591871,
+            37.496202937826581
+          ],
+          [
+            127.07214730927616,
+            37.49618171103311
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2e286c17-8b21-4ff4-9c30-6d1c978abf7d",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07214730927616,
+            37.49618171103311
+          ],
+          [
+            127.0721592226336,
+            37.496160484239638
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "84e1bc24-9293-4fda-8a16-39f6d6f6cc89",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0721592226336,
+            37.496160484239638
+          ],
+          [
+            127.0721859769049,
+            37.496169936277226
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3253d38e-5d6e-428a-811a-c61ec97535a8",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07221273117621,
+            37.496179388314815
+          ],
+          [
+            127.0721859769049,
+            37.496169936277226
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "456f0eeb-b0c9-437f-9f95-1b0261572d57",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212800931707,
+            37.496149456862454
+          ],
+          [
+            127.07211609595963,
+            37.496170683655926
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "20767641-95c3-499c-8004-d496a089d12b",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07211609595963,
+            37.496170683655926
+          ],
+          [
+            127.07210418260219,
+            37.496191910449397
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a0fa7dcd-038e-4c3f-b3e7-099f958b0a89",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07210418260219,
+            37.496191910449397
+          ],
+          [
+            127.07207742833089,
+            37.496182458411809
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "360ce472-8e50-4172-b4cb-3ddc45955498",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07207742833089,
+            37.496182458411809
+          ],
+          [
+            127.07205067405958,
+            37.496173006374221
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "9fd88799-a010-4f2c-8a04-756d1176f575",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07205067405958,
+            37.496173006374221
+          ],
+          [
+            127.07206258741702,
+            37.49615177958075
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "614a49a9-8bc4-4721-a2b4-6e00929d1523",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212800931707,
+            37.496149456862454
+          ],
+          [
+            127.07210125504577,
+            37.496140004824866
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "43fda419-ff39-4640-b331-38fc17ee9631",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07210125504577,
+            37.496140004824866
+          ],
+          [
+            127.07207450077446,
+            37.496130552787278
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ba408055-07da-4d41-a278-e07b8e9df812",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07207450077446,
+            37.496130552787278
+          ],
+          [
+            127.07206258741702,
+            37.49615177958075
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "805d2849-a554-4496-935d-b23c0b6f9710",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07209028368517,
+            37.496216675041779
+          ],
+          [
+            127.07207837032773,
+            37.496237901835251
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b87f9f52-4e10-40e3-898c-0dfd0e6ab940",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07207837032773,
+            37.496237901835251
+          ],
+          [
+            127.07206645697029,
+            37.496259128628722
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2eb18ee1-6007-410a-90be-3b45264f8f9d",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07206645697029,
+            37.496259128628722
+          ],
+          [
+            127.07203970269899,
+            37.496249676591134
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "cc6c0b96-53b9-4534-8284-ea04c6c2dee7",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07203970269899,
+            37.496249676591134
+          ],
+          [
+            127.07201294842768,
+            37.496240224553546
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "cd642082-0c42-429d-be8f-79fe87f57e68",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07201294842768,
+            37.496240224553546
+          ],
+          [
+            127.07202486178512,
+            37.496218997760074
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f4939f32-cb5f-41f3-8394-6dd69bad0c32",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07202486178512,
+            37.496218997760074
+          ],
+          [
+            127.07203677514256,
+            37.496197770966603
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "635a9506-e017-4da2-b1ba-15b825771b12",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07203677514256,
+            37.496197770966603
+          ],
+          [
+            127.07206352941387,
+            37.496207223004191
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "366cd00f-e60d-4752-908f-d377f3242d5d",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07206352941387,
+            37.496207223004191
+          ],
+          [
+            127.07209028368517,
+            37.496216675041779
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "36f1331b-332d-4141-8cb9-dfd1b0a90494",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07204858693413,
+            37.496290968818933
+          ],
+          [
+            127.07203667357669,
+            37.496312195612404
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "bd0d506b-57f0-4758-8bb8-f2e95bf21f10",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07203667357669,
+            37.496312195612404
+          ],
+          [
+            127.07202476021925,
+            37.496333422405876
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3582f10f-11a8-4119-bae3-cf62cbac421e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07202476021925,
+            37.496333422405876
+          ],
+          [
+            127.07199800594795,
+            37.496323970368287
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ba57f22e-206c-4248-a472-3f36ccc26dee",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07199800594795,
+            37.496323970368287
+          ],
+          [
+            127.07197125167663,
+            37.496314518330699
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ca986e8d-255c-4e45-bbc5-2b6241d87e72",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07197125167663,
+            37.496314518330699
+          ],
+          [
+            127.07198316503407,
+            37.496293291537228
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "7a37aab1-ef7a-44ed-a3d2-ac039d368a75",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07198316503407,
+            37.496293291537228
+          ],
+          [
+            127.07199507839152,
+            37.496272064743756
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d243bcc5-e94c-484e-8bb7-6a1300b9e29e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07199507839152,
+            37.496272064743756
+          ],
+          [
+            127.07202183266283,
+            37.496281516781345
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "879a6c9a-ddbd-4209-b210-569195b688b3",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07202183266283,
+            37.496281516781345
+          ],
+          [
+            127.07204858693413,
+            37.496290968818933
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "e13bbc49-0337-497e-976d-5fd0621bcbd3",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07201086130223,
+            37.496358186998258
+          ],
+          [
+            127.07199894794479,
+            37.496379413791729
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2a5cd581-97d5-44a8-91ef-a5ab8c8da016",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07199894794479,
+            37.496379413791729
+          ],
+          [
+            127.07198703458735,
+            37.4964006405852
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "e8e5fbc3-1b4b-46b9-91b7-e1c23f6286a9",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07198703458735,
+            37.4964006405852
+          ],
+          [
+            127.07196028031605,
+            37.496391188547612
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "4e8312a4-ca2e-4259-ba62-595da65b05e4",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07196028031605,
+            37.496391188547612
+          ],
+          [
+            127.07193352604473,
+            37.496381736510024
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "8de09e95-aae5-4792-9087-b142d749c5c1",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07193352604473,
+            37.496381736510024
+          ],
+          [
+            127.07194543940219,
+            37.496360509716553
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "12df59ad-3927-4741-981e-d7cd5460710e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07194543940219,
+            37.496360509716553
+          ],
+          [
+            127.07195735275963,
+            37.496339282923081
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b1ab56c3-0b03-46cc-9929-014159b5b338",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07195735275963,
+            37.496339282923081
+          ],
+          [
+            127.07198410703093,
+            37.496348734960669
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "1f350ca8-5c6c-4f32-835a-8d40fd5035d8",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07198410703093,
+            37.496348734960669
+          ],
+          [
+            127.07201086130223,
+            37.496358186998258
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "1e85578b-b471-4e58-88a0-8062d057141b",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07192613944309,
+            37.496328255545897
+          ],
+          [
+            127.07191422608565,
+            37.496349482339369
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "93443918-4aad-41af-b05a-a7482313a64a",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07191422608565,
+            37.496349482339369
+          ],
+          [
+            127.07190231272821,
+            37.49637070913284
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "fa686034-5eb5-4856-b34b-a65a3104b844",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07190231272821,
+            37.49637070913284
+          ],
+          [
+            127.07187555845691,
+            37.496361257095252
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ed841865-35eb-4357-ae8e-5936f866af8a",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07187555845691,
+            37.496361257095252
+          ],
+          [
+            127.07184880418561,
+            37.496351805057664
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "920c6c0f-c62c-4a5c-8548-b456023eb704",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07184880418561,
+            37.496351805057664
+          ],
+          [
+            127.07186071754305,
+            37.496330578264192
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "306bfc47-b490-4dba-9fe3-ab97eb02bdd3",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07186071754305,
+            37.496330578264192
+          ],
+          [
+            127.07187263090049,
+            37.496309351470721
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b8af0e2f-a172-45d9-9373-adaaae76e694",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07187263090049,
+            37.496309351470721
+          ],
+          [
+            127.07189938517179,
+            37.496318803508309
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "7880a5fb-2352-47b0-a5fd-e4926ced8722",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07189938517179,
+            37.496318803508309
+          ],
+          [
+            127.07192613944309,
+            37.496328255545897
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "6a344898-65fe-44bc-ae59-3d71125e812f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07194003836011,
+            37.496303490953515
+          ],
+          [
+            127.07191328408881,
+            37.496294038915927
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a35dd7d5-2651-4e26-87cc-3bb4314f0e87",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07191328408881,
+            37.496294038915927
+          ],
+          [
+            127.0718865298175,
+            37.496284586878339
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "95fce7aa-a0d1-416b-ba13-803fa9e293d1",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0718865298175,
+            37.496284586878339
+          ],
+          [
+            127.07189844317494,
+            37.496263360084868
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2bbf4c79-4ed7-474a-bab2-ed32ad9d9cb8",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07189844317494,
+            37.496263360084868
+          ],
+          [
+            127.07191035653238,
+            37.496242133291396
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "55f75b2a-b9a4-41f6-9a33-e6048fb387a5",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07191035653238,
+            37.496242133291396
+          ],
+          [
+            127.07193711080369,
+            37.496251585328984
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "89e12b4a-4cdb-458f-92ce-33b4e7844acf",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07193711080369,
+            37.496251585328984
+          ],
+          [
+            127.07196386507499,
+            37.496261037366573
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b08406b1-c2e2-429e-a92a-bb78f10ba359",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07196386507499,
+            37.496261037366573
+          ],
+          [
+            127.07195195171755,
+            37.496282264160044
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2e95d271-c1bc-4307-b57d-c1bce9a79561",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07195195171755,
+            37.496282264160044
+          ],
+          [
+            127.07194003836011,
+            37.496303490953515
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "c3121146-79be-435d-a5d9-e81c2e690056",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07199364846859,
+            37.496207970382891
+          ],
+          [
+            127.07198173511115,
+            37.496229197176362
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a1ebbdda-8e32-484c-8cf2-05bc8b628bf5",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07198173511115,
+            37.496229197176362
+          ],
+          [
+            127.07195498083985,
+            37.496219745138774
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "946613f0-4543-4b6e-bbba-44a2f3645053",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07195498083985,
+            37.496219745138774
+          ],
+          [
+            127.07192822656855,
+            37.496210293101186
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "021596fd-f1f0-467f-a8f8-77738f524351",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07192822656855,
+            37.496210293101186
+          ],
+          [
+            127.07194013992599,
+            37.496189066307714
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a3cbcafb-f88c-4f0b-8bac-c76d32859363",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07194013992599,
+            37.496189066307714
+          ],
+          [
+            127.07195205328343,
+            37.496167839514243
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b1f9886e-4ac1-4334-b5d8-340096e79c21",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07195205328343,
+            37.496167839514243
+          ],
+          [
+            127.07197880755473,
+            37.496177291551831
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "4dd74d94-cacd-472c-b07e-82d0bd3f905b",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07197880755473,
+            37.496177291551831
+          ],
+          [
+            127.07200556182605,
+            37.496186743589419
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "4667bf6a-f449-4470-821b-0488747908da",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07200556182605,
+            37.496186743589419
+          ],
+          [
+            127.07199364846859,
+            37.496207970382891
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "6e6b0a5c-7e15-45cc-9c90-7cede1f5a2dd",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07203137410049,
+            37.496140752203566
+          ],
+          [
+            127.07201946074305,
+            37.496161978997037
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "1505896d-51d7-406e-917b-a658160168e5",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07201946074305,
+            37.496161978997037
+          ],
+          [
+            127.07199270647175,
+            37.496152526959449
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2ae5293f-6b77-4929-b75d-27aae1595769",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07199270647175,
+            37.496152526959449
+          ],
+          [
+            127.07196595220044,
+            37.496143074921861
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ecd69d57-18a8-4b3c-8cab-e03f7f76636c",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07196595220044,
+            37.496143074921861
+          ],
+          [
+            127.07197786555788,
+            37.496121848128389
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a450b051-70d9-4418-9511-0d4ac4288742",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07197786555788,
+            37.496121848128389
+          ],
+          [
+            127.07198977891532,
+            37.496100621334918
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a69ae7ec-ff98-44af-982b-0fd112313ece",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07198977891532,
+            37.496100621334918
+          ],
+          [
+            127.07201653318663,
+            37.496110073372506
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "574edc3b-0a19-4878-9619-cc4b26bb0e33",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07201653318663,
+            37.496110073372506
+          ],
+          [
+            127.07204328745794,
+            37.496119525410094
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "afcc5c94-e9d3-42dd-9ca6-3e999d7fdf38",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07204328745794,
+            37.496119525410094
+          ],
+          [
+            127.07203137410049,
+            37.496140752203566
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3b00ef43-f3f3-49e2-9a8f-5490fdb944b0",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07186722985841,
+            37.496252332707684
+          ],
+          [
+            127.07185531650097,
+            37.496273559501155
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "aeb4e8b6-11bf-4f79-8041-ce8bd706c88f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07185531650097,
+            37.496273559501155
+          ],
+          [
+            127.07182856222967,
+            37.496264107463567
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "62279b74-0185-43bf-9086-77278fbf955c",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07182856222967,
+            37.496264107463567
+          ],
+          [
+            127.07180180795837,
+            37.496254655425979
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d321650f-8bf9-4460-a5f8-c3ed68b27826",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07180180795837,
+            37.496254655425979
+          ],
+          [
+            127.07181372131581,
+            37.496233428632507
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "51342b7c-4579-461d-aa5a-832591f51553",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07181372131581,
+            37.496233428632507
+          ],
+          [
+            127.07182563467325,
+            37.496212201839036
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "0658a61c-f0bd-48a8-95da-75f2528cc9e0",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07182563467325,
+            37.496212201839036
+          ],
+          [
+            127.07185238894455,
+            37.496221653876624
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d3000f6d-9dac-4112-bfe6-710baf4c4e8c",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07185238894455,
+            37.496221653876624
+          ],
+          [
+            127.07187914321585,
+            37.496231105914212
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "265a0dab-350b-496d-bd03-7136f4fdb2c1",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07187914321585,
+            37.496231105914212
+          ],
+          [
+            127.07186722985841,
+            37.496252332707684
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "84dad071-03c4-4f8c-87a8-8e2532b70921",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07190892660947,
+            37.49617803893053
+          ],
+          [
+            127.07189701325203,
+            37.496199265724002
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "7c166712-d3bf-4cee-95c7-93fec959d61f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07189701325203,
+            37.496199265724002
+          ],
+          [
+            127.07187025898071,
+            37.496189813686414
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "9895794d-341f-4335-989d-bc6b19372f52",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07187025898071,
+            37.496189813686414
+          ],
+          [
+            127.07184350470941,
+            37.496180361648825
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f0dbc697-5415-4757-aeb1-33ad93597348",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07184350470941,
+            37.496180361648825
+          ],
+          [
+            127.07185541806685,
+            37.496159134855354
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "4a3ca138-eabe-4881-9755-97f5df37bb78",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07185541806685,
+            37.496159134855354
+          ],
+          [
+            127.07186733142429,
+            37.496137908061883
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "7211f574-5252-4c07-a253-e2d76efcf451",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07186733142429,
+            37.496137908061883
+          ],
+          [
+            127.0718940856956,
+            37.496147360099471
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "64999088-ca4b-4678-ba85-5753333e1b7a",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0718940856956,
+            37.496147360099471
+          ],
+          [
+            127.07192083996691,
+            37.496156812137059
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "68842f94-069d-491e-bd27-352cb4c0a710",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07192083996691,
+            37.496156812137059
+          ],
+          [
+            127.07190892660947,
+            37.49617803893053
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "c9d0099e-9900-4ce7-b7fd-3a347727053c",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07179234463911,
+            37.496419081581685
+          ],
+          [
+            127.07181716413378,
+            37.49637485909529
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3aa40b47-0e95-4d5f-860e-8c9e3f6de3bc",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07179190291527,
+            37.496344420199499
+          ],
+          [
+            127.07176068959875,
+            37.496333392822308
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f39f9a7e-fc20-4ae4-a80f-c07dabd4f4f8",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07173616485005,
+            37.496324728454525
+          ],
+          [
+            127.07167596773961,
+            37.496303461369948
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "10fcd623-80c3-4840-a050-54bc55d36f59",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07173938132532,
+            37.496232600671611
+          ],
+          [
+            127.07178703475508,
+            37.496147693497718
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "367764b9-a5ec-454b-a4bf-62f0b680d7a0",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07193975356579,
+            37.496065990724496
+          ],
+          [
+            127.07187732693275,
+            37.496043935970128
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "9125766f-4ba8-47cf-9abf-b3815ab7e0d6",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07218372414158,
+            37.496049043747426
+          ],
+          [
+            127.07217208603358,
+            37.496044932111076
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "4c8a7ffd-2079-4f76-bdd5-787917dbf2c9",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07215977721599,
+            37.496009170463175
+          ],
+          [
+            127.07214827287933,
+            37.496005106087011
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "5efd78a8-ac97-44dc-bd62-4b68a108441f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07209680795081,
+            37.49604568040629
+          ],
+          [
+            127.07210240722881,
+            37.496035703813362
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "27c18e51-de1f-4f6f-b289-16c26fa28b32",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212152816751,
+            37.496001634809836
+          ],
+          [
+            127.07212730614587,
+            37.495991339815006
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "260bc567-7796-4903-b6ba-03034a0a2cf8",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07199448750086,
+            37.496009785890642
+          ],
+          [
+            127.07197669591044,
+            37.496003500285646
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "faed2653-0d5f-45f9-bc4f-970d953da27c",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07197562573958,
+            37.496003122204144
+          ],
+          [
+            127.07195770037781,
+            37.49599678933896
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "48fe3991-9c55-4eeb-a796-52fc7f1f7589",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07192613033767,
+            37.495985635934609
+          ],
+          [
+            127.0719082049759,
+            37.495979303069426
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "540c3c21-94d0-4738-a62b-b81d58f2ae5d",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07190713480504,
+            37.495978924987917
+          ],
+          [
+            127.07188920944327,
+            37.495972592122733
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "bf234c65-cc6c-46c0-83a2-e4088d06d0c0",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07178246085493,
+            37.495850050860717
+          ],
+          [
+            127.07177535185406,
+            37.49583558454993
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ef9ea182-e2bb-401e-b918-86b5ffea6b01",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07177504039801,
+            37.495834711445184
+          ],
+          [
+            127.07176799096392,
+            37.495820139000436
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "588ddcf9-d2a6-4d2b-885f-52c1bee27e09",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07176748616972,
+            37.495819324769471
+          ],
+          [
+            127.07176057050698,
+            37.495804799584903
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "27aec2f1-7d84-46b4-b25c-98b9f4398e48",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07174695458689,
+            37.495776653035691
+          ],
+          [
+            127.07174001584129,
+            37.495762309403887
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "653b641f-aeb1-42bc-aed1-b9717cb85171",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07173928744059,
+            37.495761036759355
+          ],
+          [
+            127.07173259538435,
+            37.49574696998836
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "af79cb3b-27d2-41f4-b591-dc28eab71263",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07173186698365,
+            37.495745697343828
+          ],
+          [
+            127.07172504115606,
+            37.49573158331264
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "0f21ceb6-8638-4a2d-bada-91075267ee2e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07187074934724,
+            37.495613913449461
+          ],
+          [
+            127.0718777993997,
+            37.495628487172496
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ce16039d-f0e1-454a-be30-03abb397de07",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07187811023739,
+            37.495629358998954
+          ],
+          [
+            127.07188523757929,
+            37.495643821191265
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "cf1bd2db-ba52-418b-a045-c7076c2dec6f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07197561375256,
+            37.495830919311508
+          ],
+          [
+            127.07198272404236,
+            37.495845385229799
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3b1f11dd-1447-431c-b962-0c63f028c25c",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0719831480245,
+            37.495846265498116
+          ],
+          [
+            127.07199014449928,
+            37.495860724645333
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3192a21a-c866-4bbf-85c8-6ba2e2e043c2",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07186614710676,
+            37.495421901508578
+          ],
+          [
+            127.07187126985046,
+            37.49541277398739
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f8ec838f-8d45-4b2c-a0f2-f89a3cfe9bff",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07185026081642,
+            37.495379661659562
+          ],
+          [
+            127.07185544312691,
+            37.495370428004399
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f2632e83-d5e6-48a7-a8e3-b43d236e6c02",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07186217321969,
+            37.495443262498135
+          ],
+          [
+            127.07184919739809,
+            37.495438678259902
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a1ac85ec-91b3-4c97-9f09-5ca3e1dfa09f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07209266881829,
+            37.495592120199355
+          ],
+          [
+            127.07196735066516,
+            37.495630281077297
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "96219f69-ba76-40d6-9f19-69bee962b411",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212070061627,
+            37.495596028164549
+          ],
+          [
+            127.07210758458888,
+            37.495568911162081
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "fe282140-6969-40d2-8878-db20f98a22ac",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07210758458888,
+            37.495568911162081
+          ],
+          [
+            127.07209534158537,
+            37.495543602677735
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "8190e353-2ce0-42ff-8602-2dfc522d4570",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07209534158537,
+            37.495543602677735
+          ],
+          [
+            127.0720822233222,
+            37.495516484874656
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2bbc7c06-5fcb-4729-878e-5853e3432cd8",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0720743464795,
+            37.495705550847937
+          ],
+          [
+            127.07204986022089,
+            37.495654933359148
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "7ac7cece-2db7-4829-9e7b-b75c8b63d2d6",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07198833976558,
+            37.495673665607733
+          ],
+          [
+            127.07201282602419,
+            37.495724283096521
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "bee8a5f9-2d6c-4575-8e4b-1d08b3c47d39",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07204925894122,
+            37.495740152977497
+          ],
+          [
+            127.07202419364367,
+            37.495747784194101
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "228a3cdd-da8b-459e-ae02-bcf535cc96fd",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07202419364367,
+            37.495747784194101
+          ],
+          [
+            127.07203381324527,
+            37.495767669636123
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f9f3ca73-ae98-403c-af14-08f04e949be3",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07203381324527,
+            37.495767669636123
+          ],
+          [
+            127.07204343386768,
+            37.495787557188358
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "be52cfc8-1be6-42e1-8a67-8e6d68071150",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07204343386768,
+            37.495787557188358
+          ],
+          [
+            127.07206849792848,
+            37.495779923415185
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "fcf48052-f661-4c59-95b5-94176f887173",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07206849792848,
+            37.495779923415185
+          ],
+          [
+            127.07209356155911,
+            37.495772291239597
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "325db4aa-10b7-4ad2-8166-1e6ea7b657f0",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07209356155911,
+            37.495772291239597
+          ],
+          [
+            127.07208394217345,
+            37.49575240624393
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f2556889-fa75-45d7-ac8d-d97906294ccb",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07208394217345,
+            37.49575240624393
+          ],
+          [
+            127.07207432257185,
+            37.495732520801909
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "0867e76e-1565-44b0-8d39-41dfa7c0b066",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07207432257185,
+            37.495732520801909
+          ],
+          [
+            127.07204925894122,
+            37.495740152977497
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "1d2f5df2-630b-450c-8fa9-d2b3e211445c",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07210493071995,
+            37.495795793334395
+          ],
+          [
+            127.07211455032154,
+            37.495815678776424
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "4e841f15-2a97-42a5-973c-d2dda738f4b1",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212416970722,
+            37.49583556377209
+          ],
+          [
+            127.07211455032154,
+            37.495815678776424
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ea8af38a-bc18-4546-8447-60218e507810",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212416970722,
+            37.49583556377209
+          ],
+          [
+            127.07209910607659,
+            37.495843195947678
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "8dd67248-00a4-4d67-b00e-76f5453a9736",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07209910607659,
+            37.495843195947678
+          ],
+          [
+            127.07207404201579,
+            37.495850829720844
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "0541d8ce-071b-44ff-b05a-b7821edbcc78",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07207404201579,
+            37.495850829720844
+          ],
+          [
+            127.07206442139336,
+            37.49583094216861
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b2a96446-1e87-42a9-812c-28d9f29fce49",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07206442139336,
+            37.49583094216861
+          ],
+          [
+            127.07205480179177,
+            37.495811056726588
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b4fa5876-e384-43e9-b70c-1be5a936b007",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07205480179177,
+            37.495811056726588
+          ],
+          [
+            127.07207986708933,
+            37.495803425509983
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "32912aa7-aa73-4f11-9bc3-75f2919e049a",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07207986708933,
+            37.495803425509983
+          ],
+          [
+            127.07210493071995,
+            37.495795793334395
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "8461bf88-4208-4ce3-af7f-1ec69b9c284e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07220391623969,
+            37.495811278531633
+          ],
+          [
+            127.07217885260906,
+            37.495818910707222
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "a2c2641c-8e8e-4ab0-95fe-ea3968b66701",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07217885260906,
+            37.495818910707222
+          ],
+          [
+            127.07215378854825,
+            37.495826544480394
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b6f2fca5-63b8-4ca6-849a-56e019905ddd",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07215378854825,
+            37.495826544480394
+          ],
+          [
+            127.07214417015535,
+            37.495806657715832
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "8e2d5f7b-a9a0-42d4-b6d6-bbe003bbc193",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07214417015535,
+            37.495806657715832
+          ],
+          [
+            127.07213455055376,
+            37.49578677227381
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f734a456-faeb-499c-a2ab-0e7c2c232672",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07213455055376,
+            37.49578677227381
+          ],
+          [
+            127.07215961418439,
+            37.495779140098222
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "0276e45e-e85b-46f0-bfb9-2267b6caaa96",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07215961418439,
+            37.495779140098222
+          ],
+          [
+            127.07218467725242,
+            37.495771508093945
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "4b1acf74-ec04-4264-8d48-99497b80d833",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07218467725242,
+            37.495771508093945
+          ],
+          [
+            127.07219429685401,
+            37.495791393535974
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "da62b055-814c-48d5-a92d-5e125244a7db",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07219429685401,
+            37.495791393535974
+          ],
+          [
+            127.07220391623969,
+            37.495811278531633
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2068996c-e286-43b1-b311-11ff1ecdeadb",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07217330932832,
+            37.495748008555715
+          ],
+          [
+            127.0721482456977,
+            37.495755640731304
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "6026d1e3-55b7-46e8-a0d3-b97f26ac4f04",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0721482456977,
+            37.495755640731304
+          ],
+          [
+            127.07212318262967,
+            37.495763272735573
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ddc0de88-a629-409c-b0f5-5612b6d8d47b",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212318262967,
+            37.495763272735573
+          ],
+          [
+            127.07211356101448,
+            37.495743386952242
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "6b954c5a-a424-49a7-9d71-806c01f70e12",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07211356101448,
+            37.495743386952242
+          ],
+          [
+            127.07210394141288,
+            37.49572350151022
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b08ec5f9-87f5-40c7-a073-670ac8c1a333",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07210394141288,
+            37.49572350151022
+          ],
+          [
+            127.07212900770321,
+            37.495715868524712
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d233429a-6298-47ab-ace1-6615f7f37324",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07212900770321,
+            37.495715868524712
+          ],
+          [
+            127.07215407133384,
+            37.495708236349124
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2c3f7b66-4941-4dae-82e3-1ea601f6fb2d",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07215407133384,
+            37.495708236349124
+          ],
+          [
+            127.07216368972672,
+            37.495728123113693
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "75e665c4-b5db-4699-adf7-42b87c6faa33",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07216368972672,
+            37.495728123113693
+          ],
+          [
+            127.07217330932832,
+            37.495748008555715
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d71e93c5-5960-4b67-ae1e-f7e3ac19d6f1",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07228366400889,
+            37.495786995847752
+          ],
+          [
+            127.07227404440729,
+            37.49576711040573
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "810e102c-9f80-4fae-92fa-b42457cd9c67",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07227404440729,
+            37.49576711040573
+          ],
+          [
+            127.0722644260144,
+            37.495747223641168
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "0aff6f22-81ab-4eee-9eab-5a2102db4e96",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0722644260144,
+            37.495747223641168
+          ],
+          [
+            127.07223936238378,
+            37.495754855816756
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "bd3e5d22-3853-4f3e-b5d2-76b2f6adef52",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07223936238378,
+            37.495754855816756
+          ],
+          [
+            127.07221429832296,
+            37.495762489589929
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "afae24f2-33cb-4959-9d7d-6261ad54dbd0",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07221429832296,
+            37.495762489589929
+          ],
+          [
+            127.07222391770864,
+            37.495782374585588
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "15bce0f9-5cbb-4243-ad06-a275318ea063",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07222391770864,
+            37.495782374585588
+          ],
+          [
+            127.07223353731024,
+            37.495802260027617
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "be14be1c-ecc6-4d8b-8efb-8008eb21ce13",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07223353731024,
+            37.495802260027617
+          ],
+          [
+            127.07225860037826,
+            37.49579462802334
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "9b68405f-fe2a-4497-971d-15c8c3fa7f61",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07225860037826,
+            37.49579462802334
+          ],
+          [
+            127.07228366400889,
+            37.495786995847752
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "13cf6098-65f1-499d-90aa-7052eb0142ab",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07236341277088,
+            37.495762711394974
+          ],
+          [
+            127.07233834914025,
+            37.495770343570562
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3ee83e9b-ffb5-4415-a7bd-93a2e3220c75",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07233834914025,
+            37.495770343570562
+          ],
+          [
+            127.07231328607223,
+            37.495777975574832
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "5da2307b-3543-4318-986a-a43534d24bce",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07231328607223,
+            37.495777975574832
+          ],
+          [
+            127.07230366647063,
+            37.49575809013281
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "6606c2ac-df6b-4917-8b9a-c6defae4a042",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07230366647063,
+            37.49575809013281
+          ],
+          [
+            127.07229404708495,
+            37.495738205137144
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "f6087d11-0622-4644-8623-83e86b339221",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07229404708495,
+            37.495738205137144
+          ],
+          [
+            127.07231911071558,
+            37.495730572961556
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "78c02d92-e8d7-4fa9-8c1b-9206d9707485",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07231911071558,
+            37.495730572961556
+          ],
+          [
+            127.07234417378362,
+            37.495722940957286
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "6d1713e2-27ca-4468-b82f-20bf9b768c2f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07234417378362,
+            37.495722940957286
+          ],
+          [
+            127.07235379338522,
+            37.495742826399308
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "64fba28b-d926-4811-b63b-6333a91e8f4f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07235379338522,
+            37.495742826399308
+          ],
+          [
+            127.07236341277088,
+            37.495762711394974
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "092fa0e8-58d1-4534-a90b-e9cf03f93e4e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07233280462277,
+            37.495699438862481
+          ],
+          [
+            127.07230774099216,
+            37.495707071038069
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2c12b094-6243-4d26-86fa-cf268faba3fd",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07230774099216,
+            37.495707071038069
+          ],
+          [
+            127.07228267792412,
+            37.495714703042346
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "260d89bf-0cd4-4f9c-adf0-3cf1d750ddda",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07228267792412,
+            37.495714703042346
+          ],
+          [
+            127.07227305832252,
+            37.495694817600317
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ab75be2f-2835-4f03-a516-ab96b7c8fa09",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07227305832252,
+            37.495694817600317
+          ],
+          [
+            127.07226343893686,
+            37.495674932604658
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "5ea7c2c8-2b2e-4f15-83e2-189b84c9ca36",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07226343893686,
+            37.495674932604658
+          ],
+          [
+            127.07228850256747,
+            37.495667300429069
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "997df07c-b68f-4e46-8732-b798c651827e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07228850256747,
+            37.495667300429069
+          ],
+          [
+            127.07231356563551,
+            37.495659668424793
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b9f6403d-f334-413d-b2d3-10d6c2814d6c",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07231356563551,
+            37.495659668424793
+          ],
+          [
+            127.07232318523711,
+            37.495679553866815
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "9a28caa8-a4eb-4d7c-839f-050a6ed93060",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07232318523711,
+            37.495679553866815
+          ],
+          [
+            127.07233280462277,
+            37.495699438862481
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "819a1e06-a80c-4cbf-b75d-715dc6a0c572",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0723021954819,
+            37.495636168098891
+          ],
+          [
+            127.07227713185127,
+            37.495643800274479
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "884d523b-8580-4c4e-8351-5a36d8c53849",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07227713185127,
+            37.495643800274479
+          ],
+          [
+            127.07225206878324,
+            37.495651432278756
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ccf20b88-8039-4b70-9700-5ccd61ee5c03",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07225206878324,
+            37.495651432278756
+          ],
+          [
+            127.07224244918164,
+            37.495631546836726
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "9f0a41c9-a4d4-45a8-a181-470e6636c759",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07224244918164,
+            37.495631546836726
+          ],
+          [
+            127.07223282979598,
+            37.49561166184106
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "36e3f34d-815c-4934-8fec-4d452139c323",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07223282979598,
+            37.49561166184106
+          ],
+          [
+            127.07225789385679,
+            37.495604028067895
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "38bb112b-d8da-40fb-9885-c60503f0bbba",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07225789385679,
+            37.495604028067895
+          ],
+          [
+            127.07228295748742,
+            37.495596395892306
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d353b18b-b109-4a35-83b4-95e3b6ab413f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07228295748742,
+            37.495596395892306
+          ],
+          [
+            127.0722925758803,
+            37.495616282656869
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d4b8577c-b52c-4497-85dc-2af7d8dda35e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0723021954819,
+            37.495636168098891
+          ],
+          [
+            127.0722925758803,
+            37.495616282656869
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "10a76c58-2160-40a0-887a-bd94d6d2da0e",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07225305586078,
+            37.495723723315265
+          ],
+          [
+            127.07222799223017,
+            37.495731355490854
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "47b7e215-928e-42e5-a09d-66c3c5bee6ce",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07222799223017,
+            37.495731355490854
+          ],
+          [
+            127.07220292916213,
+            37.495738987495123
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "de327a02-e06a-4388-998b-4f031a7a4893",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07220292916213,
+            37.495738987495123
+          ],
+          [
+            127.07219330956053,
+            37.495719102053101
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "fa834f09-20eb-46ba-89ef-320e6813ad79",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07219330956053,
+            37.495719102053101
+          ],
+          [
+            127.07218369017487,
+            37.495699217057435
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "151cf10a-590e-450d-893f-9a5e6c69d0dd",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07218369017487,
+            37.495699217057435
+          ],
+          [
+            127.07220875380548,
+            37.495691584881847
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "e5afb86a-7abb-4fe4-96e9-f36192603f72",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07220875380548,
+            37.495691584881847
+          ],
+          [
+            127.07223381687352,
+            37.495683952877577
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "ecc01a79-15dd-4165-98c1-f51691f04245",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07223381687352,
+            37.495683952877577
+          ],
+          [
+            127.07224343647512,
+            37.495703838319599
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "06ed449c-92c9-49ac-b247-024f4f316eb9",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07224343647512,
+            37.495703838319599
+          ],
+          [
+            127.07225305586078,
+            37.495723723315265
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "88d031de-1fdd-4ffb-8c1e-ded05f9a9a96",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.0722224499422,
+            37.495660451570444
+          ],
+          [
+            127.07219738631159,
+            37.495668083746033
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "10deaf7f-a01d-4d55-b835-8155b82d5b37",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07219738631159,
+            37.495668083746033
+          ],
+          [
+            127.07217232324355,
+            37.495675715750302
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3fd1667a-b6b8-4910-9aaa-bc8a6fe0f919",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07217232324355,
+            37.495675715750302
+          ],
+          [
+            127.07216270162836,
+            37.495655829966971
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "d452b5e3-e1e8-41f7-85dd-0dcb48abd972",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07216270162836,
+            37.495655829966971
+          ],
+          [
+            127.07215308202676,
+            37.495635944524949
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "37505923-e93d-4845-a07c-b8d8de99cf62",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07215308202676,
+            37.495635944524949
+          ],
+          [
+            127.07217814732432,
+            37.495628313308345
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "6862577e-c33b-45ad-8a8c-bff1aa5809d3",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07217814732432,
+            37.495628313308345
+          ],
+          [
+            127.07220321095494,
+            37.495620681132756
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "9853c3bc-4565-40fe-a824-631531de1b01",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07220321095494,
+            37.495620681132756
+          ],
+          [
+            127.07221283055654,
+            37.495640566574778
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "affb537a-f095-4c8d-9bc3-527090c7d3a4",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07221283055654,
+            37.495640566574778
+          ],
+          [
+            127.0722224499422,
+            37.495660451570444
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "b4e77fe9-1c9b-4e7f-84e2-834c21081bd7",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07210873268802,
+            37.495694768919513
+          ],
+          [
+            127.07208450860637,
+            37.495644693397516
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "bfeaa805-4808-49a0-a25b-31ecb0b40b7f",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
         "name" : null
       },
       "type" : "Feature"
