@@ -74,7 +74,6 @@ struct MapHomeView: View {
                 .overlay(alignment: .top) {
                     VStack(spacing: BeaverUI.Spacing._10) {
                         searchBar
-                        if store.search == nil { hallPicker }
                         if let game = store.focusedGame {
                             focusCard(game)
                                 // 검색창 아래에서 내려오듯 나타나고, 사라질 때는 더 빨리 흐려진다.
@@ -156,22 +155,6 @@ struct MapHomeView: View {
     /// 검색창 위쪽 위치: 상태 막대 아래 16 (Hi-Fi 78 = 62 + 16).
     private func searchTop(_ insets: EdgeInsets) -> CGFloat {
         insets.top + BeaverUI.Spacing._16
-    }
-
-    private var hallPicker: some View {
-        let hall = store.displayedHall
-        let otherHall: SetecExhibitionHall = hall == .first ? .second : .first
-        return Button {
-            isSheetExpanded = false
-            withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) {
-                store.send(.exhibitionHallTapped(otherHall))
-            }
-        } label: {
-            MapHallChip(title: "현재 \(hall.rawValue)전시관", interactive: true)
-        }
-        .buttonStyle(GlassContentButtonStyle())
-        .accessibilityHint("\(otherHall.title) 지도를 보여줍니다")
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// 지도에서 보여주는 부스 안내. 누르면 부스 상세를 연다. 부스 자리가 아직 지도에 없으면 그렇게 알린다.
