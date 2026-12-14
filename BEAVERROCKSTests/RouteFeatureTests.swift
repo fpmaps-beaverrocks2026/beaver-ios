@@ -14,9 +14,9 @@ struct RouteFeatureTests {
         let start = games[3]
         let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() }
         #expect(store.state.phase == .locating)
-        #expect(store.state.locate != nil)
+        #expect(store.state.locate?.purpose == .routeStart)
 
-        await store.send(\.locate.delegate.showOnMapRequested, start) {
+        await store.send(\.locate.delegate.startLocated, start) {
             $0.locate = nil
             $0.start = start
         }
@@ -25,7 +25,18 @@ struct RouteFeatureTests {
         #expect(store.state.passingGames.map(\.no) == Array(start.no + 1 ..< destination.no))
     }
 
-    @Test func 직접_고르기로_출발을_정하고_출발이_도착과_같으면_추천으로_넘어간다() async {
+    @Test func 같은_전시관_안내에는_다른_전시관의_경유_부스를_그리지_않는다() throws {
+        let start = try #require(games.booth(7))
+        let destination = try #require(games.booth(13))
+        var state = RouteFeature.State(start: start)
+        state.destination = destination
+
+        #expect(state.path?.passing == [8, 9, 10, 11, 12])
+        let waypoints = [try #require(games.booth(8)?.mapUnitID), try #require(games.booth(12)?.mapUnitID)]
+        #expect(state.mapWaypointUnitIDs == waypoints)
+    }
+
+    @Test func 출발이_도착과_같으면_근처_부스를_추천하고_고른_부스로_안내한다() async throws {
         let destination = games[10]
         let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() }
         await store.send(.pickStartManuallyButtonTapped) {
@@ -38,6 +49,12 @@ struct RouteFeatureTests {
             $0.destination = nil
         }
         #expect(store.state.phase == .nearby)
+        let recommendation = try #require(store.state.recommendations.first)
+        await store.send(\.recommendationTapped, recommendation) {
+            $0.destination = recommendation
+        }
+        #expect(store.state.phase == .guiding)
+        #expect(store.state.start == destination)
     }
 
     @Test func 출발을_정하지_않고_카메라를_닫으면_길안내도_닫는다() async {

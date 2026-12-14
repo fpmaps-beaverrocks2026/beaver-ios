@@ -45,6 +45,28 @@ struct GameDetailFeatureTests {
         }
     }
 
+    @Test func 등록_완료_화면에서_돌아가기를_누르면_상세를_닫지_않고_내_평론_탭을_연다() async {
+        var state = GameDetailFeature.State(game: game)
+        var editor = ReviewEditorFeature.State(game: game)
+        let review = Review(gameNo: game.no, score: 100, text: "재밌었어요.", tags: [], date: .now)
+        editor.savedReview = SavedReview(
+            review: review,
+            receipt: ReviewSaveReceipt(projectID: "demo-test", documentPath: "reviews/test")
+        )
+        state.reviewEditor = editor
+        let store = TestStore(initialState: state) {
+            GameDetailFeature()
+        } withDependencies: {
+            $0.dismiss = DismissEffect { Issue.record("부스 상세가 닫혔어요.") }
+        }
+
+        await store.send(\.reviewEditor.continueButtonTapped)
+        await store.receive(\.reviewEditor.delegate.continueExploring) {
+            $0.reviewEditor = nil
+            $0.selectedTab = .myReview
+        }
+    }
+
     @Test func 이미_본_부스의_평론_탭으로_돌아오면_서버를_다시_조회한다() async {
         var state = GameDetailFeature.State(game: game)
         state.reviewList.didLoad = true

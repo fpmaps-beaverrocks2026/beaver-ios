@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import CoreGraphics
 import Foundation
 import Testing
 @testable import BEAVERROCKS
@@ -94,19 +95,70 @@ struct MapHomeFeatureTests {
         #expect(!store.state.visitLog.isVisited(game))
     }
 
-    @Test func 검색_화면에서_상세의_부스_찾아가기를_고르면_검색까지_닫고_길안내를_연다() async {
-        var state = MapHomeFeature.State()
-        state.search = SearchFeature.State()
-        state.detail = GameDetailFeature.State(game: game)
-        let store = TestStore(initialState: state) { MapHomeFeature() }
+    @Test func 검색_후보에서_상세를_열고_카메라로_길안내를_시작해_도착하면_내_평론을_연다() async throws {
+        let destination = try #require(Catalog.bundled.games.booth(9))
+        let start = game
+        let now = Date(timeIntervalSince1970: 0)
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() } withDependencies: {
+            $0.date.now = now
+            $0.cameraScanClient.setPaused = { _ in }
+        }
+
+        await store.send(.searchBarTapped) {
+            $0.search = SearchFeature.State()
+        }
+        await store.send(\.search.binding, .set(\.query, destination.titleKo)) {
+            $0.search?.query = destination.titleKo
+        }
+        #expect(store.state.search?.suggestions.contains(destination) == true)
+        await store.send(\.search.suggestionTapped, destination) {
+            $0.search?.isFocused = false
+            $0.search?.$recentSearches.withLock { $0 = [destination.titleKo] }
+        }
+        await store.receive(\.search.delegate.openBooth) {
+            $0.detail = GameDetailFeature.State(game: destination)
+        }
+        #expect(store.state.search?.phase == .suggestions)
+
         await store.send(\.detail.showOnMapButtonTapped)
         await store.receive(\.detail.delegate.showOnMapRequested) {
             $0.detail = nil
             $0.search = nil
-            $0.focusedGame = game
+            $0.focusedGame = destination
+            $0.selectedHall = .second
             $0.focusRevision = 1
-            $0.route = RouteFeature.State(destination: game)
+            $0.route = RouteFeature.State(destination: destination)
         }
+        #expect(store.state.route?.phase == .locating)
+        #expect(store.state.route?.locate?.purpose == .routeStart)
+
+        let sign = TrackedSign(game: start, box: CGRect(x: 0.1, y: 0.2, width: 0.5, height: 0.1))
+        await store.send(\.route.locate.scanEvent, .frame(SignTracker.Update(signs: [sign]))) {
+            $0.route?.locate?.phase = .scanning
+            $0.route?.locate?.signs = [sign]
+        }
+        await store.send(\.route.locate.confirmBoothButtonTapped) {
+            $0.route?.locate?.phase = .recognized(start)
+            $0.$visitLog.withLock { _ = $0.markVisited(start, at: now) }
+        }
+        await store.receive(\.route.locate.delegate.startLocated) {
+            $0.route?.locate = nil
+            $0.route?.start = start
+        }
+        #expect(store.state.route?.phase == .guiding)
+        #expect(!store.state.visitLog.isVisited(destination))
+
+        await store.send(\.route.arrivedButtonTapped) {
+            $0.$visitLog.withLock { _ = $0.markVisited(destination, at: now) }
+        }
+        await store.receive(\.route.delegate.arrived) {
+            $0.route = nil
+            $0.focusRevision = 2
+            var detail = GameDetailFeature.State(game: destination)
+            detail.selectedTab = .myReview
+            $0.detail = detail
+        }
+        #expect(store.state.visitLog.isVisited(destination))
     }
 
     @Test func 빈_검색창의_닫기는_검색_화면을_닫는다() async {
@@ -163,29 +215,57 @@ struct MapHomeFeatureTests {
         #expect(store.state.filteredGames.allSatisfy { $0.genres.contains(genre) })
     }
 
-    @Test func 여기서_출발은_추천_길안내를_열고_도착하면_내_평론_상세를_연다() async {
+    @Test func 이_부스_찾아가기는_시트의_부스를_도착지로_열고_출발_확인_뒤_길을_안내한다() async {
         let destination = Catalog.bundled.games[1]
-        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
-        store.dependencies.date = .constant(Date(timeIntervalSince1970: 0))
-        await store.send(.startHereTapped(game)) {
-            $0.focusedGame = game
+        let now = Date(timeIntervalSince1970: 0)
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() } withDependencies: {
+            $0.date.now = now
+            $0.cameraScanClient = .previewValue
+        }
+
+        await store.send(.findBoothButtonTapped(destination)) {
+            $0.focusedGame = destination
             $0.focusRevision = 1
-            $0.route = RouteFeature.State(start: game)
+            $0.route = RouteFeature.State(destination: destination)
         }
-        await store.send(\.route.recommendationTapped, destination) {
-            $0.route?.destination = destination
+        #expect(store.state.route?.phase == .locating)
+        #expect(store.state.route?.locate?.purpose == .routeStart)
+        #expect(store.state.route?.start == nil)
+
+        let sign = TrackedSign(game: game, box: CGRect(x: 0.1, y: 0.2, width: 0.5, height: 0.1))
+        await store.send(\.route.locate.scanEvent, .frame(SignTracker.Update(signs: [sign]))) {
+            $0.route?.locate?.phase = .scanning
+            $0.route?.locate?.signs = [sign]
         }
+        await store.send(\.route.locate.confirmBoothButtonTapped) {
+            $0.route?.locate?.phase = .recognized(game)
+            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+        }
+        await store.receive(\.route.locate.delegate.startLocated) {
+            $0.route?.locate = nil
+            $0.route?.start = game
+        }
+        #expect(store.state.route?.phase == .guiding)
+        #expect(store.state.route?.destination == destination)
+        #expect(!store.state.visitLog.isVisited(destination))
+
         await store.send(\.route.arrivedButtonTapped) {
-            $0.$visitLog.withLock { _ = $0.markVisited(destination, at: Date(timeIntervalSince1970: 0)) }
+            $0.$visitLog.withLock { _ = $0.markVisited(destination, at: now) }
         }
         await store.receive(\.route.delegate.arrived) {
             $0.route = nil
-            $0.focusedGame = destination
             $0.focusRevision = 2
             var detail = GameDetailFeature.State(game: destination)
             detail.selectedTab = .myReview
             $0.detail = detail
         }
+        #expect(store.state.visitLog.isVisited(destination))
+    }
+
+    @Test func 부스_카드_버튼_문구는_화면의_동작에_맞춘다() {
+        #expect(BoothCardActionLabel.Kind.findBooth.title == "이 부스 찾아가기")
+        #expect(BoothCardActionLabel.Kind.startHere.title == "여기서 출발 →")
+        #expect(BoothCardActionLabel.Kind.confirmBooth.title == "여기가 맞아요!")
     }
 
     @Test func 길안내의_홈으로_돌아가기는_길안내만_닫는다() async {

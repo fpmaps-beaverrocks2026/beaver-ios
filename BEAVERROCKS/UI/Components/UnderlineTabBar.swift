@@ -26,13 +26,12 @@ struct UnderlineTabBar<Tab: Hashable>: View {
                     withTransaction(transaction) { selection = tab }
                 } label: {
                     Text(title(tab))
-                        .beaverTypography(.caption2.weight(isSelected ? .medium : .regular))
-                        .foregroundStyle(isSelected ? BeaverUI.ColorToken.Text.primary : BeaverUI.ColorToken.Text.tertiary)
+                        .beaverTypography(.caption2)
+                        .foregroundStyle(isSelected ? BoothScreenColors.primaryText : BeaverUI.ColorToken.Surface.outline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                        // Hi-Fi: 선 아래 34pt 높이의 글자 칸.
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                        .padding(.top, 2)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
                         .contentShape(.rect)
                 }
                 .buttonStyle(StaticButtonStyle())
@@ -43,16 +42,16 @@ struct UnderlineTabBar<Tab: Hashable>: View {
             GeometryReader { geometry in
                 let width = geometry.size.width / CGFloat(max(tabs.count, 1))
                 ZStack(alignment: .topLeading) {
-                    Rectangle().fill(BeaverUI.ColorPrimitive.Grayscale._600)
+                    Rectangle().fill(BeaverUI.ColorToken.Surface.outline)
                         .frame(height: 1)
-                    Rectangle().fill(BeaverUI.ColorToken.Text.primary)
-                        .frame(width: width, height: 2)
+                    Rectangle().fill(BoothScreenColors.primaryText)
+                        .frame(width: width, height: 1)
                         .offset(x: width * CGFloat(selectedIndex))
                         // 탭으로 바뀐 상태라 튀지 않고 멈춘다.
                         .motion(Motion.settle, value: selectedIndex)
                 }
             }
-            .frame(height: 2)
+            .frame(height: 1)
             .allowsHitTesting(false)
         }
         .sensoryFeedback(.selection, trigger: selection)

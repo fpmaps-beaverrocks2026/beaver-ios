@@ -26,8 +26,14 @@ struct ScanFeature {
         case cameraUnavailable
     }
 
+    nonisolated enum Purpose: Equatable, Sendable {
+        case checkIn
+        case routeStart
+    }
+
     @ObservableState
     struct State: Equatable {
+        let purpose: Purpose
         /// 지금 스캔 단계.
         var phase = Phase.starting
         /// 뷰파인더에 표시할 간판 제목 위치.
@@ -52,11 +58,12 @@ struct ScanFeature {
         var isSearchPresented = false
         /// 열려 있는 부스 상세.
         @Presents var detail: GameDetailFeature.State?
-        /// 결과 시트에서 연 평론 작성 화면.
-        @Presents var reviewEditor: ReviewEditorFeature.State?
-        var reviewBoothToOpen: CatalogGame?
         /// 방문 기록. 간판을 확정하거나 후보를 고르면 여기에 남긴다.
         @Shared(.visitLog) var visitLog
+
+        init(purpose: Purpose = .checkIn) {
+            self.purpose = purpose
+        }
 
         /// 지금 화면에서 추적 중인 간판의 게임. 같은 게임의 간판(A·B형)이 함께 보이면 하나로 센다.
         var trackedGames: [CatalogGame] {
@@ -64,7 +71,7 @@ struct ScanFeature {
             return signs.map(\.game).filter { seen.insert($0.no).inserted }
         }
 
-        /// 간판 하나만 단독으로 잡혀 있을 때 그 게임. 이때만 「간판으로 부스 찾기」가 켜진다.
+        /// 간판 하나만 단독으로 잡혀 있을 때 그 게임. 이때만 부스 카드가 보인다.
         var soloGame: CatalogGame? {
             let games = trackedGames
             return games.count == 1 ? games[0] : nil
@@ -78,7 +85,7 @@ struct ScanFeature {
         /// 프레임 분석을 멈출지. 확정한 결과나 부스 상세를 보여주는 동안은 새 프레임을 읽지 않는다.
         var isAnalysisPaused: Bool {
             if case .recognized = phase { return true }
-            return detail != nil || reviewEditor != nil
+            return detail != nil || isSearchPresented
         }
     }
 
@@ -94,10 +101,8 @@ struct ScanFeature {
         case sceneEnteredBackground
         /// 카메라 Client가 보낸 사건.
         case scanEvent(ScanEvent)
-        /// 「간판으로 부스 찾기」 (잡힌 부스 카드를 눌렀을 때).
-        case findBoothButtonTapped
-        /// 잡힌 부스 카드의 「여기서 출발」. 방문으로 기록하고 지도에서 그 부스를 보여준다.
-        case startHereButtonTapped
+        /// 인식된 부스 카드의 확인 버튼.
+        case confirmBoothButtonTapped
         /// 「홈으로 돌아가기」.
         case homeButtonTapped
         /// 다시 스캔 · 다시 찍기.
@@ -108,10 +113,6 @@ struct ScanFeature {
         case torchButtonTapped
         /// 후보 목록에서 한 게임을 골랐을 때.
         case candidateSelected(CatalogGame)
-        /// 결과 시트의 「부스 정보 보기」.
-        case showRecognizedButtonTapped
-        /// 결과 시트의 「이 부스 평론하기」.
-        case reviewButtonTapped
         /// 「목록에서 찾기」.
         case searchButtonTapped
         /// 목록 검색에서 게임을 골랐을 때.
@@ -119,14 +120,14 @@ struct ScanFeature {
         /// 카메라 권한이 없을 때 「설정에서 카메라 허용하기」.
         case openSettingsButtonTapped
         case detail(PresentationAction<GameDetailFeature.Action>)
-        case reviewEditor(PresentationAction<ReviewEditorFeature.Action>)
-        case reviewEditorCoverDismissed
         case delegate(Delegate)
 
         /// 부모가 처리할 일.
         @CasePathable
         enum Delegate: Equatable {
-            /// 부스 상세의 「부스 찾아가기」, 스캔 카드의 「여기서 출발」.
+            /// 출발 위치를 고른 길찾기에 부스를 전달한다.
+            case startLocated(CatalogGame)
+            /// 스캔 탭의 부스 상세에서 지도 열기를 요청한다.
             case showOnMapRequested(CatalogGame)
             /// 「홈으로 돌아가기」. 지도 탭으로 옮긴다.
             case homeRequested
@@ -182,21 +183,9 @@ struct ScanFeature {
                 apply(update, to: &state)
                 return .none
 
-            case .findBoothButtonTapped:
-                guard let game = state.soloGame else { return .none }
-                state.signs = state.signs.filter { $0.game.no == game.no }
-                state.phase = .recognized(game)
-                // 스캔으로 찾은 것이므로 방문으로 기록한다 (상세는 열지 않는다).
-                let now = now
-                state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
-                return .none
-
-            case .startHereButtonTapped:
-                guard let game = state.soloGame else { return .none }
-                // 스캔으로 찾은 것이므로 방문으로 기록한다.
-                let now = now
-                state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
-                return .send(.delegate(.showOnMapRequested(game)))
+            case .confirmBoothButtonTapped:
+                guard state.isSearching, let game = state.soloGame else { return .none }
+                return confirm(game, in: &state)
 
             case .homeButtonTapped:
                 return .send(.delegate(.homeRequested))
@@ -204,7 +193,11 @@ struct ScanFeature {
             case .restartButtonTapped:
                 state.signs = []
                 state.ocrLines = []
-                if state.isRunning { state.phase = .scanning }
+                if state.isRunning {
+                    state.phase = .scanning
+                } else if state.phase != .cameraDenied, state.phase != .cameraUnavailable {
+                    state.phase = .starting
+                }
                 return .run { [camera] _ in camera.restart() }
 
             case let .zoomSelected(factor):
@@ -218,21 +211,8 @@ struct ScanFeature {
                 return .run { [camera] _ in camera.setTorch(isOn) }
 
             case let .candidateSelected(game):
-                // 후보를 고른 것도 스캔으로 찾은 것이므로 방문으로 기록한다.
-                let now = now
-                state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
-                state.detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
-                return .none
-
-            case .showRecognizedButtonTapped:
-                guard case let .recognized(game) = state.phase else { return .none }
-                state.detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
-                return .none
-
-            case .reviewButtonTapped:
-                guard case let .recognized(game) = state.phase else { return .none }
-                state.reviewEditor = ReviewEditorFeature.State(game: game)
-                return .none
+                guard case let .candidates(games) = state.phase, games.contains(game) else { return .none }
+                return confirm(game, in: &state)
 
             case .searchButtonTapped:
                 state.isSearchPresented = true
@@ -240,6 +220,7 @@ struct ScanFeature {
 
             case let .searchResultSelected(game):
                 state.isSearchPresented = false
+                if state.purpose == .routeStart { return .send(.delegate(.startLocated(game))) }
                 state.detail = GameDetailFeature.State(game: game)
                 return .none
 
@@ -251,36 +232,36 @@ struct ScanFeature {
                 state.detail = nil
                 return .send(.delegate(.showOnMapRequested(game)))
 
-            case .reviewEditor(.presented(.delegate(.continueExploring))):
-                state.reviewEditor = nil
+            case .detail(.dismiss):
+                guard case .recognized = state.phase else { return .none }
                 return .send(.restartButtonTapped)
 
-            case .reviewEditor(.presented(.delegate(.browseReviews))):
-                state.reviewBoothToOpen = state.reviewEditor?.game
-                state.reviewEditor = nil
-                return .none
-
-            case .reviewEditorCoverDismissed:
-                guard let game = state.reviewBoothToOpen else { return .none }
-                state.reviewBoothToOpen = nil
-                state.detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
-                return .none
-
-            case .detail, .reviewEditor, .delegate:
+            case .detail, .delegate:
                 return .none
             }
         }
         .ifLet(\.$detail, action: \.detail) {
             GameDetailFeature()
         }
-        .ifLet(\.$reviewEditor, action: \.reviewEditor) {
-            ReviewEditorFeature()
-        }
         .onChange(of: \.isAnalysisPaused) { _, isPaused in
             Reduce { _, _ in
                 .run { [camera] _ in camera.setPaused(isPaused) }
             }
         }
+    }
+
+    private func confirm(_ game: CatalogGame, in state: inout State) -> Effect<Action> {
+        state.signs = state.signs.filter { $0.game.no == game.no }
+        state.phase = .recognized(game)
+        let now = now
+        state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+
+        if state.purpose == .routeStart { return .send(.delegate(.startLocated(game))) }
+
+        var detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
+        detail.selectedTab = .myReview
+        state.detail = detail
+        return .none
     }
 
     /// 카메라 세션을 시작한다. 이미 돌고 있거나 카메라가 없으면 시작하지 않는다.

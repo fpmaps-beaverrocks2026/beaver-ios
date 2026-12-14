@@ -70,7 +70,7 @@ struct ScanFeatureTests {
         await store.send(.sceneBecameActive)
     }
 
-    @Test func 단독_간판을_버튼으로_확정하면_방문을_기록하고_다시_찍기_전까지_유지한다() async throws {
+    @Test func 단독_간판을_확정하면_방문을_기록하고_내_평론을_연다() async throws {
         let paused = LockIsolated<[Bool]>([])
         let restarts = LockIsolated(0)
         let tracked = SignTracker.Update(lines: ["모듈 버서크"], matchPercents: [25: 100], signs: [sign(25)])
@@ -89,16 +89,22 @@ struct ScanFeatureTests {
         #expect(store.state.soloGame?.no == 25)
 
         let game = games[24]
-        await store.send(.findBoothButtonTapped) {
+        await store.send(.confirmBoothButtonTapped) {
             $0.phase = .recognized(game)
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+            var detail = GameDetailFeature.State(game: game, matchPercent: 100)
+            detail.selectedTab = .myReview
+            $0.detail = detail
         }
         #expect(store.state.visitLog.visitDate(of: game) == now)
 
         // 확정한 뒤에 들어온 프레임은 결과를 바꾸지 않는다.
         await store.send(.scanEvent(.frame(SignTracker.Update())))
 
-        await store.send(.restartButtonTapped) {
+        await store.send(.detail(.dismiss)) {
+            $0.detail = nil
+        }
+        await store.receive(\.restartButtonTapped) {
             $0.phase = .scanning
             $0.signs = []
             $0.ocrLines = []
@@ -113,7 +119,7 @@ struct ScanFeatureTests {
         state.signs = [sign(25), sign(4, y: 0.7)]
         let store = makeStore(initialState: state)
         #expect(store.state.soloGame == nil)
-        await store.send(.findBoothButtonTapped)
+        await store.send(.confirmBoothButtonTapped)
     }
 
     @Test func 후보를_고르면_방문을_기록하고_상세를_연다() async {
@@ -125,21 +131,24 @@ struct ScanFeatureTests {
 
         await store.send(.candidateSelected(game)) {
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
-            $0.detail = GameDetailFeature.State(game: game)
+            $0.phase = .recognized(game)
+            var detail = GameDetailFeature.State(game: game)
+            detail.selectedTab = .myReview
+            $0.detail = detail
         }
         // 상세가 떠 있는 동안 프레임 분석을 멈춘다.
         #expect(paused.value == [true])
     }
 
-    @Test func 결과_시트의_부스_정보_보기는_방문을_기록하지_않는다() async {
+    @Test func 목록에서_고르면_방문을_기록하지_않고_상세를_연다() async {
         let game = games[24]
         var state = ScanFeature.State()
-        state.phase = .recognized(game)
-        state.matchPercents = [25: 97]
+        state.isSearchPresented = true
         let store = makeStore(initialState: state)
 
-        await store.send(.showRecognizedButtonTapped) {
-            $0.detail = GameDetailFeature.State(game: game, matchPercent: 97)
+        await store.send(.searchResultSelected(game)) {
+            $0.isSearchPresented = false
+            $0.detail = GameDetailFeature.State(game: game)
         }
         #expect(!store.state.visitLog.isVisited(game))
     }
@@ -176,9 +185,12 @@ struct ScanFeatureTests {
             $0.signs = [sign(25)]
         }
         await store.send(.torchButtonTapped) { $0.isTorchOn = true }
-        await store.send(.findBoothButtonTapped) {
+        await store.send(.confirmBoothButtonTapped) {
             $0.phase = .recognized(game)
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+            var detail = GameDetailFeature.State(game: game, matchPercent: 100)
+            detail.selectedTab = .myReview
+            $0.detail = detail
         }
 
         await store.send(.sceneEnteredBackground) {
@@ -217,39 +229,37 @@ struct ScanFeatureTests {
         }
     }
 
-    @Test func 여기서_출발은_방문을_기록하고_지도에서_보여달라고_부모에게_알린다() async {
-        var state = ScanFeature.State()
+    @Test func 길찾기_카메라에서_여기서_출발은_방문을_기록하고_출발_부스를_전달한다() async {
+        var state = ScanFeature.State(purpose: .routeStart)
         state.phase = .scanning
         state.signs = [sign(25)]
         let store = makeStore(initialState: state)
         let game = games[24]
-        await store.send(.startHereButtonTapped) {
+
+        await store.send(.confirmBoothButtonTapped) {
+            $0.phase = .recognized(game)
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
         }
-        await store.receive(\.delegate.showOnMapRequested)
+        await store.receive(\.delegate.startLocated, game)
+        #expect(store.state.detail == nil)
+    }
+
+    @Test func 길찾기_카메라의_목록에서_고르면_방문_기록_없이_출발_부스를_전달한다() async {
+        var state = ScanFeature.State(purpose: .routeStart)
+        state.isSearchPresented = true
+        let store = makeStore(initialState: state)
+        let game = games[0]
+
+        await store.send(.searchResultSelected(game)) {
+            $0.isSearchPresented = false
+        }
+        await store.receive(\.delegate.startLocated, game)
+        #expect(!store.state.visitLog.isVisited(game))
     }
 
     @Test func 홈으로_돌아가기는_부모에게_알린다() async {
         let store = makeStore()
         await store.send(.homeButtonTapped)
         await store.receive(\.delegate.homeRequested)
-    }
-
-    @Test func 스캔에서_작성한_평론은_완료_화면이_닫힌_후_같은_부스_상세를_연다() async {
-        let game = games[0]
-        var state = ScanFeature.State()
-        state.phase = .recognized(game)
-        state.reviewEditor = ReviewEditorFeature.State(game: game)
-        state.matchPercents[game.no] = 87
-        let store = makeStore(initialState: state)
-
-        await store.send(\.reviewEditor.delegate.browseReviews) {
-            $0.reviewBoothToOpen = game
-            $0.reviewEditor = nil
-        }
-        await store.send(.reviewEditorCoverDismissed) {
-            $0.reviewBoothToOpen = nil
-            $0.detail = GameDetailFeature.State(game: game, matchPercent: 87)
-        }
     }
 }

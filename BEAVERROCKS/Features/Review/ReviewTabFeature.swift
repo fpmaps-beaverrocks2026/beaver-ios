@@ -1,0 +1,92 @@
+import ComposableArchitecture
+
+@Reducer
+struct ReviewTabFeature {
+    nonisolated enum Sort: CaseIterable, Hashable, Sendable {
+        case latest, highestRated
+
+        var title: String {
+            switch self {
+            case .latest: "최신순"
+            case .highestRated: "평점순"
+            }
+        }
+
+        @MainActor
+        func precedes(_ lhs: PublishedReview, _ rhs: PublishedReview) -> Bool {
+            if self == .highestRated, lhs.review.stars != rhs.review.stars {
+                return lhs.review.stars > rhs.review.stars
+            }
+            if lhs.review.date != rhs.review.date {
+                return lhs.review.date > rhs.review.date
+            }
+            return lhs.id > rhs.id
+        }
+    }
+
+    @ObservableState
+    struct State: Equatable {
+        var sort = Sort.latest
+        var reviewList = ReviewListFeature.State()
+        var selectedReviewID: PublishedReview.ID?
+        @Presents var boothDetail: GameDetailFeature.State?
+        @Presents var editor: ReviewEditorFeature.State?
+
+        var sortedReviews: [PublishedReview] { reviewList.visibleReviews.sorted(by: sort.precedes) }
+        var latestReview: PublishedReview? { reviewList.visibleReviews.min(by: Sort.latest.precedes) }
+
+        func ownReview(for game: CatalogGame) -> Review? {
+            reviewList.localReviews[id: game.no]
+                ?? reviewList.reviews.first { $0.isMine && $0.review.gameNo == game.no }?.review
+        }
+    }
+
+    enum Action: BindableAction {
+        case binding(BindingAction<State>)
+        case reviewList(ReviewListFeature.Action)
+        case boothTapped(CatalogGame)
+        case boothDetail(PresentationAction<GameDetailFeature.Action>)
+        case writeReviewTapped(CatalogGame)
+        case editor(PresentationAction<ReviewEditorFeature.Action>)
+    }
+
+    let onShowBooth: @MainActor @Sendable (CatalogGame) -> Void
+
+    var body: some Reducer<State, Action> {
+        BindingReducer()
+        Scope(state: \.reviewList, action: \.reviewList) {
+            ReviewListFeature()
+        }
+        Reduce { state, action in
+            switch action {
+            case let .boothTapped(game):
+                state.boothDetail = GameDetailFeature.State(game: game)
+                return .none
+            case let .boothDetail(.presented(.delegate(.showOnMapRequested(game)))):
+                state.boothDetail = nil
+                return .run { _ in await onShowBooth(game) }
+            case let .writeReviewTapped(game):
+                guard !state.reviewList.isDeletingReview else { return .none }
+                var editor = ReviewEditorFeature.State(game: game)
+                // 이 기기에 작성 기록이 없어도 서버에서 내 평론이 확인되면 수정으로 연다.
+                if editor.reviews[id: game.no] == nil, let review = state.ownReview(for: game) {
+                    editor.stars = max(1, review.stars)
+                    editor.text = review.text
+                    editor.authorName = review.authorName ?? ""
+                    editor.monitorConsent = review.monitorConsent == true
+                }
+                state.editor = editor
+                return .none
+            case .editor(.presented(.delegate(.continueExploring))),
+                 .editor(.presented(.delegate(.browseReviews))):
+                state.editor = nil
+                state.selectedReviewID = nil
+                return .none
+            case .binding, .reviewList, .boothDetail, .editor:
+                return .none
+            }
+        }
+        .ifLet(\.$boothDetail, action: \.boothDetail) { GameDetailFeature() }
+        .ifLet(\.$editor, action: \.editor) { ReviewEditorFeature() }
+    }
+}

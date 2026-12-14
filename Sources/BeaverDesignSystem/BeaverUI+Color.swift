@@ -194,6 +194,18 @@ extension BeaverUI {
     }
 }
 
+extension BeaverUI.ColorToken.Text {
+    public static let onOverlay = Color(beaverHex: 0xF5F5F5)
+    public static let onOverlaySecondary = Color(beaverHex: 0xBDBDBD)
+}
+
+extension BeaverUI.ColorToken.Button {
+    public static let routePrimaryGradient = LinearGradient(
+        colors: [Color(beaverHex: 0xD90712), Color(beaverHex: 0xFA5860)],
+        startPoint: .top, endPoint: .bottom
+    )
+}
+
 private extension Color {
     init(beaverHex hex: UInt32) {
         self.init(
@@ -203,4 +215,29 @@ private extension Color {
             blue: Double(hex & 0xFF) / 255
         )
     }
+}
+
+extension BeaverUI.ColorToken.Text {
+    public static let contentPrimary = Color(beaverHex: 0xF5F5F5)
+    public static let contentSecondary = Color(beaverHex: 0xBDBDBD)
+}
+
+extension BeaverUI.ColorToken.Surface {
+    public static let reviewCardBacking = Color(beaverHex: 0x444444)
+}
+
+extension BeaverUI.ColorToken.Button {
+    public static let writeReviewGradient = LinearGradient(
+        colors: [Color(beaverHex: 0xD90712), Color(beaverHex: 0xFA5860)],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+}
+
+extension BeaverUI.ColorToken.Rating {
+    public static let reviewGradient = EllipticalGradient(
+        colors: [BeaverUI.ColorToken.primaryLight, Color(beaverHex: 0xFF7E84)],
+        center: UnitPoint(x: 0.32, y: 0.33),
+        endRadiusFraction: 0.9
+    )
 }

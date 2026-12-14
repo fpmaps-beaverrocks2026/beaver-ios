@@ -3,59 +3,50 @@ import ComposableArchitecture
 import IndoorMapComponents
 import SwiftUI
 
-/// 길안내 화면. 지도를 바탕에 깔고 위쪽에 안내 문구, 아래쪽에 동작 버튼을 둔다.
-/// 출발 위치를 정하는 동안에는 간판 스캔 화면을 꽉 채워 덮는다.
 struct RouteView: View {
     @Bindable var store: StoreOf<RouteFeature>
+    @State private var zoomRequest = IndoorMapZoomRequest.none
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geometry in
             let insets = geometry.safeAreaInsets
             SetecIndoorMapView(
-                viewportInsets: .init(top: insets.top + Self.headerHeight, left: 0,
-                                      bottom: insets.bottom + Self.footerHeight, right: 0),
-                highlightedUnitID: highlightedGame?.mapUnitID,
-                focusTrigger: highlightedGame?.no ?? 0,
+                viewportInsets: .init(top: insets.top + 188, left: 0,
+                                      bottom: insets.bottom + (store.phase == .nearby ? 176 : 96), right: 0),
+                zoomRequest: zoomRequest,
                 booths: EventBooth.mapBooths,
-                exhibitionHall: highlightedGame?.eventBooth?.hall
+                exhibitionHall: startHall ?? destinationHall,
+                route: mapRoute
             )
             .overlay(alignment: .top) {
                 header
+                    .padding(.horizontal, BeaverUI.Spacing._16)
                     .padding(.top, insets.top)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(alignment: .top) {
-                        // 지도 위 글자가 잘 읽히도록 위쪽을 어둡게 덮는다.
-                        LinearGradient(colors: [BeaverUI.ColorToken.Surface.background,
-                                                BeaverUI.ColorToken.Surface.background.opacity(0)],
+                        LinearGradient(colors: [BeaverUI.ColorToken.Surface.card, .clear],
                                        startPoint: .top, endPoint: .bottom)
-                            .frame(height: insets.top + Self.headerHeight + 40)
+                            .frame(height: insets.top + 144)
                             .allowsHitTesting(false)
                     }
             }
             .overlay(alignment: .bottom) {
-                // 지도 왼쪽 아래 Apple 지도 표기(법적 정보)를 가리지 않게 그 위에 둔다.
                 footer
-                    .padding(.bottom, max(insets.bottom, BeaverUI.Spacing._16) + BeaverUI.Spacing._24)
+                    .padding(.bottom, insets.bottom + 14)
+                    .background(alignment: .bottom) {
+                        LinearGradient(colors: [.clear, BeaverUI.ColorToken.Surface.card],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: store.phase == .nearby ? 112 : 193)
+                            .allowsHitTesting(false)
+                    }
             }
             .ignoresSafeArea(.container, edges: .vertical)
         }
         .background(BeaverUI.ColorToken.Surface.background)
-        // 근처 추천 → 길안내로 넘어갈 때는 위 · 아래 내용만 바꾼다 (움직이지 않고 밝기만).
         .motion(Motion.swap, value: store.phase)
         .fullScreenCover(item: $store.scope(state: \.locate, action: \.locate)) { scanStore in
-            ScanView(store: scanStore)
-                .overlay(alignment: .topTrailing) {
-                    // 회의 결정: 카메라가 기본, 로비처럼 부스가 없는 곳을 위해 직접 고르는 버튼을 따로 둔다.
-                    Button("직접 고를래요") { store.send(.pickStartManuallyButtonTapped) }
-                        .beaverTypography(.caption1.weight(.medium), scaling: .fixed)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                        .padding(.horizontal, BeaverUI.Spacing._12)
-                        .frame(minHeight: Theme.touchMinimum)
-                        .glassEffect(.regular.interactive(), in: .capsule)
-                        .padding(.trailing, BeaverUI.Spacing._16)
-                        .accessibilityHint("부스 목록에서 출발 위치를 고릅니다")
-                }
+            ScanView(store: scanStore, onPickStartManually: { store.send(.pickStartManuallyButtonTapped) })
                 .sheet(isPresented: $store.isStartPickerPresented) {
                     GameSearchView(games: Catalog.bundled.games,
                                    isVisited: { store.visitLog.isVisited($0) },
@@ -65,158 +56,142 @@ struct RouteView: View {
         .sensoryFeedback(.success, trigger: store.start?.no) { old, new in old == nil && new != nil }
     }
 
-    /// 지도에서 강조할 부스: 안내 중이면 도착, 추천 중이면 출발.
-    private var highlightedGame: CatalogGame? {
-        store.destination ?? store.start
+    private var startHall: SetecExhibitionHall? { store.start?.eventBooth?.hall }
+    private var destinationHall: SetecExhibitionHall? { store.destination?.eventBooth?.hall }
+
+    private var mapRoute: IndoorMapRoute? {
+        guard let start = store.start else { return nil }
+        return IndoorMapRoute(
+            startUnitID: start.mapUnitID,
+            waypointUnitIDs: store.mapWaypointUnitIDs,
+            destinationUnitID: store.destination?.mapUnitID,
+            startLabel: store.phase == .guiding ? "출발" : "현재",
+            lineColor: UIColor(BeaverUI.ColorToken.primaryLight),
+            startColor: UIColor(BeaverUI.ColorToken.Pin.startBackgroundFill),
+            destinationColor: UIColor(BeaverUI.ColorToken.Pin.endBackgroundFill)
+        )
     }
-
-    private static let headerHeight: CGFloat = 150
-    private static let footerHeight: CGFloat = 200
-
-    // MARK: - 위쪽
 
     @ViewBuilder
     private var header: some View {
-        VStack(alignment: .leading, spacing: BeaverUI.Spacing._16) {
-            navigationBar
-            switch store.phase {
-            case .guiding: guidingTitle
-            case .nearby: nearbyTitle
-            case .locating: EmptyView()
+        switch store.phase {
+        case .guiding:
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._24) {
+                navigationBar
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
+                    Text(guidingInstruction)
+                        .beaverTypography(.title2)
+                        .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                    Text(guidingHint)
+                        .beaverTypography(.body1)
+                        .foregroundStyle(BeaverUI.ColorToken.neutralTertiary)
+                }
+                .accessibilityElement(children: .combine)
+                MapHallChip(title: startHall.map { "현재 \($0.rawValue)전시관" } ?? "출발 위치")
+                    .contextMenu {
+                        Button("출발 위치 다시 찍기", systemImage: "camera") { store.send(.relocateButtonTapped) }
+                    }
+                    .accessibilityAction(named: Text("출발 위치 다시 찍기")) { store.send(.relocateButtonTapped) }
             }
+        case .nearby:
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._24) {
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
+                    Text(startHall.map { "지금 계신 \($0.rawValue)전시관에서\n가까운 부스를 모아봤어요." }
+                         ?? "지금 계신 곳에서\n가까운 부스를 모아봤어요.")
+                        .beaverTypography(.title2)
+                        .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                    Text("가고 싶은 부스를 선택하면 길을 안내해드릴게요.")
+                        .beaverTypography(.body1)
+                        .foregroundStyle(BeaverUI.ColorToken.neutralTertiary)
+                }
+                .accessibilityElement(children: .combine)
+                MapHallChip(title: startHall.map { "현재 위치 • \($0.rawValue)전시관" } ?? "현재 위치")
+                    .contextMenu {
+                        Picker("추천 방향", selection: $store.direction) {
+                            ForEach(BoothRoute.Direction.allCases, id: \.self) { direction in
+                                Text(direction.title).tag(direction)
+                            }
+                        }
+                    }
+            }
+            .padding(.top, BeaverUI.Spacing._24)
+        case .locating:
+            EmptyView()
         }
-        .padding(.horizontal, BeaverUI.Spacing._16)
     }
 
-    /// Hi-Fi: 왼쪽 원형 뒤로 가기, 가운데 「○○ 찾아가는중」.
     private var navigationBar: some View {
-        ZStack {
-            if store.phase == .guiding, let destination = store.destination {
-                Text("\(destination.titleKo) 찾아가는중")
-                    .beaverTypography(.body2)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                    .lineLimit(1)
-                    .padding(.horizontal, 56)
-            }
-            HStack {
-                Button {
-                    store.send(.closeButtonTapped)
-                } label: {
-                    Image(systemName: "chevron.backward")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                        .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
+        ZStack(alignment: .leading) {
+            if let destination = store.destination {
+                HStack(spacing: BeaverUI.Spacing._4) {
+                    Text(destination.titleKo)
+                        .lineLimit(1)
+                    Text("찾아가는중")
+                        .fixedSize(horizontal: true, vertical: false)
                 }
-                // 눌림 반응은 반응형 유리가 맡는다 (크기 줄이기를 겹치면 두 번 움직인다).
-                .buttonStyle(GlassContentButtonStyle())
-                .glassEffect(.regular.interactive(), in: .circle)
-                .accessibilityLabel("길안내 닫기")
-                Spacer()
+                .font(.system(size: 17, weight: .semibold))
+                .tracking(-0.34)
+                .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+                .padding(.horizontal, 56)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(destination.titleKo) 찾아가는중")
+            }
+            BeaverUI.GlassIconButton("뒤로 가기", systemImage: "chevron.backward", symbolSize: 17) {
+                store.send(.closeButtonTapped)
             }
         }
-        .frame(height: Theme.touchMinimum)
+        .padding(.top, 2)
     }
 
-    /// Hi-Fi: 「1전시관 → 2전시관으로 이동이 필요해요 / 빨간점을 따라 가보세요」.
-    /// 전시관 · 부스 자리 정보가 아직 없어 부스 번호와 도는 방향으로 안내한다.
-    @ViewBuilder
-    private var guidingTitle: some View {
-        if let start = store.start, let destination = store.destination, let path = store.path {
-            VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
-                Text("부스 \(start.booth) → 부스 \(destination.booth)로 가요")
-                    .beaverTypography(.title2)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                Text(path.passing.isEmpty
-                     ? "바로 옆 부스예요"
-                     : "\(path.direction.title)으로 부스 \(path.passing.count)개를 지나가요")
-                    .beaverTypography(.caption1)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                if !store.passingGames.isEmpty {
-                    passingRow
-                        .padding(.top, BeaverUI.Spacing._8)
-                }
+    private var guidingInstruction: String {
+        if let startHall, let destinationHall {
+            if startHall != destinationHall {
+                return "\(startHall.rawValue)전시관 → \(destinationHall.rawValue)전시관으로 이동이 필요해요"
             }
-            .accessibilityElement(children: .combine)
+            return "\(startHall.rawValue)전시관 안에서 이동해요"
         }
+        return "\(store.destination?.displayBooth ?? "") 부스로 이동해요"
     }
 
-    /// 지나가는 부스 번호를 가는 순서로 늘어놓는다 (빨간 점선 대신).
-    private var passingRow: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: BeaverUI.Spacing._4) {
-                ForEach(store.passingGames) { game in
-                    Text(game.displayBooth)
-                        .beaverTypography(.caption2, scaling: .fixed)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                        .padding(.horizontal, BeaverUI.Spacing._8)
-                        .frame(height: 24)
-                        .background(BeaverUI.ColorToken.Chip.filterBackground, in: .capsule)
-                    Image(systemName: "chevron.forward")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(BeaverUI.ColorToken.primaryLight)
-                }
-                if let destination = store.destination {
-                    Text(destination.booth)
-                        .beaverTypography(.caption2.weight(.semibold), scaling: .fixed)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                        .padding(.horizontal, BeaverUI.Spacing._8)
-                        .frame(height: 24)
-                        .background(BeaverUI.ColorToken.primaryLight, in: .capsule)
-                }
-            }
+    private var guidingHint: String {
+        if store.start?.mapUnitID != nil && store.destination?.mapUnitID != nil {
+            return "빨간점을 따라 가보세요"
         }
-        .scrollIndicators(.hidden)
-        .scrollClipDisabled()
+        return "지도에서 부스 위치를 확인할 수 없어요"
     }
-
-    /// Hi-Fi: 「지금 계신 2전시관에서 가까운 부스를 모아봤어요.」
-    @ViewBuilder
-    private var nearbyTitle: some View {
-        if let start = store.start {
-            VStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
-                Text("지금 계신 부스 \(start.booth) 근처의\n부스를 모아봤어요.")
-                    .beaverTypography(.title2)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-                Text("가고 싶은 부스를 선택하면 길을 안내해드릴게요.")
-                    .beaverTypography(.caption1)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                SegmentedToggle(options: BoothRoute.Direction.allCases, title: \.title,
-                                selection: $store.direction)
-                    .frame(width: 220)
-                    .padding(.top, BeaverUI.Spacing._4)
-            }
-        }
-    }
-
-    // MARK: - 아래쪽
 
     @ViewBuilder
     private var footer: some View {
         switch store.phase {
         case .guiding:
-            VStack(spacing: BeaverUI.Spacing._16) {
+            VStack(alignment: .leading, spacing: 0) {
+                MapZoomButtons(request: $zoomRequest)
+                    .padding(.bottom, 34)
                 Button {
                     store.send(.arrivedButtonTapped)
                 } label: {
-                    Label("부스에 도착했어요!", systemImage: "figure.walk")
+                    HStack(spacing: BeaverUI.Spacing._8) {
+                        Image(systemName: "figure.walk")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 14, height: 22)
+                            .accessibilityHidden(true)
+                        Text("부스에 도착했어요!")
+                    }
                 }
-                .buttonStyle(.capsulePrimary)
-                HStack(spacing: BeaverUI.Spacing._24) {
-                    Button("출발 위치 다시 찍기") { store.send(.relocateButtonTapped) }
-                    Button("홈으로 돌아가기") { store.send(.closeButtonTapped) }
-                }
-                .beaverTypography(.caption1)
-                .underline()
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                // 글자 링크는 크기를 바꾸지 않고 눌린 동안만 어두워진다.
-                .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
+                .buttonStyle(RoutePrimaryButtonStyle())
+                BeaverUI.UnderlinedButton("홈으로 돌아가기") { store.send(.closeButtonTapped) }
+                    .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay, BeaverUI.ColorPrimitive.Grayscale._300)
+                    .padding(.top, BeaverUI.Spacing._4)
+                    .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, BeaverUI.Spacing._16)
         case .nearby:
             VStack(spacing: BeaverUI.Spacing._16) {
                 recommendationCards
                 Button("홈으로 돌아가기") { store.send(.closeButtonTapped) }
-                    .buttonStyle(.capsulePrimary)
+                    .buttonStyle(RoutePrimaryButtonStyle())
                     .padding(.horizontal, BeaverUI.Spacing._16)
             }
         case .locating:
@@ -224,21 +199,20 @@ struct RouteView: View {
         }
     }
 
-    /// 출발에서 고른 방향으로 만나는 부스 카드. 누르면 그 부스로 길을 안내한다.
     private var recommendationCards: some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: BeaverUI.Spacing._8) {
                 ForEach(store.recommendations) { game in
-                    Button {
+                    BoothBannerCard(game: game, status: store.visitLog.isVisited(game) ? "방문함" : nil) {
+                        BoothCardActionLabel(kind: .startHere)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                    .onTap(hint: "이 부스로 길을 안내합니다") {
                         store.send(.recommendationTapped(game),
                                    animation: Motion.resolved(Motion.swap, reduceMotion: reduceMotion))
-                    } label: {
-                        BoothBannerCard(game: game, status: store.visitLog.isVisited(game) ? "방문함" : nil)
-                            .frame(width: 278)
                     }
-                    // 넓은 카드는 조금만 줄인다.
-                    .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
-                    .accessibilityHint("이 부스로 길을 안내합니다")
+                    .frame(width: 278)
                 }
             }
             .scrollTargetLayout()
@@ -249,5 +223,20 @@ struct RouteView: View {
         .frame(height: 120)
         .id(store.direction)
         .transition(.swapFade)
+    }
+}
+
+private struct RoutePrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .beaverTypography(.body2)
+            .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, BeaverUI.Spacing._12)
+            .frame(maxWidth: .infinity, minHeight: CapsuleActionButtonStyle.height)
+            .background(BeaverUI.ColorToken.Button.routePrimaryGradient, in: .capsule)
+            .contentShape(.capsule)
+            .modifier(PressableModifier(isPressed: configuration.isPressed, pressedScale: 0.97))
     }
 }
