@@ -297,7 +297,7 @@ struct ReviewListFeatureTests {
     }
 
     @Test func 목록에서_내_평론_한_건만_삭제한다() async {
-        let receipt = ReviewSaveReceipt(projectID: "test", documentPath: "boothReviews/me_3")
+        let receipt = ReviewSaveReceipt(projectID: "test", reviewID: "me_3")
         let own = Review(gameNo: 3, score: 80, text: "제 평론", tags: [], date: .now, saveReceipt: receipt)
         let other = Review(gameNo: 3, score: 100, text: "다른 평론", tags: [], date: .now)
         var local = own
@@ -330,6 +330,25 @@ struct ReviewListFeatureTests {
 
         #expect(deleted.value == own)
         #expect(store.state.reviews.ids == ["other_3"])
-        #expect(store.state.localReviews.ids == [another.id])
+    }
+
+    @Test func UUID_평론을_신고할_때_평론의_부스_번호를_쓴다() async {
+        let id = UUID().uuidString.lowercased()
+        let review = Review(gameNo: 42, score: 80, text: "다른 평론", tags: [], date: .now)
+        var state = ReviewListFeature.State()
+        state.reviews = [PublishedReview(id: id, review: review)]
+        let store = TestStore(initialState: state) {
+            ReviewListFeature()
+        } withDependencies: {
+            $0.reviewClient.report = { draft in
+                #expect(draft.reviewID == id)
+                #expect(draft.gameNo == review.gameNo)
+                #expect(draft.body.contains("부스 번호: 42"))
+            }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.reportRequested(id, .spam))
+        await store.receive(\.reportFinished)
     }
 }

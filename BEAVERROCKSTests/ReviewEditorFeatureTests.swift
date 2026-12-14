@@ -8,7 +8,7 @@ import Testing
 struct ReviewEditorFeatureTests {
     let game = Catalog.bundled.games[0]
     let now = Date(timeIntervalSinceReferenceDate: 5_000)
-    let receipt = ReviewSaveReceipt(projectID: "test", documentPath: "boothReviews/author_1")
+    let receipt = ReviewSaveReceipt(projectID: "test", reviewID: "author_1")
 
     @Test(arguments: [(0, 0), (20, 1), (49, 2), (50, 3), (89, 4), (90, 5), (100, 5)])
     func 이전_점수를_별점으로_표시한다(score: Int, stars: Int) {
@@ -44,7 +44,7 @@ struct ReviewEditorFeatureTests {
         }
     }
 
-    @Test func 저장에_성공하면_치환된_평론을_완료_화면과_내_평론에_반영한다() async {
+    @Test func 저장에_성공하면_치환된_평론을_완료_화면에_반영한다() async {
         let published = LockIsolated<Review?>(nil)
         let receipt = receipt
         var state = ReviewEditorFeature.State(game: game)
@@ -67,13 +67,9 @@ struct ReviewEditorFeatureTests {
         }
 
         await store.send(.submitButtonTapped) { $0.isSubmitting = true }
-        var localReview = expected
-        localReview.saveReceipt = receipt
         await store.receive(\.publishSucceeded, saved) {
             $0.isSubmitting = false
-            $0.$reviews.withLock { $0 = [localReview] }
             $0.savedReview = saved
-            $0.$reviewFeedRevision.withLock { $0 += 1 }
         }
         #expect(published.value?.text == "시발 손맛이 좋은 게임이에요")
         #expect(published.value?.authorName == "ㅆㅂ 비버")
@@ -106,15 +102,17 @@ struct ReviewEditorFeatureTests {
         let updated = Review(gameNo: game.no, score: 80, text: old.text, tags: [.sound], date: now, monitorConsent: false)
         await store.send(.submitButtonTapped) { $0.isSubmitting = true }
         let saved = SavedReview(review: updated, receipt: receipt)
-        var localReview = updated
-        localReview.saveReceipt = receipt
         await store.receive(\.publishSucceeded, saved) {
             $0.isSubmitting = false
-            $0.$reviews.withLock { $0 = [localReview] }
             $0.savedReview = saved
-            $0.$reviewFeedRevision.withLock { $0 += 1 }
         }
-        #expect(reviews.count == 1)
+    }
+
+    @Test func 기존_문서_경로로_저장된_영수증을_읽는다() throws {
+        let data = Data(#"{"projectID":"test","documentPath":"boothReviews/author_1"}"#.utf8)
+        let decoded = try JSONDecoder().decode(ReviewSaveReceipt.self, from: data)
+        #expect(decoded == receipt)
+        #expect(decoded.documentPath == "boothReviews/author_1")
     }
 
     @Test func 별표_치환으로_길어진_평론도_다시_수정할_수_있다() {

@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import FirebaseAuth
 import FirebaseCore
 import FirebaseFirestore
@@ -13,16 +14,20 @@ final class FirestoreReviewService {
     private static let pageSize = 20
     private static let logger = Logger(subsystem: "org.beaverrocks.BEAVERROCKS", category: "Firebase")
 
+    @Shared(.reviews) private var reviews
+    @Shared(.reviewFeedRevision) private var revision
     private var configuredApp: FirebaseApp?
-    private var authenticationTask: Task<User, Error>?
-    private var pendingWrites: Set<String> = []
-    private var isDeletingAccount = false
+    private var migrationTask: Task<Void, Error>?
+    private var pendingGames: Set<Int> = []
+    private var isDeletingAll = false
 
     private init() {}
 
     func configureAtLaunch() {
         do {
-            _ = try firebaseApp()
+            let app = try firebaseApp()
+            guard let projectID = app.options.projectID else { throw ReviewSaveError.configuration }
+            Task { try? await migrateLegacyReviews(app: app, projectID: projectID) }
             Self.logger.notice("Firebase configured for booth reviews.")
         } catch {
             // 설정 파일이 없는 작업 환경에서도 지도와 간판 스캔을 열 수 있다.
@@ -42,20 +47,32 @@ final class FirestoreReviewService {
         let text = ReviewContentFilter.maskProfanity(in: originalText)
         let authorName = ReviewContentFilter.maskProfanity(in: originalName)
 
-        guard !isDeletingAccount else { throw ReviewSaveError.alreadySaving }
-        let user = try await reviewUser(for: Auth.auth(app: app))
-        guard !isDeletingAccount else { throw ReviewSaveError.alreadySaving }
-        let uid = user.uid
-        let firestore = Firestore.firestore(app: app)
-        let document = firestore.collection("boothReviews").document("\(uid)_\(review.gameNo)")
-        guard pendingWrites.insert(document.path).inserted else { throw ReviewSaveError.alreadySaving }
-        defer { pendingWrites.remove(document.path) }
+        try await migrateLegacyReviews(app: app, projectID: projectID)
+        guard !isDeletingAll, pendingGames.insert(review.gameNo).inserted else { throw ReviewSaveError.alreadySaving }
+        defer { pendingGames.remove(review.gameNo) }
 
-        // 트랜잭션으로 서버의 응답을 확인한다. 오프라인 큐에 들어간 상태에서는 등록 완료를 표시하지 않는다.
+        let keys = ReviewEditKeyStore(projectID: projectID)
+        let localReceipt = reviews[id: review.gameNo]?.saveReceipt
+        let reservedID = try keys.reviewIDsByGame()[review.gameNo]
+        if let localReceipt, localReceipt.projectID == projectID, localReceipt.reviewID != reservedID {
+            throw ReviewSaveError.permissionDenied
+        }
+        let reviewID = reservedID ?? UUID().uuidString.lowercased()
+        let authorID = try keys.authorID()
+        // Save the reservation before sending so an interrupted response can be retried with the same ID and key.
+        let key = try keys.reserveKey(for: reviewID, gameNo: review.gameNo)
+        let receipt = ReviewSaveReceipt(projectID: projectID, reviewID: reviewID)
+        let firestore = Firestore.firestore(app: app)
+        let document = firestore.document(receipt.documentPath)
+        let proof = firestore.collection("boothReviewEditKeys").document(reviewID)
+        let hash = ReviewEditKeyStore.hash(key)
+
+        // A transaction requires a server commit and does not enqueue an offline write.
         do {
             _ = try await firestore.runTransaction { transaction, _ in
+                transaction.setData(Self.editProof(key), forDocument: proof)
                 transaction.setData([
-                    "authorUID": uid,
+                    "authorUID": authorID,
                     "gameNo": review.gameNo,
                     "score": review.score,
                     "text": text,
@@ -63,16 +80,19 @@ final class FirestoreReviewService {
                     "updatedAt": FieldValue.serverTimestamp(),
                     "authorName": authorName,
                     "monitorConsent": review.monitorConsent ?? false,
+                    "editKeyHash": hash,
                 ], forDocument: document)
                 return nil
             }
         } catch {
             throw Self.saveError(error, projectID: projectID)
         }
+
         var savedReview = review
         savedReview.text = text
         savedReview.authorName = authorName.isEmpty ? nil : authorName
-        let receipt = ReviewSaveReceipt(projectID: projectID, documentPath: document.path)
+        savedReview.saveReceipt = receipt
+        try await storeLocalReview(savedReview)
         return SavedReview(review: savedReview, receipt: receipt)
     }
 
@@ -95,93 +115,157 @@ final class FirestoreReviewService {
     }
 
     func deleteReview(_ review: Review) async throws {
-        guard let receipt = review.saveReceipt else { return }
+        if review.saveReceipt == nil {
+            guard !isDeletingAll, !pendingGames.contains(review.gameNo) else { throw ReviewSaveError.alreadySaving }
+            if reviews[id: review.gameNo] == review {
+                $reviews.withLock { _ = $0.remove(id: review.gameNo) }
+                try await $reviews.save()
+                $revision.withLock { $0 += 1 }
+            }
+            return
+        }
+        guard let receipt = review.saveReceipt, let app = try? firebaseApp(),
+              let projectID = app.options.projectID else { throw ReviewSaveError.configuration }
+        guard receipt.projectID == projectID else { throw ReviewSaveError.permissionDenied }
+
+        try await migrateLegacyReviews(app: app, projectID: projectID)
+        guard !isDeletingAll, pendingGames.insert(review.gameNo).inserted else { throw ReviewSaveError.alreadySaving }
+        defer { pendingGames.remove(review.gameNo) }
+        try await deleteRemoteReview(receipt, gameNo: review.gameNo, firestore: Firestore.firestore(app: app))
+    }
+
+    func deleteAllReviews() async throws {
         guard let app = try? firebaseApp(), let projectID = app.options.projectID else {
             throw ReviewSaveError.configuration
         }
-        guard let user = Auth.auth(app: app).currentUser else { throw ReviewSaveError.authentication }
-
-        let path = "boothReviews/\(user.uid)_\(review.gameNo)"
-        guard receipt.projectID == projectID, receipt.documentPath == path else {
-            throw ReviewSaveError.permissionDenied
-        }
-        guard !isDeletingAccount, pendingWrites.insert(path).inserted else { throw ReviewSaveError.alreadySaving }
-        defer { pendingWrites.remove(path) }
+        try await migrateLegacyReviews(app: app, projectID: projectID)
+        guard !isDeletingAll, pendingGames.isEmpty else { throw ReviewSaveError.alreadySaving }
+        isDeletingAll = true
+        defer { isDeletingAll = false }
 
         let firestore = Firestore.firestore(app: app)
-        let document = firestore.document(path)
+        let keys = ReviewEditKeyStore(projectID: projectID)
+        for (gameNo, reviewID) in try keys.reviewIDsByGame() {
+            let receipt = ReviewSaveReceipt(projectID: projectID, reviewID: reviewID)
+            try await deleteRemoteReview(receipt, gameNo: gameNo, firestore: firestore)
+        }
+        // Clear local-only records and any old receipts that could not be claimed.
+        $reviews.withLock { $0.removeAll { $0.saveReceipt?.projectID == nil || $0.saveReceipt?.projectID == projectID } }
+        try await $reviews.save()
+        $revision.withLock { $0 += 1 }
+    }
+
+    private func deleteRemoteReview(_ receipt: ReviewSaveReceipt, gameNo: Int, firestore: Firestore) async throws {
+        let keys = ReviewEditKeyStore(projectID: receipt.projectID)
+        let key = try keys.key(for: receipt.reviewID)
+        let document = firestore.document(receipt.documentPath)
+        let proof = firestore.collection("boothReviewEditKeys").document(receipt.reviewID)
         do {
-            _ = try await firestore.runTransaction { transaction, _ in
-                transaction.deleteDocument(document)
+            _ = try await firestore.runTransaction { transaction, errorPointer in
+                do {
+                    // A lost delete response can be retried even when the document is already gone.
+                    guard try transaction.getDocument(document).exists else { return nil }
+                    guard let key else { throw ReviewSaveError.permissionDenied }
+                    transaction.setData(Self.editProof(key), forDocument: proof)
+                    transaction.deleteDocument(document)
+                } catch {
+                    errorPointer?.pointee = error as NSError
+                }
                 return nil
             }
         } catch {
-            throw Self.saveError(error, projectID: projectID)
+            throw Self.saveError(error, projectID: receipt.projectID)
         }
+        if reviews[id: gameNo]?.saveReceipt == receipt {
+            $reviews.withLock { _ = $0.remove(id: gameNo) }
+            try await $reviews.save()
+        }
+        try keys.removeKey(for: receipt.reviewID)
+        $revision.withLock { $0 += 1 }
     }
 
-    func hasAnonymousAccount() -> Bool {
-        guard let app = try? firebaseApp() else { return false }
-        return Auth.auth(app: app).currentUser?.isAnonymous == true
-    }
-
-    func deleteAnonymousAccount() async throws {
-        let app = try firebaseApp()
-        guard let projectID = app.options.projectID else { throw ReviewSaveError.configuration }
+    private func migrateLegacyReviews(app: FirebaseApp, projectID: String) async throws {
+        if let migrationTask { return try await migrationTask.value }
         let auth = Auth.auth(app: app)
-        guard let user = auth.currentUser else { return }
-        guard user.isAnonymous else { throw ReviewSaveError.permissionDenied }
-        guard !isDeletingAccount, pendingWrites.isEmpty else { throw ReviewSaveError.alreadySaving }
-        isDeletingAccount = true
-        defer { isDeletingAccount = false }
+        guard let user = auth.currentUser, user.isAnonymous else { return }
 
-        do {
-            _ = try await user.getIDToken()
-        } catch {
-            let authError = AuthErrorCode(rawValue: (error as NSError).code)
-            if authError == .userNotFound || authError == .userTokenExpired || authError == .invalidUserToken {
-                do {
-                    try await user.reload()
-                } catch {
-                    if AuthErrorCode(rawValue: (error as NSError).code) == .userNotFound {
-                        try auth.signOut()
-                        return
-                    }
-                    throw error
-                }
+        let task = Task {
+            do {
+                try await claimLegacyReviews(authorID: user.uid, app: app, projectID: projectID)
+                try auth.signOut()
+            } catch {
+                throw Self.saveError(error, projectID: projectID)
             }
-            throw error
         }
-        // 공개 평론을 먼저 지운 뒤 익명 계정을 삭제한다. 계정이 먼저 사라지면 평론을 지울 권한이 없어진다.
+        migrationTask = task
+        defer { migrationTask = nil }
+        try await task.value
+    }
+
+    private func claimLegacyReviews(authorID: String, app: FirebaseApp, projectID: String) async throws {
+        let keys = ReviewEditKeyStore(projectID: projectID)
+        _ = try keys.authorID(reusing: authorID)
         let firestore = Firestore.firestore(app: app)
         let authored = firestore.collection("boothReviews")
-            .whereField("authorUID", isEqualTo: user.uid)
+            .whereField("authorUID", isEqualTo: authorID)
+            .order(by: FieldPath.documentID())
             .limit(to: Self.pageSize)
-        do {
-            while true {
-                let page = try await authored.getDocuments(source: .server)
-                if page.isEmpty { break }
-                let batch = firestore.batch()
-                for document in page.documents { batch.deleteDocument(document.reference) }
-                try await batch.commit()
-            }
-        } catch {
-            throw Self.saveError(error, projectID: projectID)
-        }
+        var query = authored
+        while true {
+            let page = try await query.getDocuments(source: .server)
+            for document in page.documents {
+                let data = try document.data(as: ReviewDocument.self)
+                let reviewID = document.documentID
+                guard reviewID == "\(authorID)_\(data.gameNo)" else { continue }
+                if let hash = data.editKeyHash {
+                    guard let key = try keys.key(for: reviewID), ReviewEditKeyStore.hash(key) == hash else { continue }
+                } else {
+                    let key = try keys.reserveKey(for: reviewID, gameNo: data.gameNo)
+                    let hash = ReviewEditKeyStore.hash(key)
+                    let proof = firestore.collection("boothReviewEditKeys").document(reviewID)
+                    let reference = document.reference
+                    let claimed = try await firestore.runTransaction { transaction, errorPointer in
+                        do {
+                            let current = try transaction.getDocument(reference)
+                            guard current.exists else { return false }
+                            if let currentHash = current.get("editKeyHash") as? String { return currentHash == hash }
+                            transaction.setData(Self.editProof(key), forDocument: proof)
+                            transaction.updateData(["editKeyHash": hash], forDocument: reference)
+                            return true
+                        } catch {
+                            errorPointer?.pointee = error as NSError
+                            return nil
+                        }
+                    }
+                    guard claimed as? Bool == true else {
+                        try keys.removeKey(for: reviewID)
+                        continue
+                    }
+                }
 
-        do {
-            try await user.delete()
-        } catch {
-            let code = AuthErrorCode(rawValue: (error as NSError).code)
-            if code == .requiresRecentLogin { throw ReviewAccountDeletionError.requiresRecentLogin }
-            if code != .userNotFound { throw error }
+                var local = data.review
+                local.saveReceipt = ReviewSaveReceipt(projectID: projectID, reviewID: reviewID)
+                try await storeLocalReview(local)
+            }
+            guard page.count == Self.pageSize, let last = page.documents.last else { return }
+            query = authored.start(afterDocument: last)
         }
-        try auth.signOut()
+    }
+
+    private func storeLocalReview(_ review: Review) async throws {
+        $reviews.withLock { $0[id: review.gameNo] = review }
+        try await $reviews.save()
+        $revision.withLock { $0 += 1 }
+    }
+
+    nonisolated private static func editProof(_ key: String) -> [String: Any] {
+        ["key": key, "submittedAt": FieldValue.serverTimestamp()]
     }
 
     private static func saveError(_ error: Error, projectID: String) -> ReviewSaveError {
+        if let error = error as? ReviewSaveError { return error }
         let detail = error as NSError
-        logger.error("Review write failed in \(projectID, privacy: .public): \(detail.domain, privacy: .public) \(detail.code).")
+        logger.error("Review operation failed in \(projectID, privacy: .public): \(detail.domain, privacy: .public) \(detail.code).")
         switch error {
         case FirestoreErrorCode.permissionDenied, FirestoreErrorCode.unauthenticated:
             return .permissionDenied
@@ -199,6 +283,8 @@ final class FirestoreReviewService {
 
     func fetchPage(gameNo: Int?, cursor: ReviewCursor?) async throws -> ReviewPage {
         let app = try firebaseApp()
+        guard let projectID = app.options.projectID else { throw ReviewSaveError.configuration }
+        try? await migrateLegacyReviews(app: app, projectID: projectID)
         let firestore = Firestore.firestore(app: app)
         var query: Query = firestore.collection("boothReviews")
         if let gameNo {
@@ -216,14 +302,14 @@ final class FirestoreReviewService {
         }
 
         let documents = try await query.getDocuments(source: .server).documents
-        let currentUID = Auth.auth(app: app).currentUser?.uid
-        let reviews = try documents.map { document in
+        let ownedIDs = Set(reviews.compactMap { review in
+            review.saveReceipt.flatMap { $0.projectID == projectID ? $0.reviewID : nil }
+        })
+        let published = try documents.map { document in
             let data = try document.data(as: ReviewDocument.self)
-            let isMine = data.authorUID == currentUID
+            let isMine = ownedIDs.contains(document.documentID)
             var review = data.review
-            if isMine, let projectID = app.options.projectID {
-                review.saveReceipt = ReviewSaveReceipt(projectID: projectID, documentPath: document.reference.path)
-            }
+            if isMine { review.saveReceipt = ReviewSaveReceipt(projectID: projectID, reviewID: document.documentID) }
             return PublishedReview(id: document.documentID, review: review, authorID: data.authorUID, isMine: isMine)
         }
         let nextCursor: ReviewCursor?
@@ -237,23 +323,7 @@ final class FirestoreReviewService {
         } else {
             nextCursor = nil
         }
-        return ReviewPage(reviews: reviews, nextCursor: nextCursor)
-    }
-
-    private func reviewUser(for auth: Auth) async throws -> User {
-        if let user = auth.currentUser { return user }
-        do {
-            if let authenticationTask { return try await authenticationTask.value }
-            let task = Task { try await auth.signInAnonymously().user }
-            authenticationTask = task
-            defer { authenticationTask = nil }
-            return try await task.value
-        } catch {
-            let detail = error as NSError
-            Self.logger.error("Review sign-in failed: \(detail.domain, privacy: .public) \(detail.code).")
-            if detail.code == AuthErrorCode.networkError.rawValue { throw ReviewSaveError.unavailable }
-            throw ReviewSaveError.authentication
-        }
+        return ReviewPage(reviews: published, nextCursor: nextCursor)
     }
 
     private func firebaseApp() throws -> FirebaseApp {
@@ -319,6 +389,7 @@ private nonisolated struct ReviewDocument: Decodable {
     let updatedAt: Timestamp
     let authorName: String?
     let monitorConsent: Bool?
+    let editKeyHash: String?
 
     var review: Review {
         Review(gameNo: gameNo, score: score, text: text, tags: tags, date: updatedAt.dateValue(),

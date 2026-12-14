@@ -20,8 +20,7 @@ nonisolated struct ReviewPage: Equatable, Sendable {
 }
 
 nonisolated enum ReviewSaveError: Error, Equatable, Sendable {
-    case configuration, authentication, permissionDenied, unavailable, alreadySaving, unknown
-    case contentRejected, noLongerAvailable
+    case configuration, permissionDenied, unavailable, alreadySaving, unknown, contentRejected
 }
 
 nonisolated enum ReviewReportReason: String, CaseIterable, Sendable {
@@ -42,13 +41,13 @@ nonisolated struct ReviewReportDraft: Equatable, Sendable {
     static let address = "hello@plusminus-zero.com"
 
     let reviewID: String
+    let gameNo: Int
     let reason: ReviewReportReason
 
     var subject: String { "[BEAVERMAPS 평론 신고] \(reason.title)" }
 
     var body: String {
-        let gameNo = reviewID.split(separator: "_").last.map(String.init) ?? "-"
-        return """
+        """
         신고 사유: \(reason.title)
         부스 번호: \(gameNo)
         평론 ID: \(reviewID)
@@ -59,10 +58,6 @@ nonisolated struct ReviewReportDraft: Equatable, Sendable {
     }
 }
 
-nonisolated enum ReviewAccountDeletionError: Error, Equatable {
-    case requiresRecentLogin
-}
-
 @DependencyClient
 nonisolated struct ReviewClient: Sendable {
     var publish: @Sendable (Review) async throws -> SavedReview
@@ -71,8 +66,7 @@ nonisolated struct ReviewClient: Sendable {
     var report: @Sendable (ReviewReportDraft) async throws -> Void
     var copyReport: @Sendable (ReviewReportDraft) async -> Void
     var deleteReview: @Sendable (Review) async throws -> Void
-    var hasAnonymousAccount: @Sendable () async -> Bool = { false }
-    var deleteAnonymousAccount: @Sendable () async throws -> Void
+    var deleteAllReviews: @Sendable () async throws -> Void
 }
 
 extension ReviewClient: DependencyKey {
@@ -83,8 +77,7 @@ extension ReviewClient: DependencyKey {
         report: { try await FirestoreReviewService.shared.report($0) },
         copyReport: { await FirestoreReviewService.shared.copyReport($0) },
         deleteReview: { try await FirestoreReviewService.shared.deleteReview($0) },
-        hasAnonymousAccount: { await FirestoreReviewService.shared.hasAnonymousAccount() },
-        deleteAnonymousAccount: { try await FirestoreReviewService.shared.deleteAnonymousAccount() }
+        deleteAllReviews: { try await FirestoreReviewService.shared.deleteAllReviews() }
     )
 
     static let testValue: Self = {
@@ -94,18 +87,31 @@ extension ReviewClient: DependencyKey {
     }()
     static let previewValue = Self(
         publish: { review in
-            SavedReview(
-                review: review,
-                receipt: ReviewSaveReceipt(projectID: "preview", documentPath: "boothReviews/preview_\(review.gameNo)")
-            )
+            @Shared(.reviews) var reviews
+            @Shared(.reviewFeedRevision) var revision
+            let receipt = ReviewSaveReceipt(projectID: "preview", reviewID: "preview_\(review.gameNo)")
+            var local = review
+            local.saveReceipt = receipt
+            $reviews.withLock { $0[id: local.gameNo] = local }
+            $revision.withLock { $0 += 1 }
+            return SavedReview(review: local, receipt: receipt)
         },
         fetchPage: { _, _ in ReviewPage(reviews: [], nextCursor: nil) },
         fetchCount: { nil },
         report: { _ in },
         copyReport: { _ in },
-        deleteReview: { _ in },
-        hasAnonymousAccount: { false },
-        deleteAnonymousAccount: {}
+        deleteReview: { review in
+            @Shared(.reviews) var reviews
+            @Shared(.reviewFeedRevision) var revision
+            $reviews.withLock { _ = $0.remove(id: review.gameNo) }
+            $revision.withLock { $0 += 1 }
+        },
+        deleteAllReviews: {
+            @Shared(.reviews) var reviews
+            @Shared(.reviewFeedRevision) var revision
+            $reviews.withLock { $0.removeAll() }
+            $revision.withLock { $0 += 1 }
+        }
     )
 }
 

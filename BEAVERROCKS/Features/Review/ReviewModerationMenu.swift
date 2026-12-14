@@ -78,13 +78,7 @@ extension SharedKey where Self == FileStorageKey<IdentifiedArrayOf<BlockedReview
 }
 
 extension SharedKey where Self == AppStorageKey<Int>.Default {
-    static var reviewFeedRevision: Self {
+    nonisolated static var reviewFeedRevision: Self {
         Self[.appStorage("review-feed-revision"), default: 0]
-    }
-}
-
-extension SharedKey where Self == AppStorageKey<Bool>.Default {
-    static var reviewDeletionPending: Self {
-        Self[.appStorage("review-deletion-pending"), default: false]
     }
 }
