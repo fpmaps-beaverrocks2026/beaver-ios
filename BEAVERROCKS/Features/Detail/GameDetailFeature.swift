@@ -51,8 +51,9 @@ struct GameDetailFeature {
         }
 
         /// 이 부스에 남긴 내 평론.
-        var myReview: Review? { reviewList.localReviews[id: game.no] }
+        var myReview: Review? { reviewList.ownReview(for: game.no) }
         var isDeletingReview: Bool { reviewList.isDeletingReview }
+        var canOpenReviewEditor: Bool { !isDeletingReview && (myReview != nil || !reviewList.isLoading) }
 
         /// 방문한 부스인지.
         var isVisited: Bool { visitLog.isVisited(game) }
@@ -103,11 +104,14 @@ struct GameDetailFeature {
                 state.showsFullDescription.toggle()
                 return .none
             case .reviewButtonTapped:
-                guard !state.isDeletingReview else { return .none }
-                state.reviewEditor = ReviewEditorFeature.State(game: state.game)
+                guard state.canOpenReviewEditor else { return .none }
+                state.reviewEditor = ReviewEditorFeature.State(game: state.game, existingReview: state.myReview)
                 return .none
             case .boothReviewsVisible:
-                guard state.selectedTab == .othersReviews, !state.reviewList.isLoading else { return .none }
+                guard !state.reviewList.isLoading,
+                      state.selectedTab == .othersReviews
+                        || (state.selectedTab == .myReview && !state.reviewList.didLoad && state.myReview == nil)
+                else { return .none }
                 return .send(.reviewList(.refresh))
             case .showOnMapButtonTapped:
                 return .send(.delegate(.showOnMapRequested(state.game)))

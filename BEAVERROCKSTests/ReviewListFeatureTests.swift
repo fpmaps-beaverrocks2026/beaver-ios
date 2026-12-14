@@ -271,24 +271,33 @@ struct ReviewListFeatureTests {
         }
     }
 
-    @Test func 서버에_내_평론이_있으면_기존_값을_채워_작성기를_연다() async {
+    @Test func 로컬_기록_없이도_목록의_내_평론을_찾아_수정_화면을_연다() async {
         let game = Catalog.bundled.games[0]
-        let review = Review(gameNo: game.no, score: 80, text: "기존 평론", tags: [], date: .now,
-                            authorName: "비버", monitorConsent: true)
+        let receipt = ReviewSaveReceipt(projectID: "test", reviewID: "mine")
+        let text = String(repeating: "가", count: 110)
+        let review = Review(gameNo: game.no, score: 80, text: text, tags: [.sound], date: .now,
+                            authorName: "비버", monitorConsent: true, saveReceipt: receipt)
+        let other = Review(gameNo: game.no, score: 100, text: "다른 평론", tags: [], date: .now)
         var state = ReviewTabFeature.State()
-        state.reviewList.reviews = [PublishedReview(id: "mine", review: review, isMine: true)]
+        state.reviewList.reviews = [
+            PublishedReview(id: "other", review: other),
+            PublishedReview(id: receipt.reviewID, review: review, isMine: true),
+        ]
         let store = TestStore(initialState: state) {
             ReviewTabFeature(onShowBooth: { _ in })
         }
 
-        await store.send(.writeReviewTapped(game)) {
-            $0.editor = ReviewEditorFeature.State(game: game)
-            $0.editor?.stars = 4
-            $0.editor?.text = "기존 평론"
-            $0.editor?.authorName = "비버"
-            $0.editor?.monitorConsent = true
-        }
         #expect(store.state.reviewList.localReviews.isEmpty)
+        #expect(store.state.ownReview(for: game) == review)
+        await store.send(.writeReviewTapped(game)) {
+            $0.editor = ReviewEditorFeature.State(game: game, existingReview: review)
+        }
+        #expect(store.state.editor?.isEditing == true)
+        #expect(store.state.editor?.stars == 4)
+        #expect(store.state.editor?.text == text)
+        #expect(store.state.editor?.textLimit == text.count)
+        #expect(store.state.editor?.authorName == "비버")
+        #expect(store.state.editor?.monitorConsent == true)
     }
 
     private func published(_ id: String, score: Int, seconds: TimeInterval, authorID: String? = nil) -> PublishedReview {
@@ -296,7 +305,8 @@ struct ReviewListFeatureTests {
         return PublishedReview(id: id, review: review, authorID: authorID)
     }
 
-    @Test func 목록에서_내_평론_한_건만_삭제한다() async {
+    @Test(arguments: [true, false])
+    func 목록에서_내_평론_한_건만_삭제한다(hasLocalReceipt: Bool) async {
         let receipt = ReviewSaveReceipt(projectID: "test", reviewID: "me_3")
         let own = Review(gameNo: 3, score: 80, text: "제 평론", tags: [], date: .now, saveReceipt: receipt)
         let other = Review(gameNo: 3, score: 100, text: "다른 평론", tags: [], date: .now)
@@ -309,7 +319,7 @@ struct ReviewListFeatureTests {
             PublishedReview(id: "me_3", review: own, isMine: true),
             PublishedReview(id: "other_3", review: other),
         ]
-        state.$localReviews.withLock { $0 = [local, another] }
+        state.$localReviews.withLock { $0 = hasLocalReceipt ? [local, another] : [another] }
         let deleted = LockIsolated<Review?>(nil)
         let store = TestStore(initialState: state) {
             ReviewListFeature()

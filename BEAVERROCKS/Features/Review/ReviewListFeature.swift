@@ -30,10 +30,16 @@ struct ReviewListFeature {
         @Shared(.reviewFeedRevision) var revision
         @Presents var notice: AlertState<Action.Notice>?
 
+        func ownReview(for gameNo: Int) -> Review? {
+            localReviews[id: gameNo] ?? reviews.first { $0.isMine && $0.review.gameNo == gameNo }?.review
+        }
+
         func canDelete(_ review: Review) -> Bool {
-            guard let local = localReviews[id: review.gameNo] else { return false }
-            if let receipt = review.saveReceipt { return local.saveReceipt == receipt }
-            return local == review
+            let local = localReviews[id: review.gameNo]
+            guard let receipt = review.saveReceipt else { return local == review }
+            if local?.saveReceipt == receipt { return true }
+            guard let published = reviews[id: receipt.reviewID] else { return false }
+            return published.isMine && published.review.gameNo == review.gameNo && published.review.saveReceipt == receipt
         }
 
         var visibleReviews: [PublishedReview] {

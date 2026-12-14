@@ -189,6 +189,9 @@ struct GameDetailView: View {
                 ProgressView("평론 삭제 중")
                     .padding(.top, BeaverUI.Spacing._8)
             }
+        } else if store.reviewList.isLoading {
+            ProgressView("내 평론 확인 중")
+                .frame(maxWidth: .infinity, minHeight: 120)
         } else {
             Button {
                 store.send(.reviewButtonTapped)
@@ -197,7 +200,7 @@ struct GameDetailView: View {
                     .contentShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
             }
             .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
-            .disabled(store.isDeletingReview)
+            .disabled(!store.canOpenReviewEditor)
             .accessibilityLabel("내 평론 남기기")
             .accessibilityHint("평론 작성 화면을 엽니다")
         }
@@ -233,7 +236,7 @@ struct GameDetailView: View {
                     }
                 }
                 .buttonStyle(.capsulePrimary)
-                .disabled(store.isDeletingReview)
+                .disabled(!store.canOpenReviewEditor)
             } else {
                 Button {
                     store.send(.showOnMapButtonTapped)

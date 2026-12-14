@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import Security
 
@@ -65,10 +64,6 @@ nonisolated struct ReviewEditKeyStore {
             try write(id, service: identityService, account: account)
         }
         return id
-    }
-
-    static func hash(_ key: String) -> String {
-        SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     private func itemQuery(service: String, account: String? = nil) -> [String: Any] {
