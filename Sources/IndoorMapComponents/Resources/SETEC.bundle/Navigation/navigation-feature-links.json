@@ -1,0 +1,2152 @@
+{
+  "features" : [
+    {
+      "feature_id" : "042d8a90-a4cd-4a6f-a79b-753e517011b7",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "59e94de3-5937-4435-b2bb-b19c2c6d2ec4"
+    },
+    {
+      "feature_id" : "045a128e-0eaa-4f28-924f-20972342b4a1",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "f018a032-d89e-4b2c-9ff5-1dda8bc1de7e"
+    },
+    {
+      "feature_id" : "093763b0-e995-4de7-a6e1-2629c201cfda",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "facd8a1c-e1b5-4a35-96ed-a3a04e0c68d1"
+    },
+    {
+      "feature_id" : "0bce2e0b-f3fb-40e8-93e4-434143d821f1",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "be77bcea-1f43-4a9a-8d33-a9e72f137018"
+    },
+    {
+      "feature_id" : "0eaf989f-db71-43cd-8923-ba9cb4b21d84",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "32640ae0-879a-4794-a7a9-b212d3677ebf"
+    },
+    {
+      "feature_id" : "0f6eb1a0-b29f-4530-890f-5f4d91b124e1",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "c25f7cf1-01a4-4f40-98a3-8c645b600cfa"
+    },
+    {
+      "feature_id" : "11d9b983-d63f-4d7b-bbc8-cb4b6e171a8c",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "0855297f-890d-434b-883c-976b6cfbccfa"
+    },
+    {
+      "feature_id" : "1974867a-00a4-4f4c-8905-019c17c579ed",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "7af09a10-04e8-4bab-aaf9-1ef2ef2b7ea5"
+    },
+    {
+      "feature_id" : "1d23334f-f486-4602-b425-4839ce5516e4",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "032c1e08-2323-4fa3-9a50-39016ea03166"
+    },
+    {
+      "feature_id" : "1d234cfd-9c88-477f-85a0-c14c6d2b0b09",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "1a1d1f67-1747-4f94-bd5d-d1500e2b029e"
+    },
+    {
+      "feature_id" : "1d8b81ae-d501-42bd-9492-cffe9bb98227",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "637b8f3d-dbd5-49ca-b12e-60e2253aef6c"
+    },
+    {
+      "feature_id" : "1fd4d5e6-232d-43e2-bf10-bd87fb186e62",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "57011482-4a0f-40a7-93ba-f9ffbfbdf05e"
+    },
+    {
+      "feature_id" : "21e83899-acb7-44f2-adb8-644140258e2e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "40b5f8ff-9b06-48ef-a1c7-b99857f76f4a"
+    },
+    {
+      "feature_id" : "223657c2-f170-48ad-8573-b93de5fd466b",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "0e3380f2-8f64-48f8-90bc-a323d2bb53c5"
+    },
+    {
+      "feature_id" : "22dcfa4f-9b09-4e9d-8feb-ba5351c8525f",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "adaf3cb9-69c0-4f7f-8c99-c9302e2d6308"
+    },
+    {
+      "feature_id" : "2404bb29-6932-4688-a8a1-f8dc1c183109",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "7f97ecb7-8890-4156-b9d7-01f659da7073"
+    },
+    {
+      "feature_id" : "24b07581-e75e-4f40-a757-c943b01f65ea",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "bd19fb34-f607-4d93-b079-4fc4456740c2"
+    },
+    {
+      "feature_id" : "27284ada-506b-458b-9cd7-6d29abeccc15",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "32a9ded1-473c-416a-a353-4569cabafef8"
+    },
+    {
+      "feature_id" : "27c9965d-d65a-4a4b-96c5-2fdf53470e57",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "a46190cb-9ee2-43c1-9748-4cbc31efa87c"
+    },
+    {
+      "feature_id" : "27fe2443-1847-42b0-a6c0-3f531a6d526d",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "030d8f4b-ad40-4157-9be9-8ff8dc34c969"
+    },
+    {
+      "feature_id" : "2879843d-d532-4f16-92b5-9902987a0d66",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "2c303022-3e84-47d3-8ce0-a3cefe4a03f4"
+    },
+    {
+      "feature_id" : "2ce01978-01af-4228-97b0-13acbedf50a3",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "262db8b2-c80e-4956-96f4-405f7fbb83c1"
+    },
+    {
+      "feature_id" : "30209a6d-6dd2-4e6e-ac67-67d50358762d",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "c6a21706-c75e-467b-9f1b-dd0a7dd63e0d"
+    },
+    {
+      "feature_id" : "31c47358-645c-4eb2-80c3-7efb373a130d",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "5de59482-9229-4aca-afbe-7fc34d964ac9"
+    },
+    {
+      "feature_id" : "3673e5e4-c40a-48b2-a173-00c60ae1b32c",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "9eee5015-a66b-4e1f-a99f-70be0ef1e03f"
+    },
+    {
+      "feature_id" : "37bc03a2-dc03-4583-b190-03b2c91d696b",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "f0e7f9cf-71d4-4c69-979b-82306decc274"
+    },
+    {
+      "feature_id" : "38b03897-cd14-4e0d-8312-0928d7e50bc5",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "03623d84-2351-40b3-a271-8e3bfdffa5b1"
+    },
+    {
+      "feature_id" : "394c8580-b5a2-44ee-b417-b7ee38e38187",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "72dcd5b9-f919-4cf9-bf1a-92f4a98fc594"
+    },
+    {
+      "feature_id" : "3968ac55-86d8-44bc-9f5f-dd9bea03db1c",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "f381886a-c2ee-43a9-88f9-e891ee4a9d2d"
+    },
+    {
+      "feature_id" : "3abe61d7-972e-4a44-8a2a-e56055e3696b",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "597c7a40-35ec-440d-a1c6-69315bd0b1bf"
+    },
+    {
+      "feature_id" : "3ef69109-c63b-4d7a-9d63-8dc413fcbbba",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "42ec138e-dc72-400c-8020-dd174772f0d1"
+    },
+    {
+      "feature_id" : "40e28b11-4526-4c6c-bad6-9799233c6d4d",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "b21b1f79-d3a2-4d39-8744-b97109b101b9"
+    },
+    {
+      "feature_id" : "415465a4-3247-4734-a6cb-d7582ebb80e2",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "488ac1fa-7798-4419-a309-8a0a903207e6"
+    },
+    {
+      "feature_id" : "4476e771-91d3-4b50-8bd9-6f3fc2d5f92e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "4044f9ab-5614-48b0-b5b7-d4ae823a9198"
+    },
+    {
+      "feature_id" : "489ec5bc-674e-4247-8c25-f712aea8f2eb",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "7b02d74a-7d2a-41a2-9579-dc3af76c7431"
+    },
+    {
+      "feature_id" : "491bc382-8f3e-436c-9e8a-c9498cb6b486",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "f623447f-d7f2-49a3-899c-ab285834d394"
+    },
+    {
+      "feature_id" : "4ba42853-190f-4063-8319-c804ab00ee33",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "5b3daea9-ee98-4096-bf84-5920e6946b75"
+    },
+    {
+      "feature_id" : "4bb981fb-3c7e-4571-a22b-a600c4b88029",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "f2ac4c60-f428-4fbc-a66a-b2584281ffa8"
+    },
+    {
+      "feature_id" : "4d8a8750-217b-4a92-b2ac-5c263615237f",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "ae5df173-874f-4fd2-9e3c-5e829c0dc389"
+    },
+    {
+      "feature_id" : "4ee36960-c367-4f7d-aef4-031bd3a4d99d",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "7fec3166-c24d-4c8d-a919-c6fbb4f7d8b7"
+    },
+    {
+      "feature_id" : "50a830b9-b58b-4a18-bad8-dc447c8b7ad3",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "4a768748-da4f-4e61-b9dd-417c6442c02b"
+    },
+    {
+      "feature_id" : "5145fc34-6799-4a44-9bed-baaa777d72dc",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "02286175-fc01-498e-aaad-67f3425d49c6"
+    },
+    {
+      "feature_id" : "51da26e2-f467-40c5-8142-bdf9d32f8fc9",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "a845b81f-6a18-41d0-9028-6b44320d66de"
+    },
+    {
+      "feature_id" : "569f65fa-59bd-46a1-b2f2-6000ea172952",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "de6f6144-9cf9-44a8-ba98-f12ea7386512"
+    },
+    {
+      "feature_id" : "56cdddd8-2076-4370-9334-365c4dab177b",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "793be2d8-1779-4d8f-97ba-d76449996110"
+    },
+    {
+      "feature_id" : "573a28af-01c2-4ada-8030-21e9d1346689",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "45a3e23f-5a90-4bee-9b28-461cefb142de"
+    },
+    {
+      "feature_id" : "5e77a7e5-dae7-4857-93d6-aa2f84efa047",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "b5f8600b-30a7-4d16-bbc4-16db420f3b57"
+    },
+    {
+      "feature_id" : "60f68d31-cc9d-4765-ac9b-26d39a9e7c5d",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "a144a460-3028-42e4-9026-d7809650c5d8"
+    },
+    {
+      "feature_id" : "611f7f82-6cbf-476d-8a68-32aa8ad30ac7",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "8ba71040-6454-4414-8fcf-c10ea6191304"
+    },
+    {
+      "feature_id" : "6454d173-ad22-4f0d-ac4b-b6e49d77de8c",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "79476e17-8b51-4abf-ae03-f6a5f57423ea"
+    },
+    {
+      "feature_id" : "660b165f-d5ad-47c6-bfa2-129358772c10",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "c1764fa8-e504-4342-ba4c-426db9721e15"
+    },
+    {
+      "feature_id" : "6684558d-c8c6-4924-aaec-21c9469bf9f1",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "34668edb-b53d-4059-a5cc-02c3dea94184"
+    },
+    {
+      "feature_id" : "66c8a075-d619-42af-bfac-82a8bb61b0f7",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "eb21aef6-01a7-4dd9-b711-59ee83ebf6b2"
+    },
+    {
+      "feature_id" : "6834e529-bc1c-47f1-afa3-bef2f3a6b040",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "702635d4-38fc-4db9-85f2-ac7f907c94c2"
+    },
+    {
+      "feature_id" : "68b611b1-d24b-41ae-92ca-32739d7dd218",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "3bd2c61c-a863-4951-a9d3-47e543513d21"
+    },
+    {
+      "feature_id" : "690e0e2b-63e6-402e-a3f4-b43477dcb698",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "dabf80b8-ab70-4565-b7c0-b5a98db0e20f"
+    },
+    {
+      "feature_id" : "69514ca7-3583-4a7a-a3ba-7bb5309ff10e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "11a928b1-72d6-4a77-b10d-65148b7c6d7f"
+    },
+    {
+      "feature_id" : "6d2f31b9-cc19-4b69-b602-e6558a201c74",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "077f9b32-59c1-4bc3-ae39-872a7cdfbffe"
+    },
+    {
+      "feature_id" : "6dd9d1b0-1b73-4dc6-bf2c-118f176e1e5e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "b92dbf45-0569-4a4c-9ba6-e8504fd4f80e"
+    },
+    {
+      "feature_id" : "6f544bb4-3f24-46a7-a3cd-7610a3973835",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "3887befa-ef12-4be1-9579-56dc8fcdccc5"
+    },
+    {
+      "feature_id" : "70127dda-b266-4965-8ae3-c1a7c60bd779",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "1d3d62f8-0b68-4ace-b0d7-ec533e5e3b85"
+    },
+    {
+      "feature_id" : "72f793ed-7772-4aac-8444-b098ff1981ab",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "ca2dda56-e8f6-426f-816c-51915b4bcf56"
+    },
+    {
+      "feature_id" : "741e9ec5-2b6a-478e-922a-84bd138048cb",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "c73b4586-d011-452b-83f3-2364085e658a"
+    },
+    {
+      "feature_id" : "774ea608-f04b-40d1-9aa3-c94a81ed0ec9",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "9bcea75e-e57b-4b13-b074-cb9ca599baa4"
+    },
+    {
+      "feature_id" : "77b6b8e8-72d2-4147-b477-31eeb284c523",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "b07f82a3-781f-443a-b8c7-4704fe0ea04e"
+    },
+    {
+      "feature_id" : "787b497d-0813-47e2-b731-7b820b8af4b5",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "a0bd65ef-f95a-41ca-9c68-620d36df9c53"
+    },
+    {
+      "feature_id" : "7d7f5d36-9bb1-431e-b696-7db8caec5348",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "b5f4da93-0023-452d-afab-fc4c8f8b51a3"
+    },
+    {
+      "feature_id" : "7eb545b0-c291-4cd3-a093-b21ffb399092",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "4111ec81-f936-42dc-9d44-cde914eef219"
+    },
+    {
+      "feature_id" : "7eca23ee-e109-4151-807e-851efb907934",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "28960aa5-d21a-4e4c-ab1b-e1131bad5361"
+    },
+    {
+      "feature_id" : "80cda0bb-3d6d-47a4-bfb6-de8c392178b6",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "4bf86aa3-1413-4dbf-b1d0-7f82474fe607"
+    },
+    {
+      "feature_id" : "81afec94-0bfb-4765-a41e-4f474a34a973",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "e8ab3469-fe97-49a4-8bfb-b75bdbc0ec48"
+    },
+    {
+      "feature_id" : "83732f9f-9189-4931-a8dc-cbefb8e23823",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "8ba51fa0-57e2-4816-af61-a0ba62ea8467"
+    },
+    {
+      "feature_id" : "8440a083-80e9-4951-a733-b1409271778e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "6e375820-ff90-4f33-be4d-30f65e46f76f"
+    },
+    {
+      "feature_id" : "84eda010-34e1-42cf-b6d0-2a1445d142e7",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "60edc830-b434-423b-b505-fb6e373a952c"
+    },
+    {
+      "feature_id" : "87bff55d-920d-4f82-bb71-0bd41ca4e2c0",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "1891c402-1f1a-432b-9565-d11ca63976bf"
+    },
+    {
+      "feature_id" : "8839b972-61ef-4d9e-9df3-4ac12c346464",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "42522cd8-9823-4958-a5b9-20212728e7e2"
+    },
+    {
+      "feature_id" : "88738d83-25b1-4e58-83cf-cefa1c064ce9",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "c5926df4-3a78-4211-a516-5f82b51cd7fe"
+    },
+    {
+      "feature_id" : "89be8d6a-e510-47c7-ba6f-124a987d5dc3",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "62f97a7f-8c08-47b1-868d-639b1115a729"
+    },
+    {
+      "feature_id" : "89f3eadc-026d-4fd0-b499-174eabcf15bd",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "b8979544-9df6-417f-970b-624480ec9e4b"
+    },
+    {
+      "feature_id" : "8a2b361d-a6d3-4963-abf2-51e72e6855f7",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "9286acde-73b0-4270-9866-a42a0d6a63e9"
+    },
+    {
+      "feature_id" : "8c0581f1-e07e-4137-8f88-aa37e3c55fbe",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "ebb05d45-1ba4-4501-8f73-a5eeef7e60e9"
+    },
+    {
+      "feature_id" : "8f69eac9-6c01-459c-9f62-d8c763f1d284",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "e4e07c10-de10-4c8b-9630-fa70ae94f6af"
+    },
+    {
+      "feature_id" : "90af7757-3662-4246-ab60-ee11597e2cc8",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "cc636075-a579-4cd8-ab51-b0180edb619b"
+    },
+    {
+      "feature_id" : "965034d2-726b-47f5-8c70-1f9079fafff5",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "0960e107-6167-445d-8004-7e740783cdbc"
+    },
+    {
+      "feature_id" : "978452d4-574b-47a5-a3ee-3eebc21213ef",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "38f24f4c-4727-46bc-84a9-d9aa8e2db7c9"
+    },
+    {
+      "feature_id" : "98963a9a-7bb1-4769-81ed-664919125e44",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "720b3718-0592-4757-9dc5-1113777a05de"
+    },
+    {
+      "feature_id" : "99613bd1-75f8-4975-bb1d-969b823f9571",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "0f20b108-b400-4ac1-ba69-fa21e9368467"
+    },
+    {
+      "feature_id" : "9d24ba52-760b-44c9-9a56-73b69ce54a80",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "76845b9f-5a3a-425c-810b-1d2af47d0a61"
+    },
+    {
+      "feature_id" : "9fff74da-d85a-4bed-9b78-22c0b6126319",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "cd68000c-45a9-4568-b48a-19eb86dd608d"
+    },
+    {
+      "feature_id" : "a0cd9e94-76cb-49d2-a898-7af56d68a6ff",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "5a83b271-614c-4a0e-a1de-2965e1209d7f"
+    },
+    {
+      "feature_id" : "a190ce1c-d1b3-4bb9-b847-a037700d1abc",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "74ef2c74-e6db-4b83-94eb-c9e14e660ed6"
+    },
+    {
+      "feature_id" : "a65978df-2d55-4ef7-87ea-362fd71b4f37",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "9eea916f-1c85-43ff-8fba-65239afed148"
+    },
+    {
+      "feature_id" : "a68a76c5-6637-401c-ad39-2a92fbad0690",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "f1dd66b8-8704-4d44-8f31-5e38b2b38c3a"
+    },
+    {
+      "feature_id" : "a6f550ef-f4e7-49a8-ba1b-4137aca4d464",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "c8e417f1-8ab2-47a3-9348-bbaa31b61779"
+    },
+    {
+      "feature_id" : "a874f181-524d-4681-84f7-db4e365aa007",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "88e275bb-8a6d-47f5-b9a6-d48cdfdc373c"
+    },
+    {
+      "feature_id" : "a9f5e526-f411-472f-a5fa-5a63da5d1f6e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "e1ec7b17-4be3-48a7-96e5-c2f4cd0ad5bf"
+    },
+    {
+      "feature_id" : "ae98c901-5281-4048-be29-4ef8d4f6120f",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "10cbdb4e-2226-4671-a1c3-a4bcac3eae32"
+    },
+    {
+      "feature_id" : "af48f9a7-bd5a-452e-95d6-b19cb80c2a8d",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "82eafc69-d3a0-4960-b0fc-712e66e7fb59"
+    },
+    {
+      "feature_id" : "b1125c0f-c8f0-4ad9-b701-275bf483efe7",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "3ea050e7-351e-4d96-82d9-8c98090adcb4"
+    },
+    {
+      "feature_id" : "b608b66b-599b-4365-8cc7-2b9669fe7387",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "e7d792a9-1fa5-49c4-bc43-6d44106c6a9f"
+    },
+    {
+      "feature_id" : "bb596aee-7581-40b1-a76f-9ccaad00b71e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "40dc09b5-9790-4f05-835e-93482b972163"
+    },
+    {
+      "feature_id" : "bfa003ff-1129-47e6-8078-d39b10f4101c",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "eb6ceb70-9413-48bb-8620-9d5b0bc78eb2"
+    },
+    {
+      "feature_id" : "c605e194-f9ce-4638-96cd-aabbceaf3ff2",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "19182397-90fa-496e-9296-c3552a168e70"
+    },
+    {
+      "feature_id" : "c62f9119-b34d-43c6-a251-383b73225188",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "e2ea35d9-5481-42ec-8f3a-6175c6e6a4db"
+    },
+    {
+      "feature_id" : "c9ea752d-0f2a-4a3f-873f-2fdc4e159729",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "a5c13ba4-d947-4712-8510-023b3c86fe79"
+    },
+    {
+      "feature_id" : "cd0dd107-8fc1-4401-b110-3330269a1711",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "a10c23ff-abf4-46fe-91a3-6bd7eb2b02b3"
+    },
+    {
+      "feature_id" : "cde1dd4e-3e59-41b5-945c-967342516b8f",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "d48cd18d-9c3a-4b31-8481-42b84e8c70b4"
+    },
+    {
+      "feature_id" : "d11fad01-f51e-4340-a298-bc5f17284668",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "6741b82a-639c-46ca-9e78-8cc4960b4a2b"
+    },
+    {
+      "feature_id" : "d1ce5a8f-bfac-4088-8503-6c3e069263a1",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "4db24aa8-6629-41db-bc8b-4dde7eabd5ea"
+    },
+    {
+      "feature_id" : "d54b739a-eb26-41d7-a44c-deeb1976744f",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "8ed564fb-a299-40b4-8fda-0b931adc1d58"
+    },
+    {
+      "feature_id" : "d6af5087-6bad-4a11-8674-847056718a08",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "0bafd05b-4fe2-47e7-a77e-3672c83b2eec"
+    },
+    {
+      "feature_id" : "d95bb196-78c9-4f01-a006-13fda52a837e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "7ff5a541-6597-48d7-8db4-71d6f80c9ab8"
+    },
+    {
+      "feature_id" : "d9d53755-2d6d-47b4-8f5e-e0bd0f5167fe",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "c0007edb-eda4-4bc5-b8b0-baf89f2ef86d"
+    },
+    {
+      "feature_id" : "db8a93e3-5c9f-4d12-95f0-df664e443bc4",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "b0b85ed2-f435-49a0-9204-203fdd703460"
+    },
+    {
+      "feature_id" : "dcadf23c-b8c0-4a3e-b803-4e71826ab38f",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "6d9ff650-3bbe-4399-9148-9ad02b60454f"
+    },
+    {
+      "feature_id" : "ddd5a625-2555-467b-8e07-0709c6e0af34",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "e51fbd4a-dbcc-4760-bf05-6562065a6777"
+    },
+    {
+      "feature_id" : "de0a1b79-14d8-452e-a640-c9ae591bf339",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "b57056b3-abf0-4353-8a66-c58bc05df472"
+    },
+    {
+      "feature_id" : "dee3d304-3589-44a6-92b3-c9c8f148607c",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "f434d33d-8b7e-4709-8b0f-19c026c49f9c"
+    },
+    {
+      "feature_id" : "e0cda6e7-5e37-4608-bcff-851121e5db58",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "5e687a62-d759-4155-b415-9ef5af530995"
+    },
+    {
+      "feature_id" : "e114ec33-f779-49f2-9935-b07520eacd0e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "71719c7d-ef8f-45a0-9912-80ec5b501471"
+    },
+    {
+      "feature_id" : "e34ccc11-edf6-4294-b121-c95c63fed505",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "a18be4ee-dea5-4fcf-9f64-f9124826592e"
+    },
+    {
+      "feature_id" : "e755375b-d719-4ce8-a7fd-2514e46d7905",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "2b1fe5f9-5dd3-46b3-bd3a-90071cae2b8b"
+    },
+    {
+      "feature_id" : "ecc20289-872c-4c21-a89a-4a6547506f49",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "888f7d03-4a28-43cd-aa2f-641e9e38823b"
+    },
+    {
+      "feature_id" : "ee80292f-3a77-40a2-8ea4-f618f87dc2be",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "12fc5225-044a-4415-9245-adc80a503923"
+    },
+    {
+      "feature_id" : "f0031d34-b1b9-48e2-a276-43f7fd7ec90e",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "e337df6a-68a3-4b46-82b8-47eeff4e1cae"
+    },
+    {
+      "feature_id" : "f41270f4-8734-4dd8-9964-1c96912751a2",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "8aafe5db-af61-4117-95ac-603f42283510"
+    },
+    {
+      "feature_id" : "f4973341-f90b-432e-9dc9-7d2695578614",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "0b42228c-adb5-4d6d-a37a-70bc78ea4e6f"
+    },
+    {
+      "feature_id" : "f5078314-6815-4e0f-8a95-da6cfb708fbd",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "8d970330-3e7d-4b8f-8a6e-784d0bbdedb8"
+    },
+    {
+      "feature_id" : "f54932a7-cb1d-4669-b47c-1d430f57e022",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "12d5e61a-90ac-4d21-8e88-232f45375f7a"
+    },
+    {
+      "feature_id" : "f659bd61-e6e4-4aa1-963f-e79c37c05568",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "a3a9edea-771e-4c34-92f0-aa57115f3d33"
+    },
+    {
+      "feature_id" : "f94c3162-505d-43d6-817d-5bf88dc77ea4",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "751a73e0-86ab-4873-b743-457a4d044de4"
+    },
+    {
+      "feature_id" : "fb1f4c3b-3dc5-4f52-b608-1bdf8c996103",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "e8f171b4-2825-4d83-97b5-cb3da464d40d"
+    },
+    {
+      "feature_id" : "fbe8f49a-e30c-4910-8594-c3a01be0f4dd",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "7bd49882-df58-4f07-8ad2-9537b8caf67a"
+    },
+    {
+      "feature_id" : "ff20078b-afec-49db-8ca6-a0831d3994e7",
+      "feature_type" : "unit",
+      "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+      "node_id" : "eaf1f594-285d-4fa7-96d7-cb5333cf0055"
+    }
+  ],
+  "layout_version" : "layout-1",
+  "nodes" : [
+    {
+      "features" : [
+        {
+          "feature_id" : "5145fc34-6799-4a44-9bed-baaa777d72dc",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "02286175-fc01-498e-aaad-67f3425d49c6"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "27fe2443-1847-42b0-a6c0-3f531a6d526d",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "030d8f4b-ad40-4157-9be9-8ff8dc34c969"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "1d23334f-f486-4602-b425-4839ce5516e4",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "032c1e08-2323-4fa3-9a50-39016ea03166"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "38b03897-cd14-4e0d-8312-0928d7e50bc5",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "03623d84-2351-40b3-a271-8e3bfdffa5b1"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "6d2f31b9-cc19-4b69-b602-e6558a201c74",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "077f9b32-59c1-4bc3-ae39-872a7cdfbffe"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "11d9b983-d63f-4d7b-bbc8-cb4b6e171a8c",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "0855297f-890d-434b-883c-976b6cfbccfa"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "965034d2-726b-47f5-8c70-1f9079fafff5",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "0960e107-6167-445d-8004-7e740783cdbc"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "f4973341-f90b-432e-9dc9-7d2695578614",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "0b42228c-adb5-4d6d-a37a-70bc78ea4e6f"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "d6af5087-6bad-4a11-8674-847056718a08",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "0bafd05b-4fe2-47e7-a77e-3672c83b2eec"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "223657c2-f170-48ad-8573-b93de5fd466b",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "0e3380f2-8f64-48f8-90bc-a323d2bb53c5"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "99613bd1-75f8-4975-bb1d-969b823f9571",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "0f20b108-b400-4ac1-ba69-fa21e9368467"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "ae98c901-5281-4048-be29-4ef8d4f6120f",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "10cbdb4e-2226-4671-a1c3-a4bcac3eae32"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "69514ca7-3583-4a7a-a3ba-7bb5309ff10e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "11a928b1-72d6-4a77-b10d-65148b7c6d7f"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "f54932a7-cb1d-4669-b47c-1d430f57e022",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "12d5e61a-90ac-4d21-8e88-232f45375f7a"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "ee80292f-3a77-40a2-8ea4-f618f87dc2be",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "12fc5225-044a-4415-9245-adc80a503923"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "87bff55d-920d-4f82-bb71-0bd41ca4e2c0",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "1891c402-1f1a-432b-9565-d11ca63976bf"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "c605e194-f9ce-4638-96cd-aabbceaf3ff2",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "19182397-90fa-496e-9296-c3552a168e70"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "1d234cfd-9c88-477f-85a0-c14c6d2b0b09",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "1a1d1f67-1747-4f94-bd5d-d1500e2b029e"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "70127dda-b266-4965-8ae3-c1a7c60bd779",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "1d3d62f8-0b68-4ace-b0d7-ec533e5e3b85"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "2ce01978-01af-4228-97b0-13acbedf50a3",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "262db8b2-c80e-4956-96f4-405f7fbb83c1"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "7eca23ee-e109-4151-807e-851efb907934",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "28960aa5-d21a-4e4c-ab1b-e1131bad5361"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "e755375b-d719-4ce8-a7fd-2514e46d7905",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "2b1fe5f9-5dd3-46b3-bd3a-90071cae2b8b"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "2879843d-d532-4f16-92b5-9902987a0d66",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "2c303022-3e84-47d3-8ce0-a3cefe4a03f4"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "0eaf989f-db71-43cd-8923-ba9cb4b21d84",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "32640ae0-879a-4794-a7a9-b212d3677ebf"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "27284ada-506b-458b-9cd7-6d29abeccc15",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "32a9ded1-473c-416a-a353-4569cabafef8"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "6684558d-c8c6-4924-aaec-21c9469bf9f1",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "34668edb-b53d-4059-a5cc-02c3dea94184"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "6f544bb4-3f24-46a7-a3cd-7610a3973835",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "3887befa-ef12-4be1-9579-56dc8fcdccc5"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "978452d4-574b-47a5-a3ee-3eebc21213ef",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "38f24f4c-4727-46bc-84a9-d9aa8e2db7c9"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "68b611b1-d24b-41ae-92ca-32739d7dd218",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "3bd2c61c-a863-4951-a9d3-47e543513d21"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "b1125c0f-c8f0-4ad9-b701-275bf483efe7",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "3ea050e7-351e-4d96-82d9-8c98090adcb4"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "4476e771-91d3-4b50-8bd9-6f3fc2d5f92e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "4044f9ab-5614-48b0-b5b7-d4ae823a9198"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "21e83899-acb7-44f2-adb8-644140258e2e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "40b5f8ff-9b06-48ef-a1c7-b99857f76f4a"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "bb596aee-7581-40b1-a76f-9ccaad00b71e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "40dc09b5-9790-4f05-835e-93482b972163"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "7eb545b0-c291-4cd3-a093-b21ffb399092",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "4111ec81-f936-42dc-9d44-cde914eef219"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "8839b972-61ef-4d9e-9df3-4ac12c346464",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "42522cd8-9823-4958-a5b9-20212728e7e2"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "3ef69109-c63b-4d7a-9d63-8dc413fcbbba",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "42ec138e-dc72-400c-8020-dd174772f0d1"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "573a28af-01c2-4ada-8030-21e9d1346689",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "45a3e23f-5a90-4bee-9b28-461cefb142de"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "415465a4-3247-4734-a6cb-d7582ebb80e2",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "488ac1fa-7798-4419-a309-8a0a903207e6"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "50a830b9-b58b-4a18-bad8-dc447c8b7ad3",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "4a768748-da4f-4e61-b9dd-417c6442c02b"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "80cda0bb-3d6d-47a4-bfb6-de8c392178b6",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "4bf86aa3-1413-4dbf-b1d0-7f82474fe607"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "d1ce5a8f-bfac-4088-8503-6c3e069263a1",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "4db24aa8-6629-41db-bc8b-4dde7eabd5ea"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "1fd4d5e6-232d-43e2-bf10-bd87fb186e62",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "57011482-4a0f-40a7-93ba-f9ffbfbdf05e"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "3abe61d7-972e-4a44-8a2a-e56055e3696b",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "597c7a40-35ec-440d-a1c6-69315bd0b1bf"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "042d8a90-a4cd-4a6f-a79b-753e517011b7",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "59e94de3-5937-4435-b2bb-b19c2c6d2ec4"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "a0cd9e94-76cb-49d2-a898-7af56d68a6ff",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "5a83b271-614c-4a0e-a1de-2965e1209d7f"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "4ba42853-190f-4063-8319-c804ab00ee33",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "5b3daea9-ee98-4096-bf84-5920e6946b75"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "31c47358-645c-4eb2-80c3-7efb373a130d",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "5de59482-9229-4aca-afbe-7fc34d964ac9"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "e0cda6e7-5e37-4608-bcff-851121e5db58",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "5e687a62-d759-4155-b415-9ef5af530995"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "84eda010-34e1-42cf-b6d0-2a1445d142e7",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "60edc830-b434-423b-b505-fb6e373a952c"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "89be8d6a-e510-47c7-ba6f-124a987d5dc3",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "62f97a7f-8c08-47b1-868d-639b1115a729"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "1d8b81ae-d501-42bd-9492-cffe9bb98227",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "637b8f3d-dbd5-49ca-b12e-60e2253aef6c"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "d11fad01-f51e-4340-a298-bc5f17284668",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "6741b82a-639c-46ca-9e78-8cc4960b4a2b"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "dcadf23c-b8c0-4a3e-b803-4e71826ab38f",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "6d9ff650-3bbe-4399-9148-9ad02b60454f"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "8440a083-80e9-4951-a733-b1409271778e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "6e375820-ff90-4f33-be4d-30f65e46f76f"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "6834e529-bc1c-47f1-afa3-bef2f3a6b040",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "702635d4-38fc-4db9-85f2-ac7f907c94c2"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "e114ec33-f779-49f2-9935-b07520eacd0e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "71719c7d-ef8f-45a0-9912-80ec5b501471"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "98963a9a-7bb1-4769-81ed-664919125e44",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "720b3718-0592-4757-9dc5-1113777a05de"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "394c8580-b5a2-44ee-b417-b7ee38e38187",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "72dcd5b9-f919-4cf9-bf1a-92f4a98fc594"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "a190ce1c-d1b3-4bb9-b847-a037700d1abc",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "74ef2c74-e6db-4b83-94eb-c9e14e660ed6"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "f94c3162-505d-43d6-817d-5bf88dc77ea4",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "751a73e0-86ab-4873-b743-457a4d044de4"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "9d24ba52-760b-44c9-9a56-73b69ce54a80",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "76845b9f-5a3a-425c-810b-1d2af47d0a61"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "56cdddd8-2076-4370-9334-365c4dab177b",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "793be2d8-1779-4d8f-97ba-d76449996110"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "6454d173-ad22-4f0d-ac4b-b6e49d77de8c",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "79476e17-8b51-4abf-ae03-f6a5f57423ea"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "1974867a-00a4-4f4c-8905-019c17c579ed",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "7af09a10-04e8-4bab-aaf9-1ef2ef2b7ea5"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "489ec5bc-674e-4247-8c25-f712aea8f2eb",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "7b02d74a-7d2a-41a2-9579-dc3af76c7431"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "fbe8f49a-e30c-4910-8594-c3a01be0f4dd",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "7bd49882-df58-4f07-8ad2-9537b8caf67a"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "2404bb29-6932-4688-a8a1-f8dc1c183109",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "7f97ecb7-8890-4156-b9d7-01f659da7073"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "4ee36960-c367-4f7d-aef4-031bd3a4d99d",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "7fec3166-c24d-4c8d-a919-c6fbb4f7d8b7"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "d95bb196-78c9-4f01-a006-13fda52a837e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "7ff5a541-6597-48d7-8db4-71d6f80c9ab8"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "af48f9a7-bd5a-452e-95d6-b19cb80c2a8d",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "82eafc69-d3a0-4960-b0fc-712e66e7fb59"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "ecc20289-872c-4c21-a89a-4a6547506f49",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "888f7d03-4a28-43cd-aa2f-641e9e38823b"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "a874f181-524d-4681-84f7-db4e365aa007",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "88e275bb-8a6d-47f5-b9a6-d48cdfdc373c"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "f41270f4-8734-4dd8-9964-1c96912751a2",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "8aafe5db-af61-4117-95ac-603f42283510"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "83732f9f-9189-4931-a8dc-cbefb8e23823",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "8ba51fa0-57e2-4816-af61-a0ba62ea8467"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "611f7f82-6cbf-476d-8a68-32aa8ad30ac7",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "8ba71040-6454-4414-8fcf-c10ea6191304"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "f5078314-6815-4e0f-8a95-da6cfb708fbd",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "8d970330-3e7d-4b8f-8a6e-784d0bbdedb8"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "d54b739a-eb26-41d7-a44c-deeb1976744f",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "8ed564fb-a299-40b4-8fda-0b931adc1d58"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "8a2b361d-a6d3-4963-abf2-51e72e6855f7",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "9286acde-73b0-4270-9866-a42a0d6a63e9"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "774ea608-f04b-40d1-9aa3-c94a81ed0ec9",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "9bcea75e-e57b-4b13-b074-cb9ca599baa4"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "a65978df-2d55-4ef7-87ea-362fd71b4f37",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "9eea916f-1c85-43ff-8fba-65239afed148"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "3673e5e4-c40a-48b2-a173-00c60ae1b32c",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "9eee5015-a66b-4e1f-a99f-70be0ef1e03f"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "787b497d-0813-47e2-b731-7b820b8af4b5",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "a0bd65ef-f95a-41ca-9c68-620d36df9c53"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "cd0dd107-8fc1-4401-b110-3330269a1711",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "a10c23ff-abf4-46fe-91a3-6bd7eb2b02b3"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "60f68d31-cc9d-4765-ac9b-26d39a9e7c5d",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "a144a460-3028-42e4-9026-d7809650c5d8"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "e34ccc11-edf6-4294-b121-c95c63fed505",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "a18be4ee-dea5-4fcf-9f64-f9124826592e"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "f659bd61-e6e4-4aa1-963f-e79c37c05568",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "a3a9edea-771e-4c34-92f0-aa57115f3d33"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "27c9965d-d65a-4a4b-96c5-2fdf53470e57",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "a46190cb-9ee2-43c1-9748-4cbc31efa87c"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "c9ea752d-0f2a-4a3f-873f-2fdc4e159729",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "a5c13ba4-d947-4712-8510-023b3c86fe79"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "51da26e2-f467-40c5-8142-bdf9d32f8fc9",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "a845b81f-6a18-41d0-9028-6b44320d66de"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "22dcfa4f-9b09-4e9d-8feb-ba5351c8525f",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "adaf3cb9-69c0-4f7f-8c99-c9302e2d6308"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "4d8a8750-217b-4a92-b2ac-5c263615237f",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "ae5df173-874f-4fd2-9e3c-5e829c0dc389"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "77b6b8e8-72d2-4147-b477-31eeb284c523",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "b07f82a3-781f-443a-b8c7-4704fe0ea04e"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "db8a93e3-5c9f-4d12-95f0-df664e443bc4",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "b0b85ed2-f435-49a0-9204-203fdd703460"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "40e28b11-4526-4c6c-bad6-9799233c6d4d",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "b21b1f79-d3a2-4d39-8744-b97109b101b9"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "de0a1b79-14d8-452e-a640-c9ae591bf339",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "b57056b3-abf0-4353-8a66-c58bc05df472"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "7d7f5d36-9bb1-431e-b696-7db8caec5348",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "b5f4da93-0023-452d-afab-fc4c8f8b51a3"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "5e77a7e5-dae7-4857-93d6-aa2f84efa047",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "b5f8600b-30a7-4d16-bbc4-16db420f3b57"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "89f3eadc-026d-4fd0-b499-174eabcf15bd",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "b8979544-9df6-417f-970b-624480ec9e4b"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "6dd9d1b0-1b73-4dc6-bf2c-118f176e1e5e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "b92dbf45-0569-4a4c-9ba6-e8504fd4f80e"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "24b07581-e75e-4f40-a757-c943b01f65ea",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "bd19fb34-f607-4d93-b079-4fc4456740c2"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "0bce2e0b-f3fb-40e8-93e4-434143d821f1",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "be77bcea-1f43-4a9a-8d33-a9e72f137018"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "d9d53755-2d6d-47b4-8f5e-e0bd0f5167fe",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "c0007edb-eda4-4bc5-b8b0-baf89f2ef86d"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "660b165f-d5ad-47c6-bfa2-129358772c10",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "c1764fa8-e504-4342-ba4c-426db9721e15"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "0f6eb1a0-b29f-4530-890f-5f4d91b124e1",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "c25f7cf1-01a4-4f40-98a3-8c645b600cfa"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "88738d83-25b1-4e58-83cf-cefa1c064ce9",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "c5926df4-3a78-4211-a516-5f82b51cd7fe"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "30209a6d-6dd2-4e6e-ac67-67d50358762d",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "c6a21706-c75e-467b-9f1b-dd0a7dd63e0d"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "741e9ec5-2b6a-478e-922a-84bd138048cb",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "c73b4586-d011-452b-83f3-2364085e658a"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "a6f550ef-f4e7-49a8-ba1b-4137aca4d464",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "c8e417f1-8ab2-47a3-9348-bbaa31b61779"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "72f793ed-7772-4aac-8444-b098ff1981ab",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "ca2dda56-e8f6-426f-816c-51915b4bcf56"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "90af7757-3662-4246-ab60-ee11597e2cc8",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "cc636075-a579-4cd8-ab51-b0180edb619b"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "9fff74da-d85a-4bed-9b78-22c0b6126319",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "cd68000c-45a9-4568-b48a-19eb86dd608d"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "cde1dd4e-3e59-41b5-945c-967342516b8f",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "d48cd18d-9c3a-4b31-8481-42b84e8c70b4"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "690e0e2b-63e6-402e-a3f4-b43477dcb698",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "dabf80b8-ab70-4565-b7c0-b5a98db0e20f"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "569f65fa-59bd-46a1-b2f2-6000ea172952",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "de6f6144-9cf9-44a8-ba98-f12ea7386512"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "a9f5e526-f411-472f-a5fa-5a63da5d1f6e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "e1ec7b17-4be3-48a7-96e5-c2f4cd0ad5bf"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "c62f9119-b34d-43c6-a251-383b73225188",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "e2ea35d9-5481-42ec-8f3a-6175c6e6a4db"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "f0031d34-b1b9-48e2-a276-43f7fd7ec90e",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "e337df6a-68a3-4b46-82b8-47eeff4e1cae"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "8f69eac9-6c01-459c-9f62-d8c763f1d284",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "e4e07c10-de10-4c8b-9630-fa70ae94f6af"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "ddd5a625-2555-467b-8e07-0709c6e0af34",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "e51fbd4a-dbcc-4760-bf05-6562065a6777"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "b608b66b-599b-4365-8cc7-2b9669fe7387",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "e7d792a9-1fa5-49c4-bc43-6d44106c6a9f"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "81afec94-0bfb-4765-a41e-4f474a34a973",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "e8ab3469-fe97-49a4-8bfb-b75bdbc0ec48"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "fb1f4c3b-3dc5-4f52-b608-1bdf8c996103",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "e8f171b4-2825-4d83-97b5-cb3da464d40d"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "ff20078b-afec-49db-8ca6-a0831d3994e7",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "eaf1f594-285d-4fa7-96d7-cb5333cf0055"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "66c8a075-d619-42af-bfac-82a8bb61b0f7",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "eb21aef6-01a7-4dd9-b711-59ee83ebf6b2"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "bfa003ff-1129-47e6-8078-d39b10f4101c",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "eb6ceb70-9413-48bb-8620-9d5b0bc78eb2"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "8c0581f1-e07e-4137-8f88-aa37e3c55fbe",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "ebb05d45-1ba4-4501-8f73-a5eeef7e60e9"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "045a128e-0eaa-4f28-924f-20972342b4a1",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "f018a032-d89e-4b2c-9ff5-1dda8bc1de7e"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "37bc03a2-dc03-4583-b190-03b2c91d696b",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "f0e7f9cf-71d4-4c69-979b-82306decc274"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "a68a76c5-6637-401c-ad39-2a92fbad0690",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "f1dd66b8-8704-4d44-8f31-5e38b2b38c3a"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "4bb981fb-3c7e-4571-a22b-a600c4b88029",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "f2ac4c60-f428-4fbc-a66a-b2584281ffa8"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "3968ac55-86d8-44bc-9f5f-dd9bea03db1c",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "f381886a-c2ee-43a9-88f9-e891ee4a9d2d"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "dee3d304-3589-44a6-92b3-c9c8f148607c",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "f434d33d-8b7e-4709-8b0f-19c026c49f9c"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "491bc382-8f3e-436c-9e8a-c9498cb6b486",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "f623447f-d7f2-49a3-899c-ab285834d394"
+    },
+    {
+      "features" : [
+        {
+          "feature_id" : "093763b0-e995-4de7-a6e1-2629c201cfda",
+          "feature_type" : "unit",
+          "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a"
+        }
+      ],
+      "node_id" : "facd8a1c-e1b5-4a35-96ed-a3a04e0c68d1"
+    }
+  ],
+  "schema_version" : 1
+}
