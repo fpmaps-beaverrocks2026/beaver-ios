@@ -351,4 +351,76 @@ struct ReviewListFeatureTests {
         await store.send(.reportRequested(id, .spam))
         await store.receive(\.reportFinished)
     }
+
+    @Test(arguments: [true, false])
+    func 신고한_평론만_두_목록에서_즉시_숨기고_새_상태에서도_숨김을_유지한다(mailOpened: Bool) async throws {
+        let suiteName = "ReviewListFeatureTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let game = try #require(Catalog.bundled.games.booth(3))
+        let authorID = mailOpened ? "author" : nil
+        let reported = published("reported", score: 80, seconds: 100, authorID: authorID)
+        let remaining = published("remaining", score: 100, seconds: 50, authorID: authorID)
+        let draft = ReviewReportDraft(reviewID: reported.id, gameNo: game.no, reason: .spam)
+        let mail = AsyncStream<Void>.makeStream()
+        defer { mail.continuation.finish() }
+
+        try await withDependencies {
+            $0.defaultAppStorage = defaults
+        } operation: {
+            var booth = ReviewListFeature.State(game: game)
+            booth.reviews = [reported, remaining]
+            var feed = ReviewTabFeature.State()
+            feed.reviewList.reviews = [reported, remaining]
+
+            let store = TestStore(initialState: booth) {
+                ReviewListFeature()
+            } withDependencies: {
+                $0.reviewClient.report = { sent in
+                    #expect(sent == draft)
+                    for await _ in mail.stream {}
+                    if !mailOpened { throw URLError(.unsupportedURL) }
+                }
+            }
+
+            #expect(store.state.visibleReviews == [reported, remaining])
+            #expect(feed.sortedReviews == [reported, remaining])
+            await store.send(.reportRequested(reported.id, .spam)) {
+                $0.$reportedReviewIDs.withLock { $0 = [reported.id] }
+                $0.isReporting = true
+            }
+            #expect(store.state.visibleReviews == [remaining])
+            #expect(feed.sortedReviews == [remaining])
+            #expect(feed.latestReview == remaining)
+
+            let saved = try #require(defaults.data(forKey: "reported-review-ids"))
+            #expect(try JSONDecoder().decode(Set<String>.self, from: saved) == [reported.id])
+
+            mail.continuation.finish()
+            await store.receive(\.reportFinished) {
+                $0.isReporting = false
+                $0.notice = AlertState {
+                    TextState("신고한 평론을 숨겼어요")
+                } actions: {
+                    ButtonState(action: .copyReport(draft)) { TextState("신고 내용 복사") }
+                    ButtonState(role: .cancel) { TextState("확인") }
+                } message: {
+                    TextState(mailOpened
+                        ? "메일 앱에서 신고를 보내 주시면 운영팀이 확인합니다."
+                        : "메일 앱을 열지 못했어요. 신고 내용을 복사해 사용하는 메일 서비스로 보내 주세요.")
+                }
+            }
+            #expect(store.state.visibleReviews == [remaining])
+            #expect(feed.sortedReviews == [remaining])
+        }
+
+        withDependencies {
+            $0.defaultAppStorage = defaults
+        } operation: {
+            var restarted = ReviewTabFeature.State()
+            restarted.reviewList.reviews = [reported, remaining]
+            #expect(restarted.sortedReviews == [remaining])
+        }
+    }
 }

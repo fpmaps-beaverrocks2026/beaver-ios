@@ -77,6 +77,12 @@ extension SharedKey where Self == FileStorageKey<IdentifiedArrayOf<BlockedReview
     }
 }
 
+extension SharedKey where Self == AppStorageKey<Set<String>>.Default {
+    nonisolated static var reportedReviewIDs: Self {
+        Self[.appStorage("reported-review-ids"), default: []]
+    }
+}
+
 extension SharedKey where Self == AppStorageKey<Int>.Default {
     nonisolated static var reviewFeedRevision: Self {
         Self[.appStorage("review-feed-revision"), default: 0]
