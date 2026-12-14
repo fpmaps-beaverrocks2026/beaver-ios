@@ -51,7 +51,7 @@ struct GameDetailFeatureTests {
         let review = Review(gameNo: game.no, score: 100, text: "재밌었어요.", tags: [], date: .now)
         editor.savedReview = SavedReview(
             review: review,
-            receipt: ReviewSaveReceipt(projectID: "demo-test", documentPath: "reviews/test")
+            receipt: ReviewSaveReceipt(projectID: "demo-test", reviewID: "test")
         )
         state.reviewEditor = editor
         let store = TestStore(initialState: state) {
