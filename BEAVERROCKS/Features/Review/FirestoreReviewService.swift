@@ -192,6 +192,11 @@ final class FirestoreReviewService {
         }
     }
 
+    func fetchCount() -> Int? {
+        // boothReviews의 list 규칙은 limit <= 20을 요구해 전체 count()를 허용하지 않는다.
+        nil
+    }
+
     func fetchPage(gameNo: Int?, cursor: ReviewCursor?) async throws -> ReviewPage {
         let app = try firebaseApp()
         let firestore = Firestore.firestore(app: app)

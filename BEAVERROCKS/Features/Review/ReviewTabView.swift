@@ -5,6 +5,7 @@ import SwiftUI
 struct ReviewTabView: View {
     let onScan: () -> Void
     @State private var store: StoreOf<ReviewTabFeature>
+    @State private var isVisible = false
     @Environment(\.scenePhase) private var scenePhase
 
     init(onScan: @escaping () -> Void, onShowBooth: @escaping @MainActor @Sendable (CatalogGame) -> Void) {
@@ -49,11 +50,13 @@ struct ReviewTabView: View {
             ReviewEditorView(store: editorStore)
         }
         .onAppear {
-            if !list.isLoading { list.send(.refresh) }
+            isVisible = true
+            list.send(.refreshFeedIfNeeded)
         }
-        .onChange(of: list.revision) { _, _ in list.send(.refresh) }
+        .onDisappear { isVisible = false }
+        .onChange(of: list.revision) { _, _ in list.send(.refreshFeedIfNeeded) }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { list.send(.refresh) }
+            if isVisible, phase == .active { list.send(.refreshFeedIfNeeded) }
         }
     }
 
@@ -110,7 +113,7 @@ struct ReviewTabView: View {
         return VStack(alignment: .leading, spacing: BeaverUI.Spacing._24) {
             if list.didLoad {
                 VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
-                    sectionTitle("전체 평론 \(reviews.count)개")
+                    sectionTitle("전체 평론 \(list.displayedCount)개")
                     SegmentedToggle(options: ReviewTabFeature.Sort.allCases, title: \.title,
                                     selection: $store.sort, appearance: .system)
                         .accessibilityLabel("평론 정렬")

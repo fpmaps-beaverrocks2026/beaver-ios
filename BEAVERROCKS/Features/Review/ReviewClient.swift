@@ -65,24 +65,27 @@ nonisolated enum ReviewAccountDeletionError: Error, Equatable {
 
 @DependencyClient
 nonisolated struct ReviewClient: Sendable {
+    // Spark 요금제의 일일 읽기 한도를 고려해 최신 평론만 읽는다.
+    private static let feedLimit = 60
+
     var publish: @Sendable (Review) async throws -> SavedReview
     var fetchPage: @Sendable (_ gameNo: Int?, _ cursor: ReviewCursor?) async throws -> ReviewPage
+    var fetchCount: @Sendable () async throws -> Int?
     var report: @Sendable (ReviewReportDraft) async throws -> Void
     var copyReport: @Sendable (ReviewReportDraft) async -> Void
     var deleteReview: @Sendable (Review) async throws -> Void
     var hasAnonymousAccount: @Sendable () async -> Bool = { false }
     var deleteAnonymousAccount: @Sendable () async throws -> Void
 
-    /// 문서 조회 한도를 지키면서 전체 목록을 읽는다.
     func fetchFeed() async throws -> [PublishedReview] {
         var reviews: [PublishedReview] = []
         var cursor: ReviewCursor?
         repeat {
             try Task.checkCancellation()
             let page = try await fetchPage(nil, cursor)
-            reviews.append(contentsOf: page.reviews)
+            reviews.append(contentsOf: page.reviews.prefix(Self.feedLimit - reviews.count))
             cursor = page.nextCursor
-        } while cursor != nil
+        } while reviews.count < Self.feedLimit && cursor != nil
         return reviews
     }
 }
@@ -91,6 +94,7 @@ extension ReviewClient: DependencyKey {
     static let liveValue = Self(
         publish: { try await FirestoreReviewService.shared.publish($0) },
         fetchPage: { try await FirestoreReviewService.shared.fetchPage(gameNo: $0, cursor: $1) },
+        fetchCount: { await FirestoreReviewService.shared.fetchCount() },
         report: { try await FirestoreReviewService.shared.report($0) },
         copyReport: { await FirestoreReviewService.shared.copyReport($0) },
         deleteReview: { try await FirestoreReviewService.shared.deleteReview($0) },
@@ -98,7 +102,11 @@ extension ReviewClient: DependencyKey {
         deleteAnonymousAccount: { try await FirestoreReviewService.shared.deleteAnonymousAccount() }
     )
 
-    static let testValue = Self()
+    static let testValue: Self = {
+        var client = Self()
+        client.fetchCount = { nil }
+        return client
+    }()
     static let previewValue = Self(
         publish: { review in
             SavedReview(
@@ -107,6 +115,7 @@ extension ReviewClient: DependencyKey {
             )
         },
         fetchPage: { _, _ in ReviewPage(reviews: [], nextCursor: nil) },
+        fetchCount: { nil },
         report: { _ in },
         copyReport: { _ in },
         deleteReview: { _ in },

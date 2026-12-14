@@ -3,6 +3,13 @@ import Foundation
 
 @Reducer
 struct ReviewListFeature {
+    private static let feedRefreshInterval: TimeInterval = 60
+
+    struct FeedRequest: Equatable {
+        let startedAt: Date
+        let revision: Int
+    }
+
     @ObservableState
     struct State: Equatable {
         var game: CatalogGame?
@@ -12,6 +19,8 @@ struct ReviewListFeature {
         var didLoad = false
         var loadFailed = false
         var lastUpdated: Date?
+        var lastFeedRequest: FeedRequest?
+        var totalCount: Int?
         var isReporting = false
         var isDeletingReview = false
         @Shared(.reviews) var localReviews
@@ -31,13 +40,17 @@ struct ReviewListFeature {
                 return blockedAuthors[id: authorID] == nil
             }
         }
+
+        // 서버 집계에는 차단한 작성자도 포함된다. 집계가 없으면 보이는 평론만 센다.
+        var displayedCount: Int { totalCount ?? visibleReviews.count }
     }
 
     enum Action {
         case refresh
+        case refreshFeedIfNeeded
         case loadMore
         case pageLoaded(ReviewPage, append: Bool)
-        case feedLoaded([PublishedReview], at: Date)
+        case feedLoaded([PublishedReview], totalCount: Int?, at: Date)
         case loadFailed
         case reportRequested(String, ReviewReportReason)
         case reportFinished(ReviewReportDraft, mailOpened: Bool)
@@ -65,6 +78,15 @@ struct ReviewListFeature {
             case .refresh:
                 return load(&state, after: nil)
 
+            case .refreshFeedIfNeeded:
+                guard state.game == nil else { return .none }
+                if let request = state.lastFeedRequest, request.revision == state.revision {
+                    let lastRead = max(request.startedAt, state.lastUpdated ?? request.startedAt)
+                    guard !state.isLoading,
+                          date.now.timeIntervalSince(lastRead) >= Self.feedRefreshInterval else { return .none }
+                }
+                return load(&state, after: nil)
+
             case .loadMore:
                 guard !state.isLoading, let cursor = state.nextCursor else { return .none }
                 return load(&state, after: cursor)
@@ -79,11 +101,12 @@ struct ReviewListFeature {
                 }
                 return .none
 
-            case let .feedLoaded(reviews, updatedAt):
+            case let .feedLoaded(reviews, totalCount, updatedAt):
                 state.isLoading = false
                 state.didLoad = true
                 state.nextCursor = nil
                 state.lastUpdated = updatedAt
+                state.totalCount = totalCount
                 state.reviews.removeAll()
                 for review in reviews {
                     state.reviews.updateOrAppend(review)
@@ -212,6 +235,9 @@ struct ReviewListFeature {
         state.isLoading = true
         state.loadFailed = false
         let gameNo = state.game?.no
+        if gameNo == nil {
+            state.lastFeedRequest = FeedRequest(startedAt: date.now, revision: state.revision)
+        }
         return .run { send in
             do {
                 if let gameNo {
@@ -219,7 +245,9 @@ struct ReviewListFeature {
                     await send(.pageLoaded(page, append: cursor != nil))
                 } else {
                     let reviews = try await reviewClient.fetchFeed()
-                    await send(.feedLoaded(reviews, at: date.now))
+                    try Task.checkCancellation()
+                    let totalCount = try? await reviewClient.fetchCount()
+                    await send(.feedLoaded(reviews, totalCount: totalCount, at: date.now))
                 }
             } catch {
                 if !Task.isCancelled { await send(.loadFailed) }
