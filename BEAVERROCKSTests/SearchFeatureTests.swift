@@ -35,12 +35,13 @@ struct SearchFeatureTests {
     }
 
     @Test func 최근_검색어를_누르면_그_검색어로_찾고_맨_앞으로_올리며_X로_지운다() async {
-        var state = SearchFeature.State()
+        let state = SearchFeature.State()
         state.$recentSearches.withLock { $0 = ["퍼즐", "호러"] }
         let store = TestStore(initialState: state) { SearchFeature() }
 
         await store.send(.recentTapped("호러")) {
             $0.query = "호러"
+            $0.querySource = .retainedText
             $0.submittedQuery = "호러"
             $0.isFocused = false
             $0.$recentSearches.withLock { $0 = ["호러", "퍼즐"] }
@@ -72,6 +73,7 @@ struct SearchFeatureTests {
         let store = TestStore(initialState: SearchFeature.State()) { SearchFeature() }
         await store.send(.recentTapped("어드벤처")) {
             $0.query = "어드벤처"
+            $0.querySource = .retainedText
             $0.submittedQuery = "어드벤처"
             $0.isFocused = false
             $0.$recentSearches.withLock { $0 = ["어드벤처"] }
@@ -92,6 +94,26 @@ struct SearchFeatureTests {
         #expect(store.state.results.map(\.no) == store.state.results.map(\.no).sorted())
     }
 
+    @Test func 입력을_확정한_검색만_로그를_남기고_결과가_없으면_추가_이벤트를_기록한다() async {
+        let recorder = AnalyticsRecorder()
+        let term = "일치하는부스가없는테스트문자열"
+        let store = TestStore(initialState: SearchFeature.State()) { SearchFeature() } withDependencies: {
+            $0.analytics = recorder.client
+        }
+        await store.send(.binding(.set(\.query, term))) { $0.query = term }
+        #expect(recorder.events.isEmpty)
+
+        await store.send(.submitted) {
+            $0.submittedQuery = term
+            $0.isFocused = false
+            $0.$recentSearches.withLock { $0 = [term] }
+        }
+        #expect(recorder.events == [
+            .search(term: term, method: .text, resultCount: 0),
+            .searchNoResult(term: term, method: .text),
+        ])
+    }
+
     @Test func 빈_검색어로는_검색하지_않는다() async {
         var state = SearchFeature.State()
         state.query = "   "
@@ -109,6 +131,7 @@ struct SearchFeatureTests {
         voice.continuation.yield(partial)
         await store.receive(\.voiceTranscript) {
             $0.query = partial.text
+            $0.querySource = .voice
             $0.voiceInput?.transcript = partial.text
         }
         #expect(store.state.phase == .suggestions)
@@ -160,6 +183,7 @@ struct SearchFeatureTests {
         voice.continuation.yield(SpeechTranscript(text: "퍼즐", isFinal: false))
         await store.receive(\.voiceTranscript) {
             $0.query = "퍼즐"
+            $0.querySource = .voice
             $0.voiceInput?.transcript = "퍼즐"
         }
         await store.send(.microphoneTapped) { $0.voiceInput = nil }
@@ -188,6 +212,7 @@ struct SearchFeatureTests {
         voice.continuation.yield(SpeechTranscript(text: "퍼즐", isFinal: false))
         await store.receive(\.search.voiceTranscript) {
             $0.search?.query = "퍼즐"
+            $0.search?.querySource = .voice
             $0.search?.voiceInput?.transcript = "퍼즐"
         }
         let recent = store.state.search?.$recentSearches
@@ -206,6 +231,7 @@ struct SearchFeatureTests {
         voice.continuation.yield(SpeechTranscript(text: "퍼", isFinal: false))
         await store.receive(\.voiceTranscript) {
             $0.query = "퍼"
+            $0.querySource = .voice
             $0.voiceInput?.transcript = "퍼"
         }
         await voice.clock.advance(by: .seconds(1))

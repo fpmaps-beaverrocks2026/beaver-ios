@@ -51,8 +51,16 @@ struct ReviewTabFeature {
 
     let onShowBooth: @MainActor @Sendable (CatalogGame) -> Void
 
+    @Dependency(\.analytics) private var analytics
+
     var body: some Reducer<State, Action> {
         BindingReducer()
+            .onChange(of: \.sort) { _, sort in
+                Reduce { _, _ in
+                    analytics.log(.reviewFeedSort(sort == .latest ? .latest : .highestRated))
+                    return .none
+                }
+            }
         Scope(state: \.reviewList, action: \.reviewList) {
             ReviewListFeature()
         }
@@ -60,13 +68,17 @@ struct ReviewTabFeature {
             switch action {
             case let .boothTapped(game):
                 state.boothDetail = GameDetailFeature.State(game: game)
+                analytics.log(.boothView(game, source: .reviewFeed))
                 return .none
             case let .boothDetail(.presented(.delegate(.showOnMapRequested(game)))):
                 state.boothDetail = nil
                 return .run { _ in await onShowBooth(game) }
             case let .writeReviewTapped(game):
                 guard !state.reviewList.isDeletingReview else { return .none }
-                state.editor = ReviewEditorFeature.State(game: game, existingReview: state.ownReview(for: game))
+                let editor = ReviewEditorFeature.State(game: game, existingReview: state.ownReview(for: game))
+                state.editor = editor
+                analytics.log(.reviewEditorOpen(boothCode: game.displayBooth,
+                                                mode: .init(isEditing: editor.isEditing), source: .reviewFeed))
                 return .none
             case .editor(.presented(.delegate(.continueExploring))),
                  .editor(.presented(.delegate(.browseReviews))):

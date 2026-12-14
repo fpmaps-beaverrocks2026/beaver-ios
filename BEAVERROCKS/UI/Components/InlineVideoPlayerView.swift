@@ -5,6 +5,13 @@ import WebKit
 struct InlineVideoPlayerView: UIViewRepresentable {
     /// 퍼가기(embed) 주소.
     let url: URL
+    let onPlaybackStarted: () -> Void
+
+    final class Coordinator {
+        var playbackObservation: Task<Void, Never>?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -16,6 +23,18 @@ struct InlineVideoPlayerView: UIViewRepresentable {
         webView.backgroundColor = .black
         webView.scrollView.isScrollEnabled = false
         webView.load(Self.request(for: url))
+        let onPlaybackStarted = onPlaybackStarted
+        context.coordinator.playbackObservation = Task { [weak webView] in
+            while let webView, !Task.isCancelled {
+                let state = await webView.requestMediaPlaybackState()
+                guard !Task.isCancelled else { return }
+                if state == .playing {
+                    onPlaybackStarted()
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
         return webView
     }
 
@@ -30,7 +49,8 @@ struct InlineVideoPlayerView: UIViewRepresentable {
         return request
     }
 
-    static func dismantleUIView(_ webView: WKWebView, coordinator: ()) {
+    static func dismantleUIView(_ webView: WKWebView, coordinator: Coordinator) {
+        coordinator.playbackObservation?.cancel()
         // 화면을 떠나면 소리가 남지 않게 멈춘다.
         webView.loadHTMLString("", baseURL: nil)
     }

@@ -130,8 +130,34 @@ struct MapHomeFeature {
         case route(PresentationAction<RouteFeature.Action>)
     }
 
+    @Dependency(\.analytics) private var analytics
+
     var body: some Reducer<State, Action> {
         BindingReducer()
+            .onChange(of: \.sheetTab) { _, tab in
+                Reduce { _, _ in
+                    analytics.log(.mapFilterSelect(.category, value: tab == .booths ? "booths" : "facilities"))
+                    return .none
+                }
+            }
+            .onChange(of: \.boothFilter) { _, filter in
+                Reduce { _, _ in
+                    analytics.log(.mapFilterSelect(.genre, value: filter == .all ? "all" : filter.title))
+                    return .none
+                }
+            }
+            .onChange(of: \.facilityFilter) { _, filter in
+                Reduce { _, _ in
+                    let value = switch filter {
+                    case .all: "all"
+                    case .toilet: "toilet"
+                    case .infoDesk: "info_desk"
+                    case .rewardZone: "reward_zone"
+                    }
+                    analytics.log(.mapFilterSelect(.facility, value: value))
+                    return .none
+                }
+            }
         Reduce { state, action in
             switch action {
             case .binding:
@@ -154,7 +180,7 @@ struct MapHomeFeature {
 
             // 검색 화면은 남겨 두고 그 위에 상세를 연다. 상세에서 돌아오면 결과가 그대로 있다.
             case let .search(.presented(.delegate(.openBooth(game)))):
-                state.detail = GameDetailFeature.State(game: game)
+                openBooth(game, source: .search, in: &state)
                 return .none
 
             case .search:
@@ -170,11 +196,11 @@ struct MapHomeFeature {
 
             case .focusCardTapped:
                 guard let game = state.focusedGame else { return .none }
-                state.detail = GameDetailFeature.State(game: game)
+                openBooth(game, source: .map, in: &state)
                 return .none
 
             case let .boothCardTapped(game):
-                state.detail = GameDetailFeature.State(game: game)
+                openBooth(game, source: state.selectedMapBooth == nil ? .list : .map, in: &state)
                 return .none
 
             case let .mapBoothTapped(code):
@@ -220,9 +246,12 @@ struct MapHomeFeature {
             case let .route(.presented(.delegate(.arrived(game)))):
                 state.route = nil
                 focus(game, in: &state)
-                var detail = GameDetailFeature.State(game: game)
-                detail.selectedTab = .myReview
-                state.detail = detail
+                openBooth(game, source: .route, in: &state)
+                state.detail?.selectedTab = .myReview
+                return .none
+
+            case .route(.dismiss):
+                if let event = state.route?.endEvent(.closed) { analytics.log(event) }
                 return .none
 
             case .route:
@@ -241,6 +270,11 @@ struct MapHomeFeature {
         .ifLet(\.$route, action: \.route) {
             RouteFeature()
         }
+    }
+
+    private func openBooth(_ game: CatalogGame, source: AnalyticsEvent.BoothSource, in state: inout State) {
+        state.detail = GameDetailFeature.State(game: game)
+        analytics.log(.boothView(game, source: source))
     }
 
     /// 검색 화면을 닫고 해당 부스를 지도에서 강조하고 카메라 이동을 요청한다.

@@ -12,6 +12,7 @@ struct ScanView: View {
     var body: some View {
         NavigationStack {
             content
+                .analyticsScreen(.scan)
                 .toolbar(.hidden, for: .navigationBar)
                 .toolbar(.hidden, for: .tabBar)
                 .navigationDestination(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in

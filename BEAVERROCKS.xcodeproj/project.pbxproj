@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		31A93ADC6A712C6A3D1666EC /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = C8BD57C142BC2FBAB1F7296C /* FirebaseAuth */; };
+		7CE0BEA64891402F9C09BC01 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7CE0BEA64891402F9C09BC02 /* FirebaseAnalyticsCore */; };
 		A10000000000000000000012 /* IndoorMapComponents in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000011 /* IndoorMapComponents */; };
 		A10000000000000000000014 /* BeaverDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000013 /* BeaverDesignSystem */; };
 		A10000000000000000000016 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000015 /* ComposableArchitecture */; };
@@ -50,6 +51,7 @@
 				A10000000000000000000012 /* IndoorMapComponents in Frameworks */,
 				A10000000000000000000014 /* BeaverDesignSystem in Frameworks */,
 				A10000000000000000000016 /* ComposableArchitecture in Frameworks */,
+				7CE0BEA64891402F9C09BC01 /* FirebaseAnalyticsCore in Frameworks */,
 				31A93ADC6A712C6A3D1666EC /* FirebaseAuth in Frameworks */,
 				B93171EFE4D53BAF0BD6B3B5 /* FirebaseFirestore in Frameworks */,
 			);
@@ -106,6 +108,7 @@
 				A10000000000000000000011 /* IndoorMapComponents */,
 				A10000000000000000000013 /* BeaverDesignSystem */,
 				A10000000000000000000015 /* ComposableArchitecture */,
+				7CE0BEA64891402F9C09BC02 /* FirebaseAnalyticsCore */,
 				C8BD57C142BC2FBAB1F7296C /* FirebaseAuth */,
 				E42DEE02FFF9BDC14EBAD931 /* FirebaseFirestore */,
 			);
@@ -266,7 +269,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = GHGPAZGBBT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -306,7 +309,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = GHGPAZGBBT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -345,7 +348,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.beaverrocks.BEAVERROCKSTests;
@@ -363,7 +366,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.beaverrocks.BEAVERROCKSTests;
@@ -435,6 +438,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		7CE0BEA64891402F9C09BC02 /* FirebaseAnalyticsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 113D03D4E6BE8276B1DAD77C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalyticsCore;
+		};
 		A10000000000000000000011 /* IndoorMapComponents */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A10000000000000000000010 /* XCLocalSwiftPackageReference "." */;

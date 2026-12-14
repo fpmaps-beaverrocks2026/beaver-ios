@@ -28,13 +28,13 @@ struct ReviewSettingsView: View {
 
                 Section {
                     if let support = URL(string: "mailto:\(ReviewReportDraft.address)") {
-                        Link("평론 운영팀에 문의", destination: support)
+                        Link("평론 운영팀에 문의", destination: support).analyticsLink(.supportEmail)
                     }
                     if let privacy = URL(string: "https://fpmaps-beaverrocks2026.github.io/beaver-ios/privacy/") {
-                        Link("개인정보 처리방침", destination: privacy)
+                        Link("개인정보 처리방침", destination: privacy).analyticsLink(.privacyPolicy)
                     }
                     if let terms = ReviewCommunityRules.url {
-                        Link("커뮤니티 이용 규칙", destination: terms)
+                        Link("커뮤니티 이용 규칙", destination: terms).analyticsLink(.communityRules)
                     }
                 }
 
@@ -46,6 +46,7 @@ struct ReviewSettingsView: View {
                     }
                 }
             }
+            .analyticsScreen(.reviewSettings)
             .navigationTitle("평론 설정")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

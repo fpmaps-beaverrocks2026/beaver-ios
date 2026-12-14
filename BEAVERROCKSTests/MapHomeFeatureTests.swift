@@ -132,8 +132,10 @@ struct MapHomeFeatureTests {
         let destination = try #require(Catalog.bundled.games.booth(9))
         let start = game
         let now = Date(timeIntervalSince1970: 0)
+        let recorder = AnalyticsRecorder()
         let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() } withDependencies: {
             $0.date.now = now
+            $0.analytics = recorder.client
             $0.cameraScanClient.setPaused = { _ in }
         }
 
@@ -172,11 +174,13 @@ struct MapHomeFeatureTests {
         }
         await store.send(\.route.locate.confirmBoothButtonTapped) {
             $0.route?.locate?.phase = .recognized(start)
+            $0.route?.locate?.didFindBooth = true
             $0.$visitLog.withLock { _ = $0.markVisited(start, at: now) }
         }
         await store.receive(\.route.locate.delegate.startLocated) {
             $0.route?.locate = nil
             $0.route?.start = start
+            $0.route?.startType = .scan
             $0.route?.routing = .fallback(.graphUnavailable)
         }
         #expect(store.state.route?.phase == .guiding)
@@ -193,6 +197,15 @@ struct MapHomeFeatureTests {
             $0.detail = detail
         }
         #expect(store.state.visitLog.isVisited(destination))
+        let position = try #require(BoothSearch.games(matching: destination.titleKo, in: Catalog.bundled.games).firstIndex(of: destination)) + 1
+        #expect(recorder.events == [
+            .searchSelect(boothCode: destination.displayBooth, position: position),
+            .boothView(destination, source: .search),
+            .scanSuccess(boothCode: start.displayBooth),
+            .routeStart(boothCode: destination.displayBooth, startType: .scan),
+            .routeEnd(boothCode: destination.displayBooth, startType: .scan, outcome: .arrived),
+            .boothView(destination, source: .route),
+        ])
     }
 
     @Test func 빈_검색창의_닫기는_검색_화면을_닫는다() async {
@@ -273,11 +286,13 @@ struct MapHomeFeatureTests {
         }
         await store.send(\.route.locate.confirmBoothButtonTapped) {
             $0.route?.locate?.phase = .recognized(game)
+            $0.route?.locate?.didFindBooth = true
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
         }
         await store.receive(\.route.locate.delegate.startLocated) {
             $0.route?.locate = nil
             $0.route?.start = game
+            $0.route?.startType = .scan
             $0.route?.routing = .fallback(.graphUnavailable)
         }
         #expect(store.state.route?.phase == .guiding)

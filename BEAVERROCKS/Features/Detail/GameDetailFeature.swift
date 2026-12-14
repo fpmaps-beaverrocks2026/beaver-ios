@@ -34,6 +34,7 @@ struct GameDetailFeature {
         @Presents var reviewEditor: ReviewEditorFeature.State?
         /// 게임 안내 탭에서 소개 영상을 재생 중인지 (썸네일을 누르면 그 자리에서 재생한다).
         var isPlayingVideo = false
+        var didLogTrailerPlayback = false
         /// 방문 여부 · 방문 순서를 읽는다.
         @Shared(.visitLog) var visitLog
 
@@ -67,6 +68,7 @@ struct GameDetailFeature {
         case boothReviewsVisible
         case showOnMapButtonTapped
         case videoButtonTapped
+        case trailerPlaybackStarted
         /// 「방문했어요」.
         case visitedButtonTapped
         case reviewList(ReviewListFeature.Action)
@@ -83,6 +85,7 @@ struct GameDetailFeature {
 
     @Dependency(\.dismiss) var dismiss
     @Dependency(\.date.now) var now
+    @Dependency(\.analytics) private var analytics
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -96,7 +99,8 @@ struct GameDetailFeature {
             case .visitedButtonTapped:
                 let now = now
                 let game = state.game
-                state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
+                let didVisit = state.$visitLog.withLock { $0.markVisited(game, at: now) }
+                if didVisit { analytics.log(.boothVisited(boothCode: game.displayBooth, visited: true)) }
                 return .none
             case .closeButtonTapped:
                 return .run { _ in await dismiss() }
@@ -105,7 +109,10 @@ struct GameDetailFeature {
                 return .none
             case .reviewButtonTapped:
                 guard state.canOpenReviewEditor else { return .none }
-                state.reviewEditor = ReviewEditorFeature.State(game: state.game, existingReview: state.myReview)
+                let editor = ReviewEditorFeature.State(game: state.game, existingReview: state.myReview)
+                state.reviewEditor = editor
+                analytics.log(.reviewEditorOpen(boothCode: state.game.displayBooth,
+                                                mode: .init(isEditing: editor.isEditing), source: .boothDetail))
                 return .none
             case .boothReviewsVisible:
                 guard !state.reviewList.isLoading,
@@ -118,6 +125,11 @@ struct GameDetailFeature {
             case .videoButtonTapped:
                 guard state.videoURL != nil else { return .none }
                 state.isPlayingVideo = true
+                return .none
+            case .trailerPlaybackStarted:
+                guard state.isPlayingVideo, !state.didLogTrailerPlayback else { return .none }
+                state.didLogTrailerPlayback = true
+                analytics.log(.trailerPlay(gameNo: state.game.no))
                 return .none
             case .reviewEditor(.presented(.delegate(.continueExploring))):
                 state.reviewEditor = nil

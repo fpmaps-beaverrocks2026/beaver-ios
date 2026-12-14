@@ -25,6 +25,7 @@ struct RouteFeature {
     struct State: Equatable {
         /// 출발 부스. 아직 정하지 않았으면 nil.
         var start: CatalogGame?
+        var startType = AnalyticsEvent.RouteStart.other
         /// 도착 부스. 추천에서 고르기 전이면 nil.
         var destination: CatalogGame?
         /// 출발과 도착이 모두 정해졌을 때의 탐색 결과.
@@ -54,6 +55,11 @@ struct RouteFeature {
         var phase: Phase {
             if start == nil { return .locating }
             return destination == nil ? .nearby : .guiding
+        }
+
+        func endEvent(_ outcome: AnalyticsEvent.RouteEnd) -> AnalyticsEvent? {
+            guard phase == .guiding, let destination else { return nil }
+            return .routeEnd(boothCode: destination.displayBooth, startType: startType, outcome: outcome)
         }
 
         var routeCoordinates: [IndoorMapCoordinate]? {
@@ -96,6 +102,7 @@ struct RouteFeature {
 
     @Dependency(\.date.now) var now
     @Dependency(\.boothRoutingClient) var boothRouting
+    @Dependency(\.analytics) private var analytics
 
     var body: some Reducer<State, Action> {
         BindingReducer()
@@ -110,19 +117,26 @@ struct RouteFeature {
 
             case let .startPicked(game):
                 state.isStartPickerPresented = false
-                setStart(game, in: &state)
+                setStart(game, type: .list, in: &state)
                 return .none
 
             // 간판으로 찾은 부스(「여기서 출발」)를 출발로 쓴다. 방문 기록은 스캔이 남긴다.
             case let .locate(.presented(.delegate(.startLocated(game)))):
-                setStart(game, in: &state)
+                setStart(game, type: .scan, in: &state)
+                return .none
+
+            case let .locate(.presented(.delegate(.startPickedFromList(game)))):
+                setStart(game, type: .list, in: &state)
                 return .none
 
             case .locate(.presented(.delegate(.homeRequested))):
+                logScanClose(state)
+                if let event = state.endEvent(.closed) { analytics.log(event) }
                 return .send(.delegate(.close))
 
             // 출발을 정하지 않고 카메라를 닫으면 길안내도 닫는다.
             case .locate(.dismiss):
+                logScanClose(state)
                 return state.start == nil ? .send(.delegate(.close)) : .none
 
             case .locate:
@@ -133,17 +147,21 @@ struct RouteFeature {
                 return .none
 
             case let .recommendationTapped(game):
+                let previous = state
                 state.destination = game
                 updateRouting(in: &state)
+                logRouteChange(from: previous, to: state)
                 return .none
 
             case .arrivedButtonTapped:
                 guard let destination = state.destination else { return .none }
                 let now = now
                 state.$visitLog.withLock { _ = $0.markVisited(destination, at: now) }
+                if let event = state.endEvent(.arrived) { analytics.log(event) }
                 return .send(.delegate(.arrived(destination)))
 
             case .closeButtonTapped:
+                if let event = state.endEvent(.closed) { analytics.log(event) }
                 return .send(.delegate(.close))
 
             case .delegate:
@@ -156,12 +174,30 @@ struct RouteFeature {
     }
 
     /// 출발 부스를 정하고 카메라를 닫는다. 도착과 같은 부스면 이미 도착한 것으로 보고 추천으로 넘어간다.
-    private func setStart(_ game: CatalogGame, in state: inout State) {
+    private func setStart(_ game: CatalogGame, type: AnalyticsEvent.RouteStart, in state: inout State) {
+        let previous = state
         state.locate = nil
         state.start = game
+        state.startType = type
         if state.destination == game { state.destination = nil }
         state.setRecommendations(state.destination == nil ? boothRouting.nearbyBooths(game) : [])
         updateRouting(in: &state)
+        logRouteChange(from: previous, to: state)
+    }
+
+    private func logScanClose(_ state: State) {
+        if let locate = state.locate, locate.isOnScreen, !locate.didFindBooth {
+            analytics.log(.scanClose)
+        }
+    }
+
+    private func logRouteChange(from previous: State, to current: State) {
+        guard previous.start?.no != current.start?.no || previous.destination?.no != current.destination?.no
+                || previous.startType != current.startType else { return }
+        if let event = previous.endEvent(.relocated) { analytics.log(event) }
+        if current.phase == .guiding, let destination = current.destination {
+            analytics.log(.routeStart(boothCode: destination.displayBooth, startType: current.startType))
+        }
     }
 
     private func updateRouting(in state: inout State) {
