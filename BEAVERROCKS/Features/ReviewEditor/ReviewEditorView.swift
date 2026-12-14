@@ -40,6 +40,7 @@ struct ReviewEditorView: View {
                     boothSummary
                     VStack(alignment: .leading, spacing: 14) {
                         form
+                        communityRulesConsent
                         Toggle(isOn: $store.monitorConsent) {
                             Text("행사 부스 모니터에 닉네임과 평론이 공개되는 데 동의해요.")
                                 .beaverTypography(.caption2)
@@ -57,6 +58,29 @@ struct ReviewEditorView: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 footer
+            }
+        }
+    }
+
+    private var communityRulesConsent: some View {
+        HStack(alignment: .top, spacing: BeaverUI.Spacing._12) {
+            Toggle(isOn: $store.communityRulesConsent) {
+                Text("커뮤니티 이용 규칙에 동의해요 (필수)")
+                    .beaverTypography(.caption2)
+                    .multilineTextAlignment(.leading)
+            }
+            .toggleStyle(MonitorConsentToggleStyle())
+
+            if let url = ReviewCommunityRules.url {
+                Link(destination: url) {
+                    Text("이용 규칙 보기")
+                        .underline()
+                        .beaverTypography(.caption2)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(minHeight: Theme.touchMinimum, alignment: .top)
+                        .contentShape(.rect)
+                }
+                .foregroundStyle(BeaverUI.ColorToken.primaryLight)
             }
         }
     }
