@@ -150,7 +150,7 @@ struct MapHomeView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
+                        .foregroundStyle(BeaverUI.ColorToken.Label.vibrantPrimary)
                     Text("가고싶은 부스를 입력하세요")
                         .font(.system(size: 17))
                         .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
@@ -170,7 +170,7 @@ struct MapHomeView: View {
             } label: {
                 Image(systemName: "microphone")
                     .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(BeaverUI.ColorToken.Button.neutralBackground)
+                    .foregroundStyle(BeaverUI.ColorToken.Label.vibrantPrimary)
                     .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
                     .contentShape(.rect)
             }
