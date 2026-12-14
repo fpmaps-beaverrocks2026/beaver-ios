@@ -4,7 +4,8 @@ enum IndoorMapCamera {
     /// Fits the geometry in the screen axes so the map can keep a hall's drawing aligned to the screen.
     @MainActor
     static func fitted(to geometry: IndoorMapGeometry, in mapView: MKMapView,
-                       padding: UIEdgeInsets, heading: Double, minimumSpan: Double) -> MKMapCamera? {
+                       padding: UIEdgeInsets, heading: Double, minimumSpan: Double,
+                       zoomScale: Double = 1) -> MKMapCamera? {
         let mapRect = MapKitGeometry.mapRect(for: geometry)
         guard !mapRect.isNull else { return nil }
         let area = mapView.bounds.inset(by: padding)
@@ -25,7 +26,7 @@ enum IndoorMapCamera {
         let pointsPerMeter = MKMapPointsPerMeterAtLatitude(origin.coordinate.latitude)
         let minimumPoints = minimumSpan * pointsPerMeter
         let scale = max(max(maxX - minX, minimumPoints) / area.width,
-                        max(maxY - minY, minimumPoints) / area.height)
+                        max(maxY - minY, minimumPoints) / area.height) / zoomScale
         let x = (minX + maxX) / 2 - (area.midX - mapView.bounds.midX) * scale
         let y = (minY + maxY) / 2 - (area.midY - mapView.bounds.midY) * scale
         let target = MKMapPoint(x: origin.x + x * cosine - y * sine,

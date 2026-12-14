@@ -27,6 +27,7 @@ public struct IndoorMapView: View {
     private let booths: [IndoorMapBooth]
     private let viewportUnitID: UUID?
     private let heading: Double?
+    private let viewportZoomScale: Double
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -80,6 +81,7 @@ public struct IndoorMapView: View {
         booths: [IndoorMapBooth] = [],
         viewportUnitID: UUID? = nil,
         heading: Double? = nil,
+        viewportZoomScale: Double = 1,
         onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
         onSelectFavorite: @escaping (IndoorMapMarker) -> Void = { _ in }
     ) {
@@ -95,6 +97,7 @@ public struct IndoorMapView: View {
         self.booths = booths
         self.viewportUnitID = viewportUnitID
         self.heading = heading
+        self.viewportZoomScale = viewportZoomScale
         self.onSelectBooth = onSelectBooth
         self.onSelectFavorite = onSelectFavorite
     }
@@ -116,7 +119,8 @@ public struct IndoorMapView: View {
         }
         MapSurface(map: map, floor: floor, markers: visibleMarkers, highlightedUnit: highlightedUnit,
                    focusTrigger: focusTrigger, zoomRequest: zoomRequest, viewportInsets: viewportInsets,
-                   booths: booths, viewportUnit: viewportUnit, heading: heading, onSelectBooth: onSelectBooth,
+                   booths: booths, viewportUnit: viewportUnit, heading: heading, viewportZoomScale: viewportZoomScale,
+                   onSelectBooth: onSelectBooth,
                    onSelectFavorite: onSelectFavorite)
     }
 }
@@ -133,6 +137,7 @@ private struct MapSurface: UIViewRepresentable {
     let booths: [IndoorMapBooth]
     let viewportUnit: IndoorMapElement?
     let heading: Double?
+    let viewportZoomScale: Double
     let onSelectBooth: ((IndoorMapBooth) -> Void)?
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -192,6 +197,7 @@ private struct MapSurface: UIViewRepresentable {
         private var pendingCameraGeometry: IndoorMapGeometry?
         private var pendingFocus = false
         private var pendingHeading: Double?
+        private var viewportZoomScale = 1.0
         private var styles: [ObjectIdentifier: IndoorOverlayStyle] = [:]
         private var onSelectFavorite: ((IndoorMapMarker) -> Void)?
         private var onSelectBooth: ((IndoorMapBooth) -> Void)?
@@ -200,6 +206,7 @@ private struct MapSurface: UIViewRepresentable {
             onSelectFavorite = surface.onSelectFavorite
             onSelectBooth = surface.onSelectBooth
             viewportInsets = surface.viewportInsets
+            viewportZoomScale = surface.viewportZoomScale
             let mapChanged = renderedMap != surface.map
             let floorChanged = renderedFloorID != surface.floor?.id
             let highlightChanged = renderedHighlightID != surface.highlightedUnit?.sourceID
@@ -383,7 +390,8 @@ private struct MapSurface: UIViewRepresentable {
             defer { animatesPendingCamera = false }
             if let heading = pendingHeading, let camera = IndoorMapCamera.fitted(
                 to: geometry, in: view, padding: fits ? padding : .zero,
-                heading: heading, minimumSpan: pendingFocus ? MapSurface.highlightFocusMeters : 12
+                heading: heading, minimumSpan: pendingFocus ? MapSurface.highlightFocusMeters : 12,
+                zoomScale: pendingFocus ? 1 : viewportZoomScale
             ) {
                 view.setCamera(camera, animated: animatesPendingCamera)
                 return

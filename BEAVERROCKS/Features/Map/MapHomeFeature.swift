@@ -79,7 +79,7 @@ struct MapHomeFeature {
         /// 부스 목록 정렬.
         var boothSort = BoothSort.boothNumber
         /// 편의시설 필터.
-        var facilityFilter = FacilityCategory.all
+        var facilityFilter = MapFacility.Category.all
 
         /// 시트의 부스 목록 (필터 적용).
         var filteredGames: [CatalogGame] {

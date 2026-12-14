@@ -10,6 +10,7 @@ struct MapSheetContentView: View {
     @Bindable var store: StoreOf<MapHomeFeature>
     /// 시트를 펼쳤는지. 접힌 동안에는 세로 목록이 스크롤되지 않고 시트가 끌린다.
     let isExpanded: Bool
+    let availableFacilities: [MapFacility]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -61,6 +62,7 @@ struct MapSheetContentView: View {
             .scrollTargetBehavior(.viewAligned)
             // 가로 스크롤은 세로로 늘어나므로 카드 두 줄 높이로 고정한다.
             .frame(height: Self.cardHeight * 2 + BeaverUI.Spacing._12)
+            .padding(.top, BeaverUI.Spacing._4)
             .id(ListIdentity(filter: store.boothFilter, sort: store.boothSort))
             .transition(listChange)
         }
@@ -106,15 +108,15 @@ struct MapSheetContentView: View {
     // MARK: - 편의시설
 
     private var facilities: some View {
-        let items = Facility.bundled.filter { store.facilityFilter == .all || $0.category == store.facilityFilter }
-        let sections = FacilityCategory.allCases.filter { $0 != .all }
-            .compactMap { category -> (FacilityCategory, [Facility])? in
+        let items = availableFacilities.filter { store.facilityFilter == .all || $0.category == store.facilityFilter }
+        let sections = MapFacility.Category.allCases.filter { $0 != .all }
+            .compactMap { category -> (MapFacility.Category, [MapFacility])? in
                 let rows = items.filter { $0.category == category }
                 return rows.isEmpty ? nil : (category, rows)
             }
         return VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
             SheetSectionHeader(title: "필요한 편의시설 찾기", count: items.count)
-            FilterChipRow(options: FacilityCategory.allCases, title: \.title, selection: $store.facilityFilter)
+            FilterChipRow(options: MapFacility.Category.allCases, title: \.title, selection: $store.facilityFilter)
                 .padding(.horizontal, BeaverUI.Spacing._16)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
@@ -169,23 +171,23 @@ private struct SheetSectionHeader: View {
 
 /// 편의시설 한 줄: 테두리 상자 안에 이름 + 찾아가는 길.
 struct FacilityRowView: View {
-    let facility: Facility
+    let facility: MapFacility
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: BeaverUI.Spacing._8) {
             Text(facility.name)
-                .beaverTypography(.body1.size(17).weight(.medium))
+                .beaverTypography(.body2)
                 .foregroundStyle(BeaverUI.ColorToken.Text.primary)
-            if let direction = facility.direction {
-                Text(direction)
-                    .beaverTypography(.caption1.weight(.regular))
+            if let location = facility.location {
+                Text(location)
+                    .beaverTypography(.caption2)
                     .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
             }
             Spacer(minLength: 0)
         }
         .lineLimit(1)
         .padding(.horizontal, BeaverUI.Spacing._16)
-        .frame(minHeight: 44)
+        .frame(minHeight: 45)
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(BeaverUI.ColorToken.Surface.outline, lineWidth: 1))
         .accessibilityElement(children: .combine)

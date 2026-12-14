@@ -55,7 +55,8 @@ struct BoothBannerCard<Accessory: View>: View {
 
     private var accessoryLayer: some View {
         accessory
-            .padding(BeaverUI.Spacing._16)
+            .padding(.trailing, BeaverUI.Spacing._16)
+            .padding(.bottom, 14)
     }
 
     /// 대표 이미지 · 어두운 덮개 · 제목.
@@ -64,14 +65,18 @@ struct BoothBannerCard<Accessory: View>: View {
             .frame(height: height)
             .overlay {
                 // 글자가 잘 읽히도록 왼쪽을 어둡게 덮는다.
-                LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0.15)],
-                               startPoint: .leading, endPoint: .trailing)
+                if style == .hero {
+                    LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0.15)],
+                                   startPoint: .leading, endPoint: .trailing)
+                } else {
+                    BoothBannerMetrics.imageScrim
+                }
             }
             .overlay(alignment: style == .hero ? .bottomLeading : .topLeading) {
-                VStack(alignment: .leading, spacing: style == .hero ? 6 : 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                VStack(alignment: .leading, spacing: style == .hero ? 6 : 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: style == .hero ? 6 : 2) {
                         Text(game.titleKo)
-                            .beaverTypography(style == .hero ? .title1.weight(.bold) : .title2.weight(.bold))
+                            .beaverTypography(style == .hero ? .title1.weight(.bold) : .title2)
                             .foregroundStyle(BeaverUI.ColorToken.Text.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -81,7 +86,7 @@ struct BoothBannerCard<Accessory: View>: View {
                                 .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
                         }
                     }
-                    Text(game.bannerSubtitle)
+                    Text(style == .hero ? game.bannerSubtitle : game.cardLocationSummary)
                         .beaverTypography(.caption1.weight(.regular))
                         .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
                         .lineLimit(1)
@@ -106,6 +111,12 @@ struct BoothBannerCard<Accessory: View>: View {
 enum BoothBannerMetrics {
     /// 카드 모서리 (Hi-Fi 20).
     static let cornerRadius: CGFloat = 20
+
+    static let imageScrim = LinearGradient(
+        stops: [.init(color: .black.opacity(0.7), location: 0),
+                .init(color: .black.opacity(0.3), location: 0.423)],
+        startPoint: .leading, endPoint: .trailing
+    )
 }
 
 extension BoothBannerCard where Accessory == EmptyView {
@@ -120,25 +131,33 @@ extension CatalogGame {
         ([eventBooth?.hallName].compactMap { $0 } + ["부스 \(displayBooth)"] + genres.prefix(1))
             .joined(separator: " · ")
     }
+
+    var cardLocationSummary: String {
+        guard let eventBooth else { return bannerSubtitle }
+        return (["제\(eventBooth.hall.rawValue) 전시관", eventBooth.code] + genres.prefix(1))
+            .joined(separator: " · ")
+    }
 }
 
-/// 부스 카드 오른쪽 아래의 「여기서 출발 →」 버튼 (Hi-Fi: 높이 30, 모서리 10, 빨간 바탕에 흰 글자).
+/// 부스 카드 오른쪽 아래의 작은 동작 버튼.
+struct BoothCardActionLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .beaverTypography(.caption2, scaling: .fixed)
+            .foregroundStyle(BeaverUI.ColorToken.Button.primaryText)
+            .padding(BeaverUI.Spacing._8)
+            .background(BeaverUI.ColorToken.primaryLight, in: .rect(cornerRadius: BeaverUI.Radius.mapActionButton))
+    }
+}
+
 struct StartHereButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: BeaverUI.Spacing._4) {
-                Text("여기서 출발")
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 12, weight: .medium))
-            }
-            .beaverTypography(.caption1.weight(.regular), scaling: .fixed)
-            .foregroundStyle(BeaverUI.ColorToken.Button.primaryText)
-            .padding(.horizontal, BeaverUI.Spacing._10)
-            .frame(height: 30)
-            .background(BeaverUI.ColorToken.primaryLight, in: .rect(cornerRadius: 10))
-            .contentShape(.rect(cornerRadius: 10))
+            BoothCardActionLabel(title: "여기서 출발 →")
         }
         .buttonStyle(PressScaleButtonStyle())
     }
