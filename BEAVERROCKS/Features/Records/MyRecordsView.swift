@@ -45,7 +45,6 @@ struct MyRecordsView: View {
             }
             .navigationDestination(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
                 GameDetailView(store: detailStore)
-                    .toolbar(.visible, for: .navigationBar)
             }
         }
     }

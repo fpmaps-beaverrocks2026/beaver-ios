@@ -11,12 +11,15 @@ struct GameDetailView: View {
     var hasTabBar = true
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var swipeInsertionEdge: Edge = .trailing
 
     private var game: CatalogGame { store.game }
 
     var body: some View {
         VStack(spacing: 0) {
-            BoothScreenHeader(title: game.titleKo) { store.send(.closeButtonTapped) }
+            BoothScreenHeader(title: game.titleKo, canGoBack: !store.isDeletingReview) {
+                store.send(.closeButtonTapped)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     DetailHeroView(game: game, matchPercent: store.matchPercent)
@@ -25,7 +28,7 @@ struct GameDetailView: View {
                         .padding(.top, BeaverUI.Spacing._24)
                     UnderlineTabBar(tabs: GameDetailFeature.Tab.allCases, title: \.title, selection: $store.selectedTab)
                         .padding(.top, BeaverUI.Spacing._20)
-                    tabContent
+                    swipeableTabContent
                         .padding(.top, BeaverUI.Spacing._12)
                 }
                 .padding(.horizontal, BeaverUI.Spacing._16)
@@ -40,6 +43,10 @@ struct GameDetailView: View {
         }
         .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .nativeSwipeBack(
+            isEnabled: !store.isDeletingReview,
+            allowsContentSwipe: store.selectedTab == .othersReviews
+        )
         .tint(BoothScreenColors.primaryText)
         .fullScreenCover(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
             ReviewEditorView(store: editorStore)
@@ -82,6 +89,33 @@ struct GameDetailView: View {
     }
 
     // MARK: - 탭
+
+    private var swipeableTabContent: some View {
+        let tabs = GameDetailFeature.Tab.allCases
+        let selection: Binding<GameDetailFeature.Tab> = $store.selectedTab
+        let index = tabs.firstIndex(of: selection.wrappedValue) ?? 0
+        let transition: AnyTransition = reduceMotion ? .opacity : .asymmetric(
+            insertion: .move(edge: swipeInsertionEdge),
+            removal: .opacity
+        )
+
+        return ZStack(alignment: .topLeading) {
+            tabContent
+                .id(selection.wrappedValue)
+                .transition(transition)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clipped()
+        .contentShape(.rect)
+        .gesture(BoothTabSwipeGesture(hasPreviousTab: index > 0, hasNextTab: index + 1 < tabs.count) { direction in
+            let target = direction == .previous ? index - 1 : index + 1
+            guard tabs.indices.contains(target) else { return }
+            withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) {
+                swipeInsertionEdge = direction == .previous ? .leading : .trailing
+                selection.wrappedValue = tabs[target]
+            }
+        })
+    }
 
     @ViewBuilder
     private var tabContent: some View {
