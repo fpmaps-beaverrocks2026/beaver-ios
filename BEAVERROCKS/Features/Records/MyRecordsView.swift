@@ -8,6 +8,12 @@ struct MyRecordsView: View {
     @State private var showsProgress = false
 
     private let catalog = Catalog.bundled
+    private static let gamesInBoothOrder = Catalog.bundled.games.sorted { lhs, rhs in
+        let lhsHall = lhs.eventBooth?.hall.rawValue ?? Int.max
+        let rhsHall = rhs.eventBooth?.hall.rawValue ?? Int.max
+        if lhsHall != rhsHall { return lhsHall < rhsHall }
+        return lhs.displayBooth.localizedStandardCompare(rhs.displayBooth) == .orderedAscending
+    }
     private let columns = Array(repeating: GridItem(.flexible(), spacing: BeaverUI.Spacing._12), count: 5)
 
     var body: some View {
@@ -21,7 +27,7 @@ struct MyRecordsView: View {
                                     selection: $store.filter, appearance: .system)
                         .accessibilityLabel("방문 기록 필터")
                         .padding(.bottom, BeaverUI.Spacing._20)
-                    content(visited: visited)
+                    content
                 }
                 .padding(.horizontal, BeaverUI.Spacing._16)
                 .padding(.top, 13)
@@ -62,15 +68,15 @@ struct MyRecordsView: View {
             }
             .accessibilityLabel("기록 옵션")
         }
-        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+        .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
     }
 
     @ViewBuilder
-    private func content(visited: [VisitedGame]) -> some View {
+    private var content: some View {
         let games: [CatalogGame] = switch store.filter {
-        case .all: catalog.games
-        case .visited: visited.map(\.game)
-        case .remaining: catalog.games.filter { !store.visitLog.isVisited($0) }
+        case .all: Self.gamesInBoothOrder
+        case .visited: Self.gamesInBoothOrder.filter { store.visitLog.isVisited($0) }
+        case .remaining: Self.gamesInBoothOrder.filter { !store.visitLog.isVisited($0) }
         }
 
         if games.isEmpty {

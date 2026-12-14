@@ -7,10 +7,11 @@ struct StampCellView: View {
 
     private let cornerRadius: CGFloat = 15
 
-    /// 지도에서 쓰는 번호를 가져와 한 자리에는 0을 붙인다.
+    /// 도면 코드는 구역 글자와 두 자리 번호로 줄인다.
     private var boothNumber: String {
-        guard let label = game.eventBooth?.mapBooth.label else { return game.booth }
-        return label.count == 1 && Int(label) != nil ? "0\(label)" : label
+        let code = game.displayBooth
+        guard let zone = code.first, zone.isLetter, let number = Int(code.dropFirst()) else { return code }
+        return "\(zone)\(number < 10 ? "0" : "")\(number)"
     }
 
     var body: some View {
@@ -22,15 +23,18 @@ struct StampCellView: View {
                     .strokeBorder(BeaverUI.ColorToken.Surface.outline, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
                     .overlay {
                         Text(boothNumber)
-                            .beaverTypography(.body2, scaling: .fixed)
-                            .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                            .beaverTypography(.caption1.weight(.medium), scaling: .fixed)
+                            .foregroundStyle(BeaverUI.ColorToken.Text.contentSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .padding(.horizontal, BeaverUI.Spacing._4)
                     }
             }
         }
         .aspectRatio(1, contentMode: .fit)
         .contentShape(.rect(cornerRadius: cornerRadius))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("부스 \(game.displayBooth) \(game.titleKo)")
+        .accessibilityLabel("부스 \(boothNumber) \(game.titleKo)")
         .accessibilityValue(isVisited ? "방문 완료" : "방문 전")
     }
 }
