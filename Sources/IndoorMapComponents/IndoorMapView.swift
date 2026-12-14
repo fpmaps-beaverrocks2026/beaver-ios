@@ -1,21 +1,24 @@
 import MapKit
 import SwiftUI
 
-/// 도면에 그릴 경로의 부스 공간과 표시 색.
+/// 도면에 그릴 통로 좌표, 부스 공간과 표시 색.
 public struct IndoorMapRoute: Equatable {
     public let startUnitID: UUID?
     public let waypointUnitIDs: [UUID]
     public let destinationUnitID: UUID?
+    public let polyline: [IndoorMapCoordinate]?
     let startLabel: String
     let lineColor: UIColor
     let startColor: UIColor
     let destinationColor: UIColor
 
     public init(startUnitID: UUID?, waypointUnitIDs: [UUID], destinationUnitID: UUID?,
+                polyline: [IndoorMapCoordinate]? = nil,
                 startLabel: String, lineColor: UIColor, startColor: UIColor, destinationColor: UIColor) {
         self.startUnitID = startUnitID
         self.waypointUnitIDs = waypointUnitIDs
         self.destinationUnitID = destinationUnitID
+        self.polyline = polyline
         self.startLabel = startLabel
         self.lineColor = lineColor
         self.startColor = startColor
@@ -321,11 +324,20 @@ private struct MapSurface: UIViewRepresentable {
                 routePins.append(IndoorMapRoutePin(coordinate: destination.clCoordinate,
                                                    label: "도착", color: route.destinationColor))
             }
-            if let start, let destination {
-                let points = [start] + route.waypointUnitIDs.compactMap(center) + [destination]
+            let points: [IndoorMapCoordinate]
+            if let polyline = route.polyline, !polyline.isEmpty {
+                points = polyline
+                // 통로와 부스 중심의 핀이 모두 보이도록 화면을 맞춘다.
+                routeGeometry = .lineString(points + [start, destination].compactMap { $0 })
+            } else if let start, let destination {
+                points = [start] + route.waypointUnitIDs.compactMap(center) + [destination]
+                routeGeometry = .lineString(points)
+            } else {
+                points = []
+            }
+            if points.count >= 2 {
                 let line = MKPolyline(coordinates: points.map(\.clCoordinate), count: points.count)
                 routeLine = line
-                routeGeometry = .lineString(points)
                 view.addOverlay(line, level: .aboveLabels)
             }
             view.addAnnotations(routePins)
