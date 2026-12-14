@@ -49,11 +49,12 @@ struct ScanView: View {
                     Spacer(minLength: 0)
                     if store.isSearching || recognizedGame != nil {
                         CornerBracketFrame()
-                            .stroke(BeaverUI.ColorToken.Text.primary,
+                            .stroke(BeaverUI.ColorToken.Text.onOverlay,
                                     style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
-                            .aspectRatio(370.0 / 338.0, contentMode: .fit)
-                            .padding(2)
+                            .aspectRatio(368.0 / 336.0, contentMode: .fit)
+                            .padding(.horizontal, 17)
                             .frame(maxHeight: geometry.size.height * 0.46)
+                            .offset(y: BeaverUI.Spacing._10)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                         Spacer(minLength: 0)
@@ -67,14 +68,15 @@ struct ScanView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: BeaverUI.Spacing._24) {
             HStack(spacing: BeaverUI.Spacing._8) {
                 Button("홈으로 돌아가기", systemImage: "chevron.backward") {
                     store.send(.homeButtonTapped)
                 }
                 .labelStyle(.iconOnly)
                 .font(.system(size: 16, weight: .semibold))
-                .frame(width: Theme.touchMinimum, height: Theme.touchMinimum, alignment: .leading)
+                .frame(width: 24, height: 24)
+                .frame(width: Theme.touchMinimum, height: Theme.touchMinimum, alignment: .topLeading)
                 .contentShape(.rect)
                 .buttonStyle(PressScaleButtonStyle())
 
@@ -93,7 +95,7 @@ struct ScanView: View {
                     menu
                 }
             }
-            .tint(BeaverUI.ColorToken.Text.primary)
+            .tint(BeaverUI.ColorToken.Text.onOverlay)
 
             VStack(spacing: BeaverUI.Spacing._8) {
                 Text("지금 계신 부스를 촬영해주세요")
@@ -107,7 +109,7 @@ struct ScanView: View {
             .multilineTextAlignment(.center)
             .shadow(color: .black.opacity(0.75), radius: 10, x: 2, y: 2)
         }
-        .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+        .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
         .padding(.horizontal, BeaverUI.Spacing._16)
     }
 
@@ -115,12 +117,9 @@ struct ScanView: View {
         VStack(spacing: 0) {
             if let game = recognizedGame ?? store.soloGame, store.isSearching || recognizedGame != nil {
                 BoothBannerCard(game: game) {
-                    Button {
+                    BoothCardButton(kind: store.purpose == .checkIn ? .confirmBooth : .startHere) {
                         store.send(.confirmBoothButtonTapped)
-                    } label: {
-                        BoothCardActionLabel(kind: store.purpose == .checkIn ? .confirmBooth : .startHere)
                     }
-                    .buttonStyle(PressScaleButtonStyle())
                     .disabled(recognizedGame != nil)
                 }
                 .transition(.arrive(from: .bottom, reduceMotion: reduceMotion))
@@ -136,6 +135,7 @@ struct ScanView: View {
             }
 
             BeaverUI.UnderlinedButton("홈으로 돌아가기") { store.send(.homeButtonTapped) }
+                .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay, BeaverUI.ColorPrimitive.Grayscale._300)
         }
         .padding(.horizontal, BeaverUI.Spacing._16)
         .padding(.top, BeaverUI.Spacing._16)
