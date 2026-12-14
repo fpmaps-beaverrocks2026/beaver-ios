@@ -1,6 +1,7 @@
 import BeaverDesignSystem
 import ComposableArchitecture
 import SwiftUI
+import UIKit
 
 struct ReviewEditorView: View {
     @Bindable var store: StoreOf<ReviewEditorFeature>
@@ -27,6 +28,18 @@ struct ReviewEditorView: View {
         .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
         .motion(Motion.swap, value: store.savedReview != nil)
         .interactiveDismissDisabled(store.isSubmitting && !store.isTakingLonger)
+        .background {
+            ReviewEditorAppearance { store.send(.viewDidAppear) }
+                .accessibilityHidden(true)
+        }
+        .sheet(isPresented: $store.showsCommunityRules, onDismiss: {
+            store.send(.communityRulesSheetDismissed)
+        }) {
+            ReviewCommunityRulesSheet(
+                onAccept: { store.send(.acceptCommunityRulesTapped) },
+                onDefer: { store.send(.deferCommunityRulesTapped) }
+            )
+        }
     }
 
     private var editor: some View {
@@ -40,7 +53,6 @@ struct ReviewEditorView: View {
                     boothSummary
                     VStack(alignment: .leading, spacing: 14) {
                         form
-                        communityRulesConsent
                         Toggle(isOn: $store.monitorConsent) {
                             Text("행사 부스 모니터에 닉네임과 평론이 공개되는 데 동의해요.")
                                 .beaverTypography(.caption2)
@@ -58,29 +70,6 @@ struct ReviewEditorView: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 footer
-            }
-        }
-    }
-
-    private var communityRulesConsent: some View {
-        HStack(alignment: .top, spacing: BeaverUI.Spacing._12) {
-            Toggle(isOn: $store.communityRulesConsent) {
-                Text("커뮤니티 이용 규칙에 동의해요 (필수)")
-                    .beaverTypography(.caption2)
-                    .multilineTextAlignment(.leading)
-            }
-            .toggleStyle(MonitorConsentToggleStyle())
-
-            if let url = ReviewCommunityRules.url {
-                Link(destination: url) {
-                    Text("이용 규칙 보기")
-                        .underline()
-                        .beaverTypography(.caption2)
-                        .fixedSize(horizontal: true, vertical: false)
-                        .frame(minHeight: Theme.touchMinimum, alignment: .top)
-                        .contentShape(.rect)
-                }
-                .foregroundStyle(BeaverUI.ColorToken.primaryLight)
             }
         }
     }
@@ -230,6 +219,84 @@ struct ReviewEditorView: View {
         .padding(.horizontal, BeaverUI.Spacing._16)
         .padding(.vertical, BeaverUI.Spacing._12)
         .background(BeaverUI.ColorToken.Surface.background)
+    }
+}
+
+private struct ReviewCommunityRulesSheet: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let onAccept: () -> Void
+    let onDefer: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
+                    Text("커뮤니티 이용 규칙")
+                        .beaverTypography(.title2)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("평론을 남기기 전에 한 번만 확인해 주세요.")
+                        .beaverTypography(.body2)
+                        .foregroundStyle(BoothScreenColors.secondaryText)
+                }
+
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
+                    Text("욕설·비하·혐오, 성적·폭력적 내용, 협박·괴롭힘은 금지해요.")
+                    Text("전화번호나 이메일이 감지되면 평론을 등록할 수 없어요.")
+                    Text("광고·스팸·사칭, 게임이나 부스와 무관한 내용은 금지해요.")
+                    Text("신고를 확인해 위반 평론은 삭제하거나 숨겨요. 반복 위반 시 등록이 제한될 수 있어요.")
+                }
+                .beaverTypography(.caption1)
+
+                if let url = ReviewCommunityRules.url {
+                    Link(destination: url) {
+                        Text("전체 이용 규칙 보기")
+                            .underline()
+                            .beaverTypography(.caption1)
+                            .frame(minHeight: Theme.touchMinimum)
+                            .contentShape(.rect)
+                    }
+                    .foregroundStyle(BeaverUI.ColorToken.primaryLight)
+                }
+
+                VStack(spacing: BeaverUI.Spacing._8) {
+                    Button("동의하고 작성하기", action: onAccept)
+                        .buttonStyle(.capsulePrimary)
+                    Button("다음에 할게요", action: onDefer)
+                        .buttonStyle(.capsuleSecondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(BeaverUI.Spacing._24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .foregroundStyle(BoothScreenColors.primaryText)
+        .presentationBackground(BeaverUI.ColorToken.Surface.background)
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.fraction(0.65), .large])
+        .interactiveDismissDisabled()
+    }
+}
+
+// 전체 화면 커버의 열림 전환이 끝난 뒤에 시트를 표시해요.
+private struct ReviewEditorAppearance: UIViewControllerRepresentable {
+    let onAppear: () -> Void
+
+    func makeUIViewController(context: Context) -> Controller {
+        let controller = Controller()
+        controller.onAppear = onAppear
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: Controller, context: Context) {}
+
+    final class Controller: UIViewController {
+        var onAppear: (() -> Void)?
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            let action = onAppear
+            onAppear = nil
+            action?()
+        }
     }
 }
 
