@@ -193,7 +193,7 @@ struct GameDetailView: View {
             Button {
                 store.send(.reviewButtonTapped)
             } label: {
-                ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼을 평론을 작성하고 공유해보세요!")
+                ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼으로 평론을 작성하고 공유해보세요!")
                     .contentShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))
             }
             .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
