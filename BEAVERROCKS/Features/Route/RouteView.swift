@@ -107,13 +107,6 @@ struct RouteView: View {
                 }
                 .accessibilityElement(children: .combine)
                 MapHallChip(title: startHall.map { "현재 위치 • \($0.rawValue)전시관" } ?? "현재 위치")
-                    .contextMenu {
-                        Picker("추천 방향", selection: $store.direction) {
-                            ForEach(BoothRoute.Direction.allCases, id: \.self) { direction in
-                                Text(direction.title).tag(direction)
-                            }
-                        }
-                    }
             }
             .padding(.top, BeaverUI.Spacing._24)
         case .locating:
@@ -222,7 +215,6 @@ struct RouteView: View {
         .scrollIndicators(.hidden)
         .scrollTargetBehavior(.viewAligned)
         .frame(height: 120)
-        .id(store.direction)
         .transition(.swapFade)
     }
 }

@@ -40,11 +40,13 @@ struct RouteFeatureTests {
         await store.send(.relocateButtonTapped) {
             $0.locate = ScanFeature.State(purpose: .routeStart)
         }
+        let nearby = Array(BoothRoutingClient.liveValue.nearbyBooths(destination).prefix(10))
         await store.send(.startPicked(destination)) {
             $0.locate = nil
             $0.start = destination
             $0.destination = nil
             $0.routing = nil
+            $0.recommendations = nearby
         }
         #expect(store.state.phase == .nearby)
         #expect(store.state.routeCoordinates == nil)
@@ -75,11 +77,13 @@ struct RouteFeatureTests {
         await store.send(.pickStartManuallyButtonTapped) {
             $0.isStartPickerPresented = true
         }
+        let nearby = Array(BoothRoutingClient.testValue.nearbyBooths(destination).prefix(10))
         await store.send(.startPicked(destination)) {
             $0.isStartPickerPresented = false
             $0.locate = nil
             $0.start = destination
             $0.destination = nil
+            $0.recommendations = nearby
         }
         #expect(store.state.phase == .nearby)
         let recommendation = try #require(store.state.recommendations.first)
@@ -99,19 +103,54 @@ struct RouteFeatureTests {
         await store.receive(\.delegate.close)
     }
 
-    @Test func 추천은_방향대로_다음_부스를_주고_간_부스는_빼고_10개를_보여준다() async {
-        let start = games[5]
-        var state = RouteFeature.State(start: start)
-        state.$visitLog.withLock { _ = $0.markVisited(games[6], at: Date(timeIntervalSince1970: 0)) }
-        let store = TestStore(initialState: state) { RouteFeature() }
-
-        #expect(store.state.recommendations.first?.no == games[7].no)
-        #expect(!store.state.recommendations.contains(games[6]))
-        #expect(store.state.recommendations.count == 10)
-
-        await store.send(.binding(.set(\.direction, .counterclockwise))) {
-            $0.direction = .counterclockwise
+    @Test func 같은_전시관에서_반시계_흐름_비용이_낮은_부스를_최대_10개_추천한다() async throws {
+        let start = try #require(games.booth(9))
+        let store = TestStore(initialState: RouteFeature.State(destination: start)) { RouteFeature() } withDependencies: {
+            $0.boothRoutingClient = .liveValue
         }
-        #expect(store.state.recommendations.first?.no == games[4].no)
+        store.exhaustivity = .off
+        await store.send(.startPicked(start))
+
+        let recommendations = store.state.recommendations
+        #expect(recommendations.count == 10)
+        #expect(recommendations.allSatisfy { $0.eventBooth?.hall == .second })
+        #expect(!recommendations.contains { $0.no == start.no })
+        // R003·Y037 순서는 순수 최단거리로 정렬하면 바뀐다.
+        #expect(recommendations.prefix(3).map(\.displayBooth) == ["R002", "R003", "Y037"])
+    }
+
+    @Test func 방문한_부스는_추천에_남기고_미방문_부스_뒤에_둔다() async throws {
+        let start = try #require(games.booth(7))
+        let ranked = try [79, 102, 8, 103].map { try #require(games.booth($0)) }
+        let (visited, fresh) = ([ranked[0], ranked[2]], [ranked[1], ranked[3]])
+        let state = RouteFeature.State(destination: start)
+        state.$visitLog.withLock { log in
+            for game in visited { _ = log.markVisited(game, at: Date(timeIntervalSince1970: 0)) }
+        }
+        let store = TestStore(initialState: state) { RouteFeature() } withDependencies: {
+            $0.boothRoutingClient.nearbyBooths = { _ in ranked }
+        }
+        await store.send(.startPicked(start)) {
+            $0.locate = nil
+            $0.start = start
+            $0.destination = nil
+            $0.recommendations = fresh + visited
+        }
+    }
+
+    @Test func 출발_링크가_없으면_같은_전시관의_시계_방향_번호순으로_추천한다() async throws {
+        var start = try #require(games.booth(7))
+        start.unitId = "00000000-0000-0000-0000-000000000001"
+        let expected = try [8, 12, 13, 14, 15, 16, 18, 19, 20, 21].map { try #require(games.booth($0)) }
+        #expect(Array(BoothRoutingClient.testValue.nearbyBooths(start).prefix(10)) == expected)
+        let store = TestStore(initialState: RouteFeature.State(destination: start)) { RouteFeature() } withDependencies: {
+            $0.boothRoutingClient = .liveValue
+        }
+        await store.send(.startPicked(start)) {
+            $0.locate = nil
+            $0.start = start
+            $0.destination = nil
+            $0.recommendations = expected
+        }
     }
 }

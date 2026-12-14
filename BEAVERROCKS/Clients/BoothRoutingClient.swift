@@ -16,8 +16,9 @@ nonisolated enum BoothRoutingResult: Equatable, Sendable {
 
 nonisolated struct BoothRoutingClient: Sendable, DependencyKey {
     var route: @Sendable (_ start: CatalogGame, _ destination: CatalogGame) -> BoothRoutingResult
+    var nearbyBooths: @Sendable (_ start: CatalogGame) -> [CatalogGame]
 
-    static let liveValue = Self { start, destination in
+    static let liveValue = Self(route: { start, destination in
         guard let startID = start.mapUnitID, let destinationID = destination.mapUnitID else {
             return .fallback(.missingLink)
         }
@@ -33,9 +34,20 @@ nonisolated struct BoothRoutingClient: Sendable, DependencyKey {
         return .graph(coordinates: plan.path.coordinates,
                       passingGames: passing.flatMap { gamesByUnitID[$0, default: []] },
                       usedLinkedNodeFallback: plan.usedLinkedNodeFallback)
-    }
+    }, nearbyBooths: { start in
+        guard let hall = start.eventBooth?.hall, let startID = start.mapUnitID, let planner = bundledPlanner,
+              let costs = planner.flowCosts(from: startID) else { return clockwiseBooths(from: start) }
 
-    static let testValue = Self { _, _ in .fallback(.graphUnavailable) }
+        return gamesByHall[hall, default: []].compactMap { game -> (game: CatalogGame, cost: Double)? in
+            guard game.no != start.no, let unitID = game.mapUnitID, let node = planner.nodeID(for: unitID),
+                  let cost = costs[node] else { return nil }
+            return (game, cost)
+        }
+        .sorted { ($0.cost, $0.game.no) < ($1.cost, $1.game.no) }
+        .map(\.game)
+    })
+
+    static let testValue = Self(route: { _, _ in .fallback(.graphUnavailable) }, nearbyBooths: clockwiseBooths(from:))
 
     /// 앱 시작 시 메인 스레드 밖에서 통로와 흐름 색인을 준비한다.
     static func prewarm() {
@@ -58,6 +70,17 @@ nonisolated struct BoothRoutingClient: Sendable, DependencyKey {
     private static let gamesByUnitID = Dictionary(grouping: Catalog.bundled.games.compactMap { game in
         game.mapUnitID.map { (unitID: $0, game: game) }
     }, by: \.unitID).mapValues { $0.map(\.game) }
+
+    private static let gamesByHall = Dictionary(grouping: Catalog.bundled.games.compactMap { game in
+        game.eventBooth.map { (hall: $0.hall, game: game) }
+    }, by: \.hall).mapValues { $0.map(\.game) }
+
+    private static func clockwiseBooths(from start: CatalogGame) -> [CatalogGame] {
+        let games = start.eventBooth.map { gamesByHall[$0.hall, default: []] } ?? Catalog.bundled.games
+        let numbers = BoothRoute.nextBooths(from: start.no, direction: .clockwise, boothNumbers: games.map(\.no),
+                                            limit: games.count)
+        return numbers.compactMap { games.booth($0) }
+    }
 }
 
 extension DependencyValues {

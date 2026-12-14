@@ -1,20 +1,13 @@
 import Foundation
 
-/// 근처 부스 추천과 통로 경로를 구할 수 없을 때 쓰는 부스 번호 순서.
+/// 통로 그래프를 쓸 수 없을 때 길안내와 근처 추천에 쓰는 부스 번호 순서.
 nonisolated enum BoothRoute {
     /// 도는 방향.
-    enum Direction: CaseIterable, Hashable, Sendable {
+    enum Direction: Equatable, Sendable {
         /// 부스 번호가 커지는 쪽.
         case clockwise
         /// 부스 번호가 작아지는 쪽.
         case counterclockwise
-
-        var title: String {
-            switch self {
-            case .clockwise: "시계 방향"
-            case .counterclockwise: "반시계 방향"
-            }
-        }
     }
 
     /// 두 부스 사이 경로.

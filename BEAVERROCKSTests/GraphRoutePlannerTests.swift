@@ -29,6 +29,30 @@ struct GraphRoutePlannerTests {
         #expect(plan.appliedPenalty == 1.5)
     }
 
+    @Test func 근처_추천은_최단거리보다_반시계_흐름_비용을_우선한다() throws {
+        let ring = SquareRing(scale: 1)
+        let clockwise = try #require(ring.planner.plan(from: ring.start, to: ring.clockwiseBooth))
+        let counterclockwiseBooth = try #require(ring.counterclockwiseBooths.last)
+        let counterclockwise = try #require(ring.planner.plan(from: ring.start, to: counterclockwiseBooth))
+        let costs = try #require(ring.planner.flowCosts(from: ring.start))
+        let clockwiseCost = try #require(costs["c"])
+        let counterclockwiseCost = try #require(costs["d"])
+
+        #expect(clockwise.shortest.lengthMeters < counterclockwise.shortest.lengthMeters)
+        #expect(clockwiseCost > counterclockwiseCost)
+    }
+
+    @Test func 근처_추천_비용은_공간_링크를_목적지로만_사용한다() throws {
+        let fixture = LinkedShortcut()
+        let plan = try #require(fixture.planner.plan(from: fixture.start, to: fixture.end))
+        let costs = try #require(fixture.planner.flowCosts(from: fixture.start))
+        let endCost = try #require(costs["end"])
+
+        #expect(endCost >= plan.shortest.lengthMeters)
+        #expect(costs["shortcut"] != nil)
+        #expect(costs["isolated"] == nil)
+    }
+
     @Test func 부스_가지와_구역_밖과_전시관_중심의_통로는_중립이다() {
         let flow = RouteFlow(
             points: [
@@ -259,6 +283,7 @@ struct GraphRoutePlannerTests {
         let planner: GraphRoutePlanner
         let start: UUID
         let end: UUID
+        let clockwiseBooth: UUID
         let counterclockwiseBooths: [UUID]
         let bend: IndoorMapCoordinate
 
@@ -285,6 +310,7 @@ struct GraphRoutePlannerTests {
             let units = (0..<6).map { _ in UUID() }
             start = units[0]
             end = units[1]
+            clockwiseBooth = units[2]
             counterclockwiseBooths = [units[5], units[4], units[3]]
             let links = Dictionary(uniqueKeysWithValues: zip(units, ["a", "b", "c", "d", "e", "f"]))
             let graph = SetecRoutingGraph(nodes: nodes, edges: edges, nodeByUnitID: links)

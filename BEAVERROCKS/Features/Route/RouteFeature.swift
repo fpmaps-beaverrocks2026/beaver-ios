@@ -6,7 +6,7 @@ import IndoorMapComponents
 ///
 /// - 지도 시트나 부스 상세에서 찾아가기를 누르면 먼저 출발 위치를 정한다. 기본은 카메라로 지금 계신 부스 간판을 찍는 것이고,
 ///   로비처럼 부스가 없는 곳을 위해 「직접 고를래요」로 목록에서 고를 수도 있다. 출발이 정해지면 길을 안내한다.
-/// - 출발과 도착이 같으면 그 부스에서 가까운 부스를 시계 · 반시계 방향 순서로 추천한다.
+/// - 출발과 도착이 같으면 같은 전시관에서 흐름 경로 비용이 낮은 부스를 추천한다.
 ///   하나를 고르면 그 부스로 길을 안내한다.
 /// - 「부스에 도착했어요!」를 누르면 방문으로 기록하고, 부모가 그 부스 상세(내 평론)를 연다.
 @Reducer
@@ -29,8 +29,8 @@ struct RouteFeature {
         var destination: CatalogGame?
         /// 출발과 도착이 모두 정해졌을 때의 탐색 결과.
         var routing: BoothRoutingResult?
-        /// 추천 방향.
-        var direction = BoothRoute.Direction.clockwise
+        /// 흐름 비용 순으로 정렬한 근처 부스. 방문한 부스는 뒤에 둔다.
+        var recommendations: [CatalogGame] = []
         /// 출발 위치를 찍는 카메라.
         @Presents var locate: ScanFeature.State?
         /// 「직접 고를래요」 목록이 떠 있는지.
@@ -46,7 +46,9 @@ struct RouteFeature {
 
         /// 출발 부스로 시작한다. 가까운 부스를 추천한다.
         init(start: CatalogGame) {
+            @Dependency(\.boothRoutingClient) var boothRouting
             self.start = start
+            setRecommendations(boothRouting.nearbyBooths(start))
         }
 
         var phase: Phase {
@@ -81,15 +83,10 @@ struct RouteFeature {
             }
         }
 
-        /// 출발에서 고른 방향으로 만나는 부스 추천. 아직 안 간 부스를 먼저, 간 부스는 뒤에 둔다.
-        var recommendations: [CatalogGame] {
-            guard let start else { return [] }
-            let ordered = BoothRoute.nextBooths(from: start.no, direction: direction,
-                                                boothNumbers: Self.boothNumbers, limit: Self.boothNumbers.count)
-            let games = ordered.compactMap { Catalog.bundled.games.booth($0) }
+        fileprivate mutating func setRecommendations(_ games: [CatalogGame]) {
             let fresh = games.filter { !visitLog.isVisited($0) }
             let visited = games.filter { visitLog.isVisited($0) }
-            return Array((fresh + visited).prefix(10))
+            recommendations = Array((fresh + visited).prefix(10))
         }
 
         static let boothNumbers = Catalog.bundled.games.map(\.no)
@@ -187,6 +184,7 @@ struct RouteFeature {
         state.locate = nil
         state.start = game
         if state.destination == game { state.destination = nil }
+        state.setRecommendations(state.destination == nil ? boothRouting.nearbyBooths(game) : [])
         updateRouting(in: &state)
     }
 
