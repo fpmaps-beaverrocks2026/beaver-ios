@@ -4,7 +4,7 @@ import IndoorMapComponents
 import os
 
 nonisolated enum BoothRoutingResult: Equatable, Sendable {
-    case graph(coordinates: [IndoorMapCoordinate], passingGames: [CatalogGame], usedLinkedNodeFallback: Bool)
+    case graph(coordinates: [IndoorMapCoordinate], usedLinkedNodeFallback: Bool)
     case fallback(FallbackReason)
 
     enum FallbackReason: Equatable, Sendable {
@@ -30,9 +30,7 @@ nonisolated struct BoothRoutingClient: Sendable, DependencyKey {
         if plan.usedLinkedNodeFallback {
             logger.notice("통로만으로 연결되지 않아 공간 링크를 경유해요: \(startID.uuidString, privacy: .public) → \(destinationID.uuidString, privacy: .public)")
         }
-        let passing = planner.passingBoothUnitIDs(along: plan.path, excluding: [startID, destinationID])
         return .graph(coordinates: plan.path.coordinates,
-                      passingGames: passing.flatMap { gamesByUnitID[$0, default: []] },
                       usedLinkedNodeFallback: plan.usedLinkedNodeFallback)
     }, nearbyBooths: { start in
         guard let hall = start.eventBooth?.hall, let startID = start.mapUnitID, let planner = bundledPlanner,
@@ -66,10 +64,6 @@ nonisolated struct BoothRoutingClient: Sendable, DependencyKey {
             return nil
         }
     }()
-
-    private static let gamesByUnitID = Dictionary(grouping: Catalog.bundled.games.compactMap { game in
-        game.mapUnitID.map { (unitID: $0, game: game) }
-    }, by: \.unitID).mapValues { $0.map(\.game) }
 
     private static let gamesByHall = Dictionary(grouping: Catalog.bundled.games.compactMap { game in
         game.eventBooth.map { (hall: $0.hall, game: game) }

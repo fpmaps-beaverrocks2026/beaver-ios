@@ -63,7 +63,6 @@ struct RouteView: View {
         guard let start = store.start else { return nil }
         return IndoorMapRoute(
             startUnitID: start.mapUnitID,
-            waypointUnitIDs: store.mapWaypointUnitIDs,
             destinationUnitID: store.destination?.mapUnitID,
             polyline: store.routeCoordinates,
             startLabel: store.phase == .guiding ? "출발" : "현재",

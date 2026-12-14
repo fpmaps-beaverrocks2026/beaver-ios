@@ -1,6 +1,6 @@
 import Foundation
 
-/// 통로 그래프를 쓸 수 없을 때 길안내와 근처 추천에 쓰는 부스 번호 순서.
+/// 통로 그래프를 쓸 수 없을 때 근처 추천에 쓰는 부스 번호 순서.
 nonisolated enum BoothRoute {
     /// 도는 방향.
     enum Direction: Equatable, Sendable {
@@ -8,30 +8,6 @@ nonisolated enum BoothRoute {
         case clockwise
         /// 부스 번호가 작아지는 쪽.
         case counterclockwise
-    }
-
-    /// 두 부스 사이 경로.
-    struct Path: Equatable, Sendable {
-        /// 가는 방향.
-        let direction: Direction
-        /// 출발과 도착 사이에 지나가는 부스 번호 (출발 · 도착 제외, 가는 순서).
-        let passing: [Int]
-    }
-
-    /// 출발에서 도착까지 더 짧은 쪽으로 도는 경로. 같으면 시계 방향.
-    static func path(from start: Int, to destination: Int, boothNumbers: [Int]) -> Path {
-        let ring = boothNumbers.sorted()
-        guard let from = ring.firstIndex(of: start), let to = ring.firstIndex(of: destination), from != to else {
-            return Path(direction: .clockwise, passing: [])
-        }
-        let count = ring.count
-        let forward = (to - from + count) % count
-        let backward = count - forward
-        if forward <= backward {
-            return Path(direction: .clockwise, passing: (1..<forward).map { ring[(from + $0) % count] })
-        }
-        return Path(direction: .counterclockwise,
-                    passing: (1..<backward).map { ring[(from - $0 + count) % count] })
     }
 
     /// 출발 부스에서 한 방향으로 돌며 만나는 다음 부스들. 이미 간 부스는 건너뛴다.

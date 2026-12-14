@@ -36,7 +36,6 @@ nonisolated struct GraphRoutePlanner: Sendable {
     private let linkedNodes: Set<NodeID>
     private let points: [NodeID: RouteFlow.Point]
     private let outgoing: [NodeID: [Traversal]]
-    private let boothUnitsByNode: [NodeID: [UUID]]
 
     init(graph: SetecRoutingGraph, boothUnitsByHall: [SetecExhibitionHall: [UUID]],
          configuration: RouteFlowConfiguration = .init()) {
@@ -51,11 +50,6 @@ nonisolated struct GraphRoutePlanner: Sendable {
 
         let boothNodesByHall = boothUnitsByHall.mapValues { units in units.compactMap { graph.nodeByUnitID[$0] } }
         let flow = RouteFlow(points: points, boothNodesByHall: boothNodesByHall, configuration: configuration)
-        var boothUnitsByNode: [NodeID: [UUID]] = [:]
-        for unit in Set(boothUnitsByHall.values.joined()).sorted(by: { $0.uuidString < $1.uuidString }) {
-            if let node = graph.nodeByUnitID[unit] { boothUnitsByNode[node, default: []].append(unit) }
-        }
-        self.boothUnitsByNode = boothUnitsByNode
 
         var outgoing: [NodeID: [Traversal]] = [:]
         for edge in graph.edges {
@@ -99,20 +93,6 @@ nonisolated struct GraphRoutePlanner: Sendable {
     func flowCosts(from startUnitID: UUID) -> [NodeID: Double]? {
         guard let start = nodeID(for: startUnitID), points[start] != nil else { return nil }
         return search(from: start, penalty: configuration.againstFlowPenalty).costs
-    }
-
-    /// 경로의 통로에서 가지 하나로 연결된 부스를 처음 만나는 순서로 돌려준다.
-    func passingBoothUnitIDs(along path: Path, excluding endpoints: Set<UUID>) -> [UUID] {
-        var seen = endpoints
-        var units: [UUID] = []
-        for node in path.nodeIDs where !linkedNodes.contains(node) {
-            for boothNode in outgoing[node, default: []].map(\.to).sorted() {
-                for unit in boothUnitsByNode[boothNode, default: []] where seen.insert(unit).inserted {
-                    units.append(unit)
-                }
-            }
-        }
-        return units
     }
 
     private func path(from start: NodeID, to destination: NodeID, penalty: Double,

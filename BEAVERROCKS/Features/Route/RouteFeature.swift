@@ -57,30 +57,8 @@ struct RouteFeature {
         }
 
         var routeCoordinates: [IndoorMapCoordinate]? {
-            guard case let .graph(coordinates, _, _) = routing else { return nil }
+            guard case let .graph(coordinates, _) = routing else { return nil }
             return coordinates
-        }
-
-        /// 지나가는 부스 (가는 순서).
-        var passingGames: [CatalogGame] {
-            if case let .graph(_, games, _) = routing { return games }
-            guard case .fallback = routing, let start, let destination else { return [] }
-            let path = BoothRoute.path(from: start.no, to: destination.no, boothNumbers: Self.boothNumbers)
-            return path.passing.compactMap { Catalog.bundled.games.booth($0) }
-        }
-
-        /// 번호순 경로를 그릴 때는 홀 사이를 한 번만 건너도록 경유 부스를 모은다.
-        var mapWaypointUnitIDs: [UUID] {
-            let passing = passingGames
-            if case .graph = routing { return passing.compactMap(\.mapUnitID) }
-            guard let startHall = start?.eventBooth?.hall,
-                  let destinationHall = destination?.eventBooth?.hall else {
-                return passing.compactMap(\.mapUnitID)
-            }
-            let halls = startHall == destinationHall ? [startHall] : [startHall, destinationHall]
-            return halls.flatMap { hall in
-                passing.filter { $0.eventBooth?.hall == hall }.compactMap(\.mapUnitID)
-            }
         }
 
         fileprivate mutating func setRecommendations(_ games: [CatalogGame]) {
@@ -88,8 +66,6 @@ struct RouteFeature {
             let visited = games.filter { visitLog.isVisited($0) }
             recommendations = Array((fresh + visited).prefix(10))
         }
-
-        static let boothNumbers = Catalog.bundled.games.map(\.no)
     }
 
     enum Action: BindableAction {

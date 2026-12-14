@@ -1,8 +1,8 @@
 import ComposableArchitecture
 import Foundation
-import IndoorMapComponents
 import Testing
 @testable import BEAVERROCKS
+@testable import IndoorMapComponents
 
 /// `RouteFeature`: 출발 위치 정하기, 추천, 안내, 도착.
 @MainActor
@@ -26,16 +26,19 @@ struct RouteFeatureTests {
             $0.routing = route
         }
         #expect(store.state.phase == .guiding)
-        let coordinates = try #require(store.state.routeCoordinates)
+        let mapRoute = mapRoute(for: store.state)
+        let startCenter = IndoorMapCoordinate(latitude: 37.495, longitude: 127.070)
+        let destinationCenter = IndoorMapCoordinate(latitude: 37.496, longitude: 127.071)
+        let path = try #require(mapRoute.drawingPath(from: startCenter, to: destinationCenter))
         let graph = try SetecRoutingGraphLoader.loadBundled()
         let startUnit = try #require(start.mapUnitID)
         let endUnit = try #require(destination.mapUnitID)
-        #expect(coordinates.count > 2)
-        #expect(coordinates.first == graph.nodeByUnitID[startUnit].flatMap { graph.nodes[$0] })
-        #expect(coordinates.last == graph.nodeByUnitID[endUnit].flatMap { graph.nodes[$0] })
-        #expect(!store.state.passingGames.contains(start))
-        #expect(!store.state.passingGames.contains(destination))
-        #expect(store.state.mapWaypointUnitIDs == store.state.passingGames.compactMap(\.mapUnitID))
+        #expect(path.points.count > 2)
+        #expect(path.points == store.state.routeCoordinates)
+        #expect(path.points.first == graph.nodeByUnitID[startUnit].flatMap { graph.nodes[$0] })
+        #expect(path.points.last == graph.nodeByUnitID[endUnit].flatMap { graph.nodes[$0] })
+        let linkedCoordinates = Set(graph.nodeByUnitID.values.compactMap { graph.nodes[$0] })
+        #expect(linkedCoordinates.isDisjoint(with: path.points.dropFirst().dropLast()))
 
         await store.send(.relocateButtonTapped) {
             $0.locate = ScanFeature.State(purpose: .routeStart)
@@ -52,9 +55,10 @@ struct RouteFeatureTests {
         #expect(store.state.routeCoordinates == nil)
     }
 
-    @Test func 통로_링크가_없으면_같은_전시관의_번호순_경유_부스로_폴백한다() async throws {
+    @Test func 통로_링크가_없으면_출발과_도착만_직선으로_잇는다() async throws {
         var start = try #require(games.booth(7))
-        start.unitId = "00000000-0000-0000-0000-000000000001"
+        // IMDF에는 있고 통로 그래프에는 링크가 없는 공간.
+        start.unitId = "9277c3ca-42d9-4c93-8b4e-7d6d65063dbe"
         let destination = try #require(games.booth(13))
         let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() } withDependencies: {
             $0.boothRoutingClient = .liveValue
@@ -66,9 +70,28 @@ struct RouteFeatureTests {
         }
 
         #expect(store.state.routeCoordinates == nil)
-        #expect(store.state.passingGames.map(\.no) == [8, 9, 10, 11, 12])
-        let waypoints = [try #require(games.booth(8)?.mapUnitID), try #require(games.booth(12)?.mapUnitID)]
-        #expect(store.state.mapWaypointUnitIDs == waypoints)
+        let startCenter = IndoorMapCoordinate(latitude: 37.495, longitude: 127.070)
+        let destinationCenter = IndoorMapCoordinate(latitude: 37.496, longitude: 127.071)
+        let path = try #require(mapRoute(for: store.state).drawingPath(from: startCenter, to: destinationCenter))
+        #expect(path.points == [startCenter, destinationCenter])
+    }
+
+    @Test func 지도에_도착_위치가_없는_게임은_경로선을_그리지_않는다() async throws {
+        let start = try #require(games.booth(7))
+        let destination = try #require(games.booth(10))
+        let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() } withDependencies: {
+            $0.boothRoutingClient = .liveValue
+        }
+        await store.send(.startPicked(start)) {
+            $0.locate = nil
+            $0.start = start
+            $0.routing = .fallback(.missingLink)
+        }
+
+        let mapRoute = mapRoute(for: store.state)
+        #expect(mapRoute.destinationUnitID == nil)
+        let startCenter = IndoorMapCoordinate(latitude: 37.495, longitude: 127.070)
+        #expect(mapRoute.drawingPath(from: startCenter, to: nil) == nil)
     }
 
     @Test func 출발이_도착과_같으면_근처_부스를_추천하고_고른_부스로_안내한다() async throws {
@@ -152,5 +175,11 @@ struct RouteFeatureTests {
             $0.destination = nil
             $0.recommendations = expected
         }
+    }
+
+    private func mapRoute(for state: RouteFeature.State) -> IndoorMapRoute {
+        IndoorMapRoute(startUnitID: state.start?.mapUnitID, destinationUnitID: state.destination?.mapUnitID,
+                       polyline: state.routeCoordinates, startLabel: "출발",
+                       lineColor: .red, startColor: .green, destinationColor: .blue)
     }
 }

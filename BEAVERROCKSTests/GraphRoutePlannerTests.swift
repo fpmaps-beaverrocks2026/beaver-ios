@@ -13,7 +13,6 @@ struct GraphRoutePlannerTests {
         #expect(plan.path.nodeIDs == ["a", "nw", "west", "sw", "se", "east", "b"])
         #expect(plan.path.lengthMeters > plan.shortest.lengthMeters)
         #expect(plan.appliedPenalty == 3)
-        #expect(ring.planner.passingBoothUnitIDs(along: plan.path, excluding: [ring.start, ring.end]) == ring.counterclockwiseBooths)
 
         #expect(plan.path.coordinates[1] == ring.bend)
         let reverse = try #require(ring.planner.plan(from: ring.end, to: ring.start))
@@ -32,8 +31,7 @@ struct GraphRoutePlannerTests {
     @Test func 근처_추천은_최단거리보다_반시계_흐름_비용을_우선한다() throws {
         let ring = SquareRing(scale: 1)
         let clockwise = try #require(ring.planner.plan(from: ring.start, to: ring.clockwiseBooth))
-        let counterclockwiseBooth = try #require(ring.counterclockwiseBooths.last)
-        let counterclockwise = try #require(ring.planner.plan(from: ring.start, to: counterclockwiseBooth))
+        let counterclockwise = try #require(ring.planner.plan(from: ring.start, to: ring.counterclockwiseBooth))
         let costs = try #require(ring.planner.flowCosts(from: ring.start))
         let clockwiseCost = try #require(costs["c"])
         let counterclockwiseCost = try #require(costs["d"])
@@ -77,8 +75,7 @@ struct GraphRoutePlannerTests {
         #expect(plan.path.nodeIDs == corridor)
         #expect(plan.shortest.nodeIDs == corridor)
         #expect(!plan.usedLinkedNodeFallback)
-        #expect(fixture.planner.passingBoothUnitIDs(along: plan.path, excluding: [fixture.start, fixture.end])
-                == [fixture.adjacentBooth])
+        #expect(!plan.path.coordinates.contains(fixture.adjacentBoothCoordinate))
     }
 
     @Test func 연결된_공간끼리_직행할_수_있고_통로가_없는_경우에만_링크를_경유한다() throws {
@@ -255,17 +252,20 @@ struct GraphRoutePlannerTests {
         let end = UUID()
         let shortcut = UUID()
         let isolated = UUID()
-        let adjacentBooth = UUID()
+        let adjacentBoothCoordinate: IndoorMapCoordinate
         let planner: GraphRoutePlanner
 
         init() {
             func coordinate(_ x: Double, _ y: Double) -> IndoorMapCoordinate {
                 IndoorMapCoordinate(latitude: y / 111_320, longitude: x / 111_320)
             }
+            let adjacentBooth = UUID()
+            let adjacent = coordinate(-5, 11)
+            adjacentBoothCoordinate = adjacent
             let nodes = [
                 "start": coordinate(-6, 0), "left": coordinate(-5, 0), "upperLeft": coordinate(-5, 10),
                 "upperRight": coordinate(5, 10), "right": coordinate(5, 0), "end": coordinate(6, 0),
-                "shortcut": coordinate(0, 0), "isolated": coordinate(0, -1), "adjacent": coordinate(-5, 11),
+                "shortcut": coordinate(0, 0), "isolated": coordinate(0, -1), "adjacent": adjacent,
             ]
             let edges = [
                 ("start", "left"), ("left", "upperLeft"), ("upperLeft", "upperRight"),
@@ -284,7 +284,7 @@ struct GraphRoutePlannerTests {
         let start: UUID
         let end: UUID
         let clockwiseBooth: UUID
-        let counterclockwiseBooths: [UUID]
+        let counterclockwiseBooth: UUID
         let bend: IndoorMapCoordinate
 
         init(scale: Double) {
@@ -311,7 +311,7 @@ struct GraphRoutePlannerTests {
             start = units[0]
             end = units[1]
             clockwiseBooth = units[2]
-            counterclockwiseBooths = [units[5], units[4], units[3]]
+            counterclockwiseBooth = units[3]
             let links = Dictionary(uniqueKeysWithValues: zip(units, ["a", "b", "c", "d", "e", "f"]))
             let graph = SetecRoutingGraph(nodes: nodes, edges: edges, nodeByUnitID: links)
             planner = GraphRoutePlanner(graph: graph, boothUnitsByHall: [.first: units])
