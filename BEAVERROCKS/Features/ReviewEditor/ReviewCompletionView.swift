@@ -8,131 +8,143 @@ struct ReviewCompletionView: View {
     let onBack: () -> Void
     let onContinue: () -> Void
     let onBrowse: () -> Void
+    #if DEBUG
     @State private var showsReceipt = false
+    #endif
 
     var body: some View {
         VStack(spacing: 0) {
-            ReviewEditorBackButton(circled: false, action: onBack)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .trailing) {
-                    Button("Firebase 저장 확인", systemImage: "info.circle") { showsReceipt = true }
-                        .labelStyle(.iconOnly)
-                        .font(.system(size: 19))
-                        .frame(width: 44, height: 44)
-                        .contentShape(.rect)
-                        .buttonStyle(PressScaleButtonStyle())
-                }
-                .padding(.horizontal, 14)
-
+            header
             GeometryReader { geometry in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 25) {
-                        badge
-                            .frame(maxWidth: .infinity)
-                        Spacer(minLength: 0)
+                    VStack(alignment: .leading, spacing: 36) {
+                        ViewThatFits(in: .horizontal) {
+                            StarRatingView(stars: review.stars, size: 58, spacing: 0, showsLabel: false)
+                            StarRatingView(stars: review.stars, size: 48, spacing: 0, showsLabel: false)
+                        }
+                        .frame(height: 65, alignment: .topLeading)
                         reviewSummary
                     }
-                    .frame(minHeight: max(0, geometry.size.height - 30))
-                    .padding(.horizontal, 30)
-                    .padding(.vertical, 15)
-                    .frame(maxWidth: 520)
+                    .frame(maxWidth: 312, alignment: .leading)
+                    .padding(.horizontal, BeaverUI.Spacing._24)
                     .frame(maxWidth: .infinity)
+                    .padding(.top, min(125, max(24, geometry.size.height * 0.2)))
+                    .padding(.bottom, BeaverUI.Spacing._24)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-
-            VStack(spacing: 9) {
-                Button("다음 탐색으로 넘어가기", action: onContinue)
-                    .buttonStyle(.capsulePrimary)
-                Button(action: onBrowse) {
-                    Text("부스 평론 둘러 보기")
-                        .font(.subheadline)
-                        .underline()
-                        .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                        .frame(minHeight: 44)
-                        .contentShape(.rect)
-                }
-                // 글자 링크는 크기를 그대로 두고 어두워지기만 한다.
-                .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
+            footer
         }
         .background {
             completionBackground
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
         }
-        .sheet(isPresented: $showsReceipt) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Firebase 저장 확인").font(.headline)
-                Text("Firestore에서 저장 응답을 받았어요. 콘솔에서 아래 문서의 updatedAt과 내용을 확인할 수 있어요.")
-                Text("프로젝트 \(receipt.projectID)")
-                Text(receipt.documentPath).font(.footnote.monospaced())
-                    .textSelection(.enabled)
-            }
-            .padding(24)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .presentationDetents([.medium])
-        }
     }
 
-    private var badge: some View {
-        Circle()
-            .fill(
-                LinearGradient(
-                    colors: [Color(red: 0.27, green: 0.07, blue: 0.07), Color(red: 0.31, green: 0.15, blue: 0.13)],
-                    startPoint: .topTrailing, endPoint: .bottomLeading
-                )
-            )
-            .overlay {
-                Circle()
-                    .fill(.white.opacity(0.035))
-                    .overlay { Circle().strokeBorder(.white.opacity(0.15), lineWidth: 1) }
-                    .padding(30)
+    private var header: some View {
+        BoothScreenHeader(title: "내 평론", onBack: onBack)
+        #if DEBUG
+            .overlay(alignment: .trailing) {
+                BeaverUI.GlassIconButton("Firebase 저장 확인", systemImage: "info.circle", action: {
+                    showsReceipt = true
+                })
+                .padding(.trailing, BeaverUI.Spacing._16)
             }
-            .overlay {
-                ViewThatFits(in: .horizontal) {
-                    StarRatingView(stars: review.stars, size: 43, spacing: 5, showsLabel: false)
-                    StarRatingView(stars: review.stars, size: 29, spacing: 4, showsLabel: false)
+            .sheet(isPresented: $showsReceipt) {
+                VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                    Text("Firebase 저장 확인").font(.headline)
+                    Text("Firestore에서 저장 응답을 받았어요. 콘솔에서 아래 문서의 updatedAt과 내용을 확인할 수 있어요.")
+                    Text("프로젝트 \(receipt.projectID)")
+                    Text(receipt.documentPath).font(.footnote.monospaced())
+                        .textSelection(.enabled)
                 }
-                .padding(18)
+                .padding(BeaverUI.Spacing._24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .presentationDetents([.medium])
             }
-            .frame(maxWidth: 310)
+        #endif
     }
 
     private var reviewSummary: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
             Text(verbatim: ReviewContentFilter.maskProfanity(in: review.text))
-                .font(.body)
+                .beaverTypography(.title2)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: ReviewContentFilter.maskProfanity(in: review.displayAuthor))
-                .font(.caption)
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-            Text(game.titleKo)
-                .font(.title3.weight(.semibold))
-                .padding(.top, 12)
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
+                Text(game.titleKo)
+                    .beaverTypography(.body2.weight(.bold))
+                Text(verbatim: "\(ReviewContentFilter.maskProfanity(in: review.displayAuthor)) · \(timestamp)")
+                    .beaverTypography(.caption1)
+                    .foregroundStyle(BoothScreenColors.secondaryText)
+            }
         }
+        .foregroundStyle(BoothScreenColors.primaryText)
         .accessibilityElement(children: .combine)
+    }
+
+    private var timestamp: String {
+        let format = Date.VerbatimFormatStyle(
+            format: "\(day: .defaultDigits)일 \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))시 \(minute: .twoDigits)분",
+            locale: Locale(identifier: "ko_KR"),
+            timeZone: .current,
+            calendar: .current
+        )
+        return review.date.formatted(format)
+    }
+
+    private var footer: some View {
+        VStack(spacing: 0) {
+            Button("부스 상세로 돌아가기", action: onContinue)
+                .buttonStyle(.capsulePrimary)
+            Button(action: onBrowse) {
+                Text("부스 평론 둘러 보기")
+                    .underline()
+                    .beaverTypography(.caption1)
+                    .foregroundStyle(BoothScreenColors.secondaryText)
+                    .frame(minWidth: Theme.touchMinimum, minHeight: Theme.touchMinimum)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(PressScaleButtonStyle(pressedScale: 1))
+        }
+        .padding(.horizontal, BeaverUI.Spacing._16)
     }
 
     private var completionBackground: some View {
         ZStack {
-            LinearGradient(
-                colors: [BeaverUI.ColorToken.Surface.background, Color(red: 0.27, green: 0.11, blue: 0.11)],
-                startPoint: .top, endPoint: .bottomTrailing
+            EllipticalGradient(
+                stops: [
+                    .init(color: BeaverUI.ColorToken.Surface.background, location: 0),
+                    .init(color: Color(red: 40 / 255, green: 28 / 255, blue: 28 / 255), location: 0.35833),
+                    .init(color: Color(red: 61 / 255, green: 36 / 255, blue: 36 / 255), location: 0.71666),
+                    .init(color: Color(red: 74 / 255, green: 28 / 255, blue: 28 / 255), location: 1)
+                ],
+                center: .top,
+                endRadiusFraction: 2
             )
             Canvas { context, size in
-                let tile: CGFloat = 39
-                for row in 0..<4 {
-                    for column in 0...row {
-                        let x = CGFloat(column + 1) * (tile + 7)
-                        let y = CGFloat(row) * (tile + 7)
-                        let cornerTile = CGRect(x: x - 60, y: size.height - y - tile - 25, width: tile, height: tile)
-                        let oppositeTile = CGRect(x: size.width - x + 13, y: y + 36, width: tile, height: tile)
-                        for rect in [cornerTile, oppositeTile] {
-                            context.fill(Path(roundedRect: rect, cornerRadius: 6), with: .color(BeaverUI.ColorToken.primaryLight.opacity(0.09)))
-                        }
+                let scale = size.width / 402
+                let diameter = 471 * scale
+                let upperCircle = CGRect(x: -242 * scale, y: -diameter / 2, width: diameter, height: diameter)
+                let lowerCircle = CGRect(x: 160 * scale, y: size.height * 335 / 874, width: diameter, height: diameter)
+                let colors = Gradient(colors: [BeaverUI.ColorToken.primaryDark.opacity(0.06),
+                                               BeaverUI.ColorToken.primaryDark.opacity(0.22)])
+                for circle in [upperCircle, lowerCircle] {
+                    context.fill(Path(ellipseIn: circle), with: .linearGradient(
+                        colors, startPoint: CGPoint(x: circle.maxX, y: circle.minY),
+                        endPoint: CGPoint(x: circle.minX, y: circle.maxY)
+                    ))
+                }
+
+                let tile = 43.24 * scale
+                let tileColor = Color(red: 1, green: 112 / 255, blue: 112 / 255).opacity(0.1)
+                let columnsByRow = [[0], [0, 1], [1, 2], [0, 1]]
+                for (row, columns) in columnsByRow.enumerated() {
+                    for column in columns {
+                        let x = (CGFloat(column) * 52.38 - 5) * scale
+                        let y = size.height * 562 / 874 + CGFloat(row) * 51.77 * scale
+                        let rect = CGRect(x: x, y: y, width: tile, height: tile)
+                        context.fill(Path(roundedRect: rect, cornerRadius: 5.18 * scale), with: .color(tileColor))
                     }
                 }
             }

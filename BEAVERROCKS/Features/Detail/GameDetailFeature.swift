@@ -117,7 +117,8 @@ struct GameDetailFeature {
                 return .none
             case .reviewEditor(.presented(.delegate(.continueExploring))):
                 state.reviewEditor = nil
-                return .run { _ in await dismiss() }
+                state.selectedTab = .myReview
+                return .none
             case .reviewEditor(.presented(.delegate(.browseReviews))):
                 state.reviewEditor = nil
                 state.selectedTab = .othersReviews

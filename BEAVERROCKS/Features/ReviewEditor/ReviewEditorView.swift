@@ -208,23 +208,6 @@ struct ReviewEditorView: View {
     }
 }
 
-struct ReviewEditorBackButton: View {
-    var circled = true
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "chevron.left")
-                .font(.system(size: 19, weight: .semibold))
-                .frame(width: 44, height: 44)
-                .background(circled ? BeaverUI.ColorToken.Surface.card : .clear, in: .circle)
-                .contentShape(.circle)
-        }
-        .buttonStyle(PressScaleButtonStyle())
-        .accessibilityLabel("뒤로")
-    }
-}
-
 private extension ReviewSaveError {
     var message: String {
         switch self {
