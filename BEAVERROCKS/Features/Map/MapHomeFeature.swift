@@ -106,6 +106,8 @@ struct MapHomeFeature {
         case binding(BindingAction<State>)
         /// 지도 위 검색창을 눌렀을 때. 검색 화면을 연다.
         case searchBarTapped
+        /// 검색 화면을 열면서 음성 입력을 시작한다.
+        case searchMicrophoneTapped
         /// 검색에서 고른 부스를 지도에서 보여준다.
         case searchResultSelected(CatalogGame)
         /// 부모가 보낸다: 이 부스를 지도에서 보여준다.
@@ -138,6 +140,13 @@ struct MapHomeFeature {
             case .searchBarTapped:
                 state.search = SearchFeature.State()
                 return .none
+
+            case .searchMicrophoneTapped:
+                guard state.search == nil else { return .none }
+                var search = SearchFeature.State()
+                search.isFocused = false
+                state.search = search
+                return .send(.search(.presented(.microphoneTapped)))
 
             case .search(.presented(.delegate(.close))):
                 state.search = nil
