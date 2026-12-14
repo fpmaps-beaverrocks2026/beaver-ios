@@ -68,6 +68,7 @@
     <p>평론을 등록하거나 수정할 때 Cloud Firestore에 평론 ID, 작성자 ID, 부스 번호, 별점에 해당하는 점수, 평론 내용, 태그, 선택 입력한 평론가 이름, 최종 저장 시각과 행사 모니터 공개 동의 여부를 저장합니다. 이 정보는 평론을 저장·표시하고 작성자 차단을 적용하는 데 사용합니다.</p>
     <p>앱에서 평론을 신고하면 신고 사유, 부스 번호와 평론 ID를 채운 메일이 열립니다. 메일을 보내면 운영팀이 그 내용을 받아 신고를 확인합니다.</p>
     <p>Firebase SDK는 서비스 운영과 기술 진단을 위해 앱, 기기 및 운영체제 정보를 처리할 수 있습니다.</p>
+    <p>행사 앱을 개선하고 이용 현황을 파악하기 위해 Google Analytics for Firebase로 앱 사용 통계를 수집합니다. 화면 조회, 부스 조회·검색·스캔·길 안내·방문 표시, 평론 작성·수정·삭제·신고, 작성자 차단 등의 기능 사용 내역과 부스 코드, 별점, 평론 길이 구간, 신고 사유 유형과 메일 열기 여부 등의 정보를 수집합니다. 텍스트 검색어는 앞 40자까지만 보내며, 이메일 주소에 쓰이는 @ 기호가 있거나 숫자가 6자 이상 연속되면 검색어를 보내지 않습니다. 음성 검색어, 평론 본문, 닉네임, 신고 메일 내용은 애널리틱스로 보내지 않습니다. Google은 Firebase가 생성하는 앱 인스턴스 ID, 기기 모델, 운영체제, 앱 버전, IP 주소를 바탕으로 추정한 대략적인 지역(국가·도시 수준) 등을 처리할 수 있습니다. 광고 식별자(IDFA)와 공급업체 식별자(IDFV)는 수집하지 않으며, 애널리틱스 데이터는 광고·맞춤 광고·추적에 사용하지 않습니다.</p>
 
     <h2>평론 공개와 모니터 표시</h2>
     <p>등록한 평론과 입력한 평론가 이름은 다른 앱 이용자가 볼 수 있습니다. 행사 당일 BeaverMaps 2026 부스의 대형 모니터에는 모니터 공개에 동의한 평론과 평론가 이름을 표시합니다. 평론 수정 화면에서 모니터 공개 선택을 바꿔 저장할 수 있습니다.</p>
@@ -79,7 +80,7 @@
 
     <h2>외부 서비스</h2>
     <ul>
-      <li><strong>Google Firebase.</strong> 평론 저장과 조회에 Cloud Firestore를 사용합니다. 이전 버전에서 작성한 평론의 수정 권한을 옮길 때는 기기에 남아 있는 기존 Firebase Authentication 세션을 사용합니다. 이전이 끝나면 앱에서 해당 세션을 종료합니다. <a href="https://firebase.google.com/support/privacy">Firebase 개인정보 보호 및 보안</a></li>
+      <li><strong>Google Firebase.</strong> 평론 저장과 조회에 Cloud Firestore를 사용합니다. 이전 버전에서 작성한 평론의 수정 권한을 옮길 때는 기기에 남아 있는 기존 Firebase Authentication 세션을 사용합니다. 이전이 끝나면 앱에서 해당 세션을 종료합니다. 앱 사용 통계를 수집하는 데 Google Analytics for Firebase를 사용합니다. <a href="https://firebase.google.com/support/privacy">Firebase 개인정보 보호 및 보안</a>, <a href="https://policies.google.com/privacy?hl=ko">Google 개인정보처리방침</a></li>
       <li><strong>Apple.</strong> 음성 검색에 Apple의 음성 인식 서비스를 사용합니다. <a href="https://www.apple.com/kr/legal/privacy/">Apple 개인정보 처리방침</a></li>
       <li><strong>YouTube.</strong> 앱 안에서 게임 소개 영상을 재생하면 YouTube에 접속합니다. YouTube는 영상 재생 과정에서 IP 주소, 기기 및 재생 활동 등의 정보를 자체 방침에 따라 처리할 수 있습니다. <a href="https://policies.google.com/privacy?hl=ko">Google 개인정보처리방침</a></li>
       <li><strong>GitHub Pages.</strong> 이 처리방침과 커뮤니티 이용 규칙 페이지는 GitHub Pages에서 제공합니다. 페이지 접속에 관한 정보는 GitHub의 방침이 적용됩니다. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a></li>
@@ -87,6 +88,7 @@
 
     <h2>보유 기간과 파기</h2>
     <p>평론은 삭제 요청이 처리되거나 서비스가 종료될 때까지 보유합니다. 등록한 평론을 앱에서 삭제하면 공개 평론 문서와 기기에 저장된 평론 및 수정 키가 삭제됩니다. Cloud Firestore에 별도로 기록된 권한 확인용 수정 키와 제출 시각은 공개 평론 삭제 후에도 남습니다. 운영팀이 숨긴 평론은 공개 목록에서 내려가며 운영 보류 기록에 보관될 수 있습니다. 법령에 따라 보존이 필요한 정보는 해당 기간이 끝난 뒤 삭제합니다.</p>
+    <p>앱 사용 통계의 사용자 및 이벤트 데이터는 Google 애널리틱스 데이터 보관 설정에 따라 최대 14개월간 보관합니다.</p>
 
     <h2>개인정보 문의와 권리 행사</h2>
     <p>BeaverMaps 2026 운영팀 핑거프린트에 개인정보 열람, 정정, 삭제, 처리 정지 및 모니터 공개 동의 철회를 요청할 수 있습니다. 앱을 삭제한 뒤 기존 평론의 수정 키에 접근할 수 없게 되면 앱에서 해당 평론을 수정하거나 삭제할 수 없습니다. 이 경우 아래 이메일로 삭제를 요청할 수 있습니다.</p>
