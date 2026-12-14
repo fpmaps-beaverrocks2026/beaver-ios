@@ -7,6 +7,7 @@ nonisolated enum ReviewContentFilter {
         "씨발", "씨팔", "시팔", "씨바", "씨벌", "개새끼", "병신", "븅신", "지랄", "꺼져",
         "느금마", "니애미", "애미뒤", "좆", "존나", "죽어버려", "죽여버려",
         "ㅅㅂ", "ㅆㅂ", "ㅆ발", "ㅂㅅ", "ㅈㄹ", "ㅈㄴ", "개같은", "개같네", "엿먹어",
+        "섹스", "쎅스", "섹쓰", "딸딸이",
     ].map(compact)
 
     private static let koreanPattern: NSRegularExpression = {
@@ -17,7 +18,10 @@ nonisolated enum ReviewContentFilter {
     }()
 
     private static let englishPattern: NSRegularExpression = {
-        let terms = ["fuck", "fucking", "motherfucker", "bitch", "asshole", "shit", "kill yourself"]
+        let terms = [
+            "fuck", "fucking", "motherfucker", "bitch", "asshole", "shit", "kill yourself",
+            "sex", "porn", "porno", "pussy", "blowjob", "dildo", "rape", "nudes",
+        ]
             .sorted { $0.count > $1.count }
             .map { compact($0).map(String.init).joined(separator: #"[^\p{L}\p{N}]*"#) }
             .joined(separator: "|")
