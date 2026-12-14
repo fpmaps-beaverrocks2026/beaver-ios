@@ -14,27 +14,32 @@ struct GameDetailView: View {
     private var game: CatalogGame { store.game }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                BoothBannerCard(game: game, style: .hero)
-                    .padding(.top, BeaverUI.Spacing._8)
-                introduction
-                    .padding(.top, BeaverUI.Spacing._24)
-                UnderlineTabBar(tabs: GameDetailFeature.Tab.allCases, title: \.title, selection: $store.selectedTab)
-                    .padding(.top, BeaverUI.Spacing._24)
-                tabContent
-                    .padding(.top, BeaverUI.Spacing._10)
+        VStack(spacing: 0) {
+            BoothScreenHeader(title: game.titleKo) { store.send(.closeButtonTapped) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    DetailHeroView(game: game, matchPercent: store.matchPercent)
+                        .padding(.top, BeaverUI.Spacing._20 + 1)
+                    introduction
+                        .padding(.top, BeaverUI.Spacing._24)
+                    UnderlineTabBar(tabs: GameDetailFeature.Tab.allCases, title: \.title, selection: $store.selectedTab)
+                        .padding(.top, BeaverUI.Spacing._20)
+                    tabContent
+                        .padding(.top, BeaverUI.Spacing._12)
+                }
+                .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.bottom, BeaverUI.Spacing._24)
             }
-            .padding(.horizontal, BeaverUI.Spacing._16)
-            .padding(.bottom, BeaverUI.Spacing._24)
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
+            .refreshable {
+                guard store.selectedTab == .othersReviews else { return }
+                await Task { await store.send(.reviewList(.refresh)).finish() }.value
+            }
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .background(BeaverUI.ColorToken.Surface.background)
-        .safeAreaInset(edge: .bottom) { actionBar }
-        .navigationTitle(game.titleKo)
-        .navigationBarTitleDisplayMode(.inline)
-        // 툴바 아이콘은 주요색 대신 본문 색으로.
-        .tint(BeaverUI.ColorToken.Text.primary)
+        .background(BeaverUI.ColorToken.Surface.background.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
+        .tint(BoothScreenColors.primaryText)
         .fullScreenCover(item: $store.scope(state: \.reviewEditor, action: \.reviewEditor)) { editorStore in
             ReviewEditorView(store: editorStore)
         }
@@ -45,25 +50,20 @@ struct GameDetailView: View {
             if phase == .active { store.send(.boothReviewsVisible) }
         }
         .modifier(ReviewModerationAlert(store: store.scope(state: \.reviewList, action: \.reviewList)))
-        .refreshable {
-            guard store.selectedTab == .othersReviews else { return }
-            await Task { await store.send(.reviewList(.refresh)).finish() }.value
-        }
     }
 
     // MARK: - 게임 소개
 
     /// 「게임 소개」 제목 + 핵심 한 줄 + 설명. 긴 설명은 처음에 세 줄만 보여준다.
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
+        VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
             Text("게임 소개")
-                .beaverTypography(.caption1.weight(.medium))
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .beaverTypography(.caption1)
+                .foregroundStyle(BoothScreenColors.primaryText)
                 .accessibilityAddTraits(.isHeader)
             Text([game.coreKo, game.descKo].filter { !$0.isEmpty }.joined(separator: "\n"))
-                // Hi-Fi: 16pt, 줄 높이 19.2로 촘촘하게.
-                .beaverTypography(.body2.weight(.regular).lineHeight(19.2))
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                .beaverTypography(.caption1)
+                .foregroundStyle(BoothScreenColors.secondaryText)
                 .lineLimit(store.showsFullDescription ? nil : 3)
             if game.descKo.count > 80 {
                 Button(store.showsFullDescription ? "접기" : "더 보기") {
@@ -72,7 +72,7 @@ struct GameDetailView: View {
                                animation: Motion.resolved(Motion.morph, reduceMotion: reduceMotion))
                 }
                 .beaverTypography(.caption1.weight(.medium))
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .foregroundStyle(BoothScreenColors.primaryText)
                 // 시안의 촘촘한 간격을 지키면서 누르는 영역은 넉넉히 둔다.
                 .contentShape(.rect.inset(by: -12))
             }
@@ -141,7 +141,7 @@ struct GameDetailView: View {
     @ViewBuilder
     private var myReview: some View {
         if let review = store.myReview {
-            ReviewCardView(review: review, author: "나", showsModerationMenu: true)
+            ReviewCardView(review: review, author: review.displayAuthor, showsModerationMenu: true)
                 .overlay(alignment: .topTrailing) {
                     ReviewModerationMenu(
                         ownReview: review,
@@ -153,19 +153,9 @@ struct GameDetailView: View {
                 ProgressView("평론 삭제 중")
                     .padding(.top, BeaverUI.Spacing._8)
             }
-            Text(saveStatus(for: review))
-                .beaverTypography(.caption2.weight(.regular))
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                .padding(.top, BeaverUI.Spacing._8)
         } else {
-            ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼으로 평론을 작성하고 공유해보세요!")
+            ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼을 평론을 작성하고 공유해보세요!")
         }
-    }
-
-    private func saveStatus(for review: Review) -> String {
-        guard let receipt = review.saveReceipt else { return "이 기기의 저장 기록이에요. 공유하려면 평론을 다시 등록해 주세요." }
-        if receipt.projectID.hasPrefix("demo-") { return "로컬 에뮬레이터에 저장했어요." }
-        return "Firebase 저장을 확인했어요."
     }
 
     // MARK: - 아래쪽 버튼
@@ -189,7 +179,7 @@ struct GameDetailView: View {
                 Button {
                     store.send(.reviewButtonTapped)
                 } label: {
-                    Label(store.myReview == nil ? "내 평론 남기기" : "내 평론 수정하기", systemImage: "pencil.and.scribble")
+                    Label(store.myReview == nil ? "내 평론 남기기" : "내 평론 수정하기", systemImage: "pencil.tip")
                 }
                 .buttonStyle(.capsulePrimary)
                 .disabled(store.isDeletingReview)
@@ -207,18 +197,13 @@ struct GameDetailView: View {
     }
 }
 
-/// 시트로 여는 부스 상세 (스캔 화면). 내비게이션 스택과 닫기 버튼을 붙인다.
+/// 스캔에서 시트로 여는 부스 상세.
 struct GameDetailSheet: View {
     let store: StoreOf<GameDetailFeature>
 
     var body: some View {
         NavigationStack {
             GameDetailView(store: store)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button(role: .close) { store.send(.closeButtonTapped) }
-                    }
-                }
         }
         .presentationDetents([.large])
         .presentationBackground(BeaverUI.ColorToken.Surface.background)

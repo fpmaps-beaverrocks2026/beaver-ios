@@ -13,17 +13,18 @@ struct ReviewCardView: View {
 
     var body: some View {
         // Hi-Fi: 작성자 12 → 별 → 한 줄 평 14.
-        VStack(alignment: .leading, spacing: BeaverUI.Spacing._10) {
-            Text(verbatim: ReviewContentFilter.maskProfanity(in: author))
-                .beaverTypography(.caption2.weight(.regular))
-                .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                .padding(.trailing, showsModerationMenu ? 36 : 0)
-            StarRatingView(stars: stars)
+        VStack(alignment: .leading, spacing: BeaverUI.Spacing._8) {
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
+                Text(verbatim: ReviewContentFilter.maskProfanity(in: author))
+                    .beaverTypography(.caption2)
+                    .foregroundStyle(BoothScreenColors.secondaryText)
+                    .padding(.trailing, showsModerationMenu ? 36 : 0)
+                StarRatingView(stars: stars)
+            }
             Text(verbatim: "“\(ReviewContentFilter.maskProfanity(in: text))”")
-                .beaverTypography(.caption1.weight(.regular))
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .beaverTypography(.caption1)
+                .foregroundStyle(BoothScreenColors.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, BeaverUI.Spacing._4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(BeaverUI.Spacing._16)
@@ -47,19 +48,22 @@ struct ReviewPlaceholderCardView: View {
     var showsStars = true
 
     var body: some View {
-        VStack(spacing: BeaverUI.Spacing._16) {
+        VStack(spacing: BeaverUI.Spacing._8) {
             Text(message)
-                .beaverTypography(.caption1.weight(.regular))
-                .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                .beaverTypography(.caption1)
+                .foregroundStyle(BoothScreenColors.primaryText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if showsStars {
-                StarRatingView(stars: 0, size: 36, spacing: 12, showsLabel: false)
-                    .accessibilityHidden(true)
+                ViewThatFits(in: .horizontal) {
+                    StarRatingView(stars: 0, size: 40, spacing: 8, showsLabel: false)
+                    StarRatingView(stars: 0, size: 28, spacing: 6, showsLabel: false)
+                }
+                .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, BeaverUI.Spacing._20)
+        .padding(.vertical, BeaverUI.Spacing._16)
         .padding(.horizontal, BeaverUI.Spacing._16)
         .background(BeaverUI.ColorToken.Surface.card, in: .rect(cornerRadius: BeaverUI.Radius.bookSearch))
     }
@@ -68,7 +72,7 @@ struct ReviewPlaceholderCardView: View {
 #Preview {
     VStack(spacing: 12) {
         ReviewCardView(author: "익명 비버", stars: 5, text: "손맛이 좋은 퍼즐 게임")
-        ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼으로 평론을 작성하고 공유해보세요!")
+        ReviewPlaceholderCardView(message: "아직 내가 남긴 평론이 없어요.\n아래 버튼을 평론을 작성하고 공유해보세요!")
     }
     .padding()
     .background(BeaverUI.ColorToken.Surface.background)

@@ -26,7 +26,7 @@ struct GameInfoView: View {
                 } else {
                     Text("등록된 부스 위치 정보가 없어요.")
                         .beaverTypography(.caption1)
-                        .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
+                        .foregroundStyle(BoothScreenColors.secondaryText)
                 }
             }
 
@@ -37,7 +37,7 @@ struct GameInfoView: View {
                         Text("↗").accessibilityHidden(true)
                     }
                     .beaverTypography(.caption1)
-                    .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                    .foregroundStyle(BoothScreenColors.primaryText)
                     .frame(minHeight: Theme.touchMinimum)
                     .contentShape(.rect)
                 }
@@ -57,7 +57,7 @@ struct GameInfoView: View {
                     .overlay {
                         Image(systemName: "play.fill")
                             .font(.system(size: 28))
-                            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+                            .foregroundStyle(BoothScreenColors.primaryText)
                     }
                     .contentShape(.rect)
             }
@@ -69,7 +69,7 @@ struct GameInfoView: View {
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
             .beaverTypography(.caption1)
-            .foregroundStyle(BeaverUI.ColorToken.Text.primary)
+            .foregroundStyle(BoothScreenColors.primaryText)
             .accessibilityAddTraits(.isHeader)
     }
 }
