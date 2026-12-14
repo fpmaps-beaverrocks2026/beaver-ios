@@ -144,6 +144,7 @@ struct MapHomeFeatureTests {
         await store.receive(\.route.locate.delegate.startLocated) {
             $0.route?.locate = nil
             $0.route?.start = start
+            $0.route?.routing = .fallback(.graphUnavailable)
         }
         #expect(store.state.route?.phase == .guiding)
         #expect(!store.state.visitLog.isVisited(destination))
@@ -244,6 +245,7 @@ struct MapHomeFeatureTests {
         await store.receive(\.route.locate.delegate.startLocated) {
             $0.route?.locate = nil
             $0.route?.start = game
+            $0.route?.routing = .fallback(.graphUnavailable)
         }
         #expect(store.state.route?.phase == .guiding)
         #expect(store.state.route?.destination == destination)

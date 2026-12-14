@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import IndoorMapComponents
 import Testing
 @testable import BEAVERROCKS
 
@@ -9,31 +10,63 @@ import Testing
 struct RouteFeatureTests {
     let games = Catalog.bundled.games
 
-    @Test func 도착_부스로_열면_카메라부터_열고_간판으로_찾은_부스를_출발로_쓴다() async {
-        let destination = games[10]
-        let start = games[3]
-        let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() }
+    @Test func 간판으로_찾은_부스에서_다른_전시관까지_통로_경로를_그린다() async throws {
+        let start = try #require(games.first { $0.eventBooth?.hall == .first })
+        let destination = try #require(games.last { $0.eventBooth?.hall == .second })
+        let route = BoothRoutingClient.liveValue.route(start, destination)
+        let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() } withDependencies: {
+            $0.boothRoutingClient = .liveValue
+        }
         #expect(store.state.phase == .locating)
         #expect(store.state.locate?.purpose == .routeStart)
 
         await store.send(\.locate.delegate.startLocated, start) {
             $0.locate = nil
             $0.start = start
+            $0.routing = route
         }
         #expect(store.state.phase == .guiding)
-        #expect(store.state.path?.passing.count == 6)
-        #expect(store.state.passingGames.map(\.no) == Array(start.no + 1 ..< destination.no))
+        let coordinates = try #require(store.state.routeCoordinates)
+        let graph = try SetecRoutingGraphLoader.loadBundled()
+        let startUnit = try #require(start.mapUnitID)
+        let endUnit = try #require(destination.mapUnitID)
+        #expect(coordinates.count > 2)
+        #expect(coordinates.first == graph.nodeByUnitID[startUnit].flatMap { graph.nodes[$0] })
+        #expect(coordinates.last == graph.nodeByUnitID[endUnit].flatMap { graph.nodes[$0] })
+        #expect(!store.state.passingGames.contains(start))
+        #expect(!store.state.passingGames.contains(destination))
+        #expect(store.state.mapWaypointUnitIDs == store.state.passingGames.compactMap(\.mapUnitID))
+
+        await store.send(.relocateButtonTapped) {
+            $0.locate = ScanFeature.State(purpose: .routeStart)
+        }
+        await store.send(.startPicked(destination)) {
+            $0.locate = nil
+            $0.start = destination
+            $0.destination = nil
+            $0.routing = nil
+        }
+        #expect(store.state.phase == .nearby)
+        #expect(store.state.routeCoordinates == nil)
     }
 
-    @Test func 같은_전시관_안내에는_다른_전시관의_경유_부스를_그리지_않는다() throws {
-        let start = try #require(games.booth(7))
+    @Test func 통로_링크가_없으면_같은_전시관의_번호순_경유_부스로_폴백한다() async throws {
+        var start = try #require(games.booth(7))
+        start.unitId = "00000000-0000-0000-0000-000000000001"
         let destination = try #require(games.booth(13))
-        var state = RouteFeature.State(start: start)
-        state.destination = destination
+        let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() } withDependencies: {
+            $0.boothRoutingClient = .liveValue
+        }
+        await store.send(.startPicked(start)) {
+            $0.locate = nil
+            $0.start = start
+            $0.routing = .fallback(.missingLink)
+        }
 
-        #expect(state.path?.passing == [8, 9, 10, 11, 12])
+        #expect(store.state.routeCoordinates == nil)
+        #expect(store.state.passingGames.map(\.no) == [8, 9, 10, 11, 12])
         let waypoints = [try #require(games.booth(8)?.mapUnitID), try #require(games.booth(12)?.mapUnitID)]
-        #expect(state.mapWaypointUnitIDs == waypoints)
+        #expect(store.state.mapWaypointUnitIDs == waypoints)
     }
 
     @Test func 출발이_도착과_같으면_근처_부스를_추천하고_고른_부스로_안내한다() async throws {
@@ -52,6 +85,7 @@ struct RouteFeatureTests {
         let recommendation = try #require(store.state.recommendations.first)
         await store.send(\.recommendationTapped, recommendation) {
             $0.destination = recommendation
+            $0.routing = .fallback(.graphUnavailable)
         }
         #expect(store.state.phase == .guiding)
         #expect(store.state.start == destination)
