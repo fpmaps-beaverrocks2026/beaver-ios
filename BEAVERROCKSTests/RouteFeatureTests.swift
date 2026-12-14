@@ -14,9 +14,9 @@ struct RouteFeatureTests {
         let start = games[3]
         let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() }
         #expect(store.state.phase == .locating)
-        #expect(store.state.locate != nil)
+        #expect(store.state.locate?.purpose == .routeStart)
 
-        await store.send(\.locate.delegate.showOnMapRequested, start) {
+        await store.send(\.locate.delegate.startLocated, start) {
             $0.locate = nil
             $0.start = start
         }

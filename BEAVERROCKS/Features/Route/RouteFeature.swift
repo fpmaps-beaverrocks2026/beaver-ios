@@ -39,7 +39,7 @@ struct RouteFeature {
         /// 도착할 부스로 시작한다. 출발 위치를 찍는 카메라부터 연다.
         init(destination: CatalogGame) {
             self.destination = destination
-            self.locate = ScanFeature.State()
+            self.locate = ScanFeature.State(purpose: .routeStart)
         }
 
         /// 출발 부스로 시작한다. 가까운 부스를 추천한다.
@@ -122,7 +122,7 @@ struct RouteFeature {
                 return .none
 
             // 간판으로 찾은 부스(「여기서 출발」)를 출발로 쓴다. 방문 기록은 스캔이 남긴다.
-            case let .locate(.presented(.delegate(.showOnMapRequested(game)))):
+            case let .locate(.presented(.delegate(.startLocated(game)))):
                 setStart(game, in: &state)
                 return .none
 
@@ -137,7 +137,7 @@ struct RouteFeature {
                 return .none
 
             case .relocateButtonTapped:
-                state.locate = ScanFeature.State()
+                state.locate = ScanFeature.State(purpose: .routeStart)
                 return .none
 
             case let .recommendationTapped(game):
