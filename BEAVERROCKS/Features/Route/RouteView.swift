@@ -61,14 +61,19 @@ struct RouteView: View {
 
     private var mapRoute: IndoorMapRoute? {
         guard let start = store.start else { return nil }
+        let showsCurrentLocation = store.phase != .guiding
         return IndoorMapRoute(
             startUnitID: start.mapUnitID,
             destinationUnitID: store.destination?.mapUnitID,
             polyline: store.routeCoordinates,
-            startLabel: store.phase == .guiding ? "출발" : "현재",
+            startLabel: showsCurrentLocation ? "현재" : "출발",
             lineColor: UIColor(BeaverUI.ColorToken.primaryLight),
             startColor: UIColor(BeaverUI.ColorToken.Pin.startBackgroundFill),
-            destinationColor: UIColor(BeaverUI.ColorToken.Pin.endBackgroundFill)
+            destinationColor: UIColor(BeaverUI.ColorToken.Pin.endBackgroundFill),
+            startStrokeColor: UIColor(BeaverUI.ColorToken.Pin.startStroke),
+            destinationStrokeColor: UIColor(BeaverUI.ColorToken.Pin.endStroke),
+            pinTextColor: UIColor(BeaverUI.ColorToken.Pin.text),
+            showsCurrentLocation: showsCurrentLocation
         )
     }
 

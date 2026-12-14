@@ -10,10 +10,16 @@ public struct IndoorMapRoute: Equatable {
     let lineColor: UIColor
     let startColor: UIColor
     let destinationColor: UIColor
+    let startStrokeColor: UIColor
+    let destinationStrokeColor: UIColor
+    let pinTextColor: UIColor
+    let showsCurrentLocation: Bool
 
     public init(startUnitID: UUID?, destinationUnitID: UUID?,
                 polyline: [IndoorMapCoordinate]? = nil,
-                startLabel: String, lineColor: UIColor, startColor: UIColor, destinationColor: UIColor) {
+                startLabel: String, lineColor: UIColor, startColor: UIColor, destinationColor: UIColor,
+                startStrokeColor: UIColor? = nil, destinationStrokeColor: UIColor? = nil,
+                pinTextColor: UIColor = .white, showsCurrentLocation: Bool = false) {
         self.startUnitID = startUnitID
         self.destinationUnitID = destinationUnitID
         self.polyline = polyline
@@ -21,6 +27,10 @@ public struct IndoorMapRoute: Equatable {
         self.lineColor = lineColor
         self.startColor = startColor
         self.destinationColor = destinationColor
+        self.startStrokeColor = startStrokeColor ?? startColor
+        self.destinationStrokeColor = destinationStrokeColor ?? destinationColor
+        self.pinTextColor = pinTextColor
+        self.showsCurrentLocation = showsCurrentLocation
     }
 
     func drawingPath(from start: IndoorMapCoordinate?, to destination: IndoorMapCoordinate?)
@@ -328,11 +338,17 @@ private struct MapSurface: UIViewRepresentable {
             if let start {
                 routePins.append(IndoorMapRoutePin(coordinate: start.clCoordinate,
                                                    label: route.startLabel,
-                                                   color: route.startColor))
+                                                   kind: route.showsCurrentLocation ? .currentLocation : .endpoint,
+                                                   fillColor: route.startColor,
+                                                   strokeColor: route.startStrokeColor,
+                                                   textColor: route.pinTextColor))
             }
             if let destination {
                 routePins.append(IndoorMapRoutePin(coordinate: destination.clCoordinate,
-                                                   label: "도착", color: route.destinationColor))
+                                                   label: "도착", kind: .endpoint,
+                                                   fillColor: route.destinationColor,
+                                                   strokeColor: route.destinationStrokeColor,
+                                                   textColor: route.pinTextColor))
             }
             if let path = route.drawingPath(from: start, to: destination) {
                 routeGeometry = path.cameraGeometry

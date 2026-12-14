@@ -11,8 +11,7 @@ struct BoothLocationPreview: View {
             booths: EventBooth.mapBooths,
             exhibitionHall: booth.hall
         ) {
-            // 핀 끝을 지도가 가운데에 맞춘 부스에 댄다.
-            locationPin.offset(y: -12)
+            locationPin
         }
         .frame(height: 156)
         .frame(maxWidth: .infinity)
@@ -25,39 +24,26 @@ struct BoothLocationPreview: View {
     }
 
     private var locationPin: some View {
-        BoothLocationPin()
+        let size = CGSize(width: 18, height: 24)
+        let inset: CGFloat = 0.75
+        let strokeWidth: CGFloat = 0.75
+        let diameter = size.width - 2 * inset
+        let outline = IndoorMapPinShape()
+        return outline
             .fill(BeaverUI.ColorToken.Pin.endBackgroundFill)
             .overlay {
-                BoothLocationPin().stroke(BeaverUI.ColorToken.Pin.endStroke, lineWidth: 0.75)
+                outline.stroke(BeaverUI.ColorToken.Pin.endStroke,
+                               style: StrokeStyle(lineWidth: strokeWidth, lineJoin: .round))
             }
             .overlay(alignment: .top) {
                 Text("위치")
                     .beaverTypography(.caption2.size(6).weight(.medium), scaling: .fixed)
                     .foregroundStyle(BeaverUI.ColorToken.Pin.text)
-                    .padding(.top, 5)
+                    .frame(height: diameter)
             }
-            .frame(width: 18, height: 24)
-    }
-}
-
-private struct BoothLocationPin: Shape {
-    func path(in rect: CGRect) -> Path {
-        let left = rect.minX + 0.75
-        let right = rect.maxX - 0.75
-        let top = rect.minY + 0.75
-        let middle = rect.minY + rect.width / 2
-        let tip = CGPoint(x: rect.midX, y: rect.maxY - 0.75)
-
-        return Path { path in
-            path.move(to: tip)
-            path.addQuadCurve(to: CGPoint(x: left, y: middle),
-                              control: CGPoint(x: left, y: rect.midY + 3))
-            path.addQuadCurve(to: CGPoint(x: rect.midX, y: top),
-                              control: CGPoint(x: left, y: top))
-            path.addQuadCurve(to: CGPoint(x: right, y: middle),
-                              control: CGPoint(x: right, y: top))
-            path.addQuadCurve(to: tip, control: CGPoint(x: right, y: rect.midY + 3))
-            path.closeSubpath()
-        }
+            .frame(width: diameter, height: size.height - 2 * inset)
+            .padding(inset)
+            // 테두리까지 포함한 꼬리 끝을 지도 중앙에 맞춘다.
+            .offset(y: -size.height / 2 + inset - strokeWidth / 2)
     }
 }
