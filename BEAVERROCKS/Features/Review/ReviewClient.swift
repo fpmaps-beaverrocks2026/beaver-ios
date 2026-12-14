@@ -8,7 +8,7 @@ nonisolated struct PublishedReview: Equatable, Identifiable, Sendable {
     var isMine = false
 }
 
-nonisolated struct ReviewCursor: Equatable, Sendable {
+nonisolated struct ReviewCursor: Hashable, Sendable {
     let documentID: String
     let seconds: Int64
     let nanoseconds: Int32
@@ -67,6 +67,7 @@ nonisolated enum ReviewAccountDeletionError: Error, Equatable {
 nonisolated struct ReviewClient: Sendable {
     var publish: @Sendable (Review) async throws -> SavedReview
     var fetchPage: @Sendable (_ gameNo: Int?, _ cursor: ReviewCursor?) async throws -> ReviewPage
+    var fetchCount: @Sendable () async throws -> Int?
     var report: @Sendable (ReviewReportDraft) async throws -> Void
     var copyReport: @Sendable (ReviewReportDraft) async -> Void
     var deleteReview: @Sendable (Review) async throws -> Void
@@ -78,6 +79,7 @@ extension ReviewClient: DependencyKey {
     static let liveValue = Self(
         publish: { try await FirestoreReviewService.shared.publish($0) },
         fetchPage: { try await FirestoreReviewService.shared.fetchPage(gameNo: $0, cursor: $1) },
+        fetchCount: { await FirestoreReviewService.shared.fetchCount() },
         report: { try await FirestoreReviewService.shared.report($0) },
         copyReport: { await FirestoreReviewService.shared.copyReport($0) },
         deleteReview: { try await FirestoreReviewService.shared.deleteReview($0) },
@@ -85,7 +87,11 @@ extension ReviewClient: DependencyKey {
         deleteAnonymousAccount: { try await FirestoreReviewService.shared.deleteAnonymousAccount() }
     )
 
-    static let testValue = Self()
+    static let testValue: Self = {
+        var client = Self()
+        client.fetchCount = { nil }
+        return client
+    }()
     static let previewValue = Self(
         publish: { review in
             SavedReview(
@@ -94,6 +100,7 @@ extension ReviewClient: DependencyKey {
             )
         },
         fetchPage: { _, _ in ReviewPage(reviews: [], nextCursor: nil) },
+        fetchCount: { nil },
         report: { _ in },
         copyReport: { _ in },
         deleteReview: { _ in },

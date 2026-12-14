@@ -1,7 +1,17 @@
 import ComposableArchitecture
+import Foundation
 
 @Reducer
 struct ReviewListFeature {
+    private static let feedRefreshInterval: TimeInterval = 60
+
+    struct FeedRequest: Equatable {
+        let startedAt: Date
+        let revision: Int
+    }
+
+    nonisolated enum LoadFailure: Equatable, Sendable { case refresh, nextPage }
+
     @ObservableState
     struct State: Equatable {
         var game: CatalogGame?
@@ -9,7 +19,10 @@ struct ReviewListFeature {
         var nextCursor: ReviewCursor?
         var isLoading = false
         var didLoad = false
-        var loadFailed = false
+        var loadFailure: LoadFailure?
+        var lastUpdated: Date?
+        var lastFeedRequest: FeedRequest?
+        var totalCount: Int?
         var isReporting = false
         var isDeletingReview = false
         @Shared(.reviews) var localReviews
@@ -29,13 +42,19 @@ struct ReviewListFeature {
                 return blockedAuthors[id: authorID] == nil
             }
         }
+
+        // 서버 집계에는 차단한 작성자도 포함된다. 집계가 없으면 보이는 평론만 센다.
+        var displayedCount: Int { totalCount ?? visibleReviews.count }
+        var loadFailed: Bool { loadFailure != nil }
     }
 
     enum Action {
         case refresh
+        case refreshFeedIfNeeded
         case loadMore
         case pageLoaded(ReviewPage, append: Bool)
-        case loadFailed
+        case feedLoaded(ReviewPage, totalCount: Int?, at: Date)
+        case loadFailed(LoadFailure)
         case reportRequested(String, ReviewReportReason)
         case reportFinished(ReviewReportDraft, mailOpened: Bool)
         case blockAuthor(id: String, name: String)
@@ -52,6 +71,7 @@ struct ReviewListFeature {
     }
 
     @Dependency(\.reviewClient) var reviewClient
+    @Dependency(\.date) var date
 
     nonisolated private enum CancelID: Hashable { case request(Int?) }
 
@@ -61,23 +81,32 @@ struct ReviewListFeature {
             case .refresh:
                 return load(&state, after: nil)
 
+            case .refreshFeedIfNeeded:
+                guard state.game == nil else { return .none }
+                if let request = state.lastFeedRequest, request.revision == state.revision {
+                    let lastRead = max(request.startedAt, state.lastUpdated ?? request.startedAt)
+                    guard !state.isLoading,
+                          date.now.timeIntervalSince(lastRead) >= Self.feedRefreshInterval else { return .none }
+                }
+                return load(&state, after: nil)
+
             case .loadMore:
                 guard !state.isLoading, let cursor = state.nextCursor else { return .none }
                 return load(&state, after: cursor)
 
             case let .pageLoaded(page, append):
-                state.isLoading = false
-                state.didLoad = true
-                state.nextCursor = page.nextCursor
-                if !append { state.reviews.removeAll() }
-                for review in page.reviews {
-                    state.reviews.updateOrAppend(review)
-                }
+                apply(page, append: append, to: &state)
                 return .none
 
-            case .loadFailed:
+            case let .feedLoaded(page, totalCount, updatedAt):
+                apply(page, append: false, to: &state)
+                state.lastUpdated = updatedAt
+                state.totalCount = totalCount
+                return .none
+
+            case let .loadFailed(failure):
                 state.isLoading = false
-                state.loadFailed = true
+                state.loadFailure = failure
                 return .none
 
             case let .reportRequested(reviewID, reason):
@@ -193,16 +222,37 @@ struct ReviewListFeature {
         .ifLet(\.$notice, action: \.notice)
     }
 
+    private func apply(_ page: ReviewPage, append: Bool, to state: inout State) {
+        state.isLoading = false
+        state.didLoad = true
+        state.nextCursor = page.nextCursor
+        if !append { state.reviews.removeAll() }
+        for review in page.reviews {
+            state.reviews.updateOrAppend(review)
+        }
+    }
+
     private func load(_ state: inout State, after cursor: ReviewCursor?) -> Effect<Action> {
         state.isLoading = true
-        state.loadFailed = false
+        state.loadFailure = nil
         let gameNo = state.game?.no
+        let isFeedRefresh = gameNo == nil && cursor == nil
+        if isFeedRefresh {
+            state.lastFeedRequest = FeedRequest(startedAt: date.now, revision: state.revision)
+        }
         return .run { send in
             do {
+                // Spark 읽기 한도를 고려해 화면에 필요한 만큼 한 페이지씩 읽는다.
                 let page = try await reviewClient.fetchPage(gameNo, cursor)
-                await send(.pageLoaded(page, append: cursor != nil))
+                if isFeedRefresh {
+                    try Task.checkCancellation()
+                    let totalCount = try? await reviewClient.fetchCount()
+                    await send(.feedLoaded(page, totalCount: totalCount, at: date.now))
+                } else {
+                    await send(.pageLoaded(page, append: cursor != nil))
+                }
             } catch {
-                if !Task.isCancelled { await send(.loadFailed) }
+                if !Task.isCancelled { await send(.loadFailed(cursor == nil ? .refresh : .nextPage)) }
             }
         }
         .cancellable(id: CancelID.request(gameNo), cancelInFlight: true)

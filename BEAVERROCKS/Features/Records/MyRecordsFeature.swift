@@ -3,9 +3,17 @@ import ComposableArchitecture
 /// 나의 기록: 스탬프 북. 여기서 부스를 열어도 방문으로 기록하지 않는다.
 @Reducer
 struct MyRecordsFeature {
-    /// 세그먼트 보기: 전체 칸 · 방문한 부스 목록 · 남은 부스 칸.
-    nonisolated enum Filter: Hashable, Sendable {
+    /// 전체 · 방문 완료 · 방문 전 필터.
+    nonisolated enum Filter: CaseIterable, Hashable, Sendable {
         case all, visited, remaining
+
+        var title: String {
+            switch self {
+            case .all: "전체"
+            case .visited: "방문 완료"
+            case .remaining: "방문 전"
+            }
+        }
     }
 
     @ObservableState
@@ -21,7 +29,7 @@ struct MyRecordsFeature {
 
     enum Action: BindableAction {
         case binding(BindingAction<State>)
-        /// 스탬프 칸이나 방문 목록의 부스를 눌렀을 때.
+        /// 격자의 부스를 눌렀을 때.
         case gameTapped(CatalogGame)
         case detail(PresentationAction<GameDetailFeature.Action>)
         case reviewSettingsTapped

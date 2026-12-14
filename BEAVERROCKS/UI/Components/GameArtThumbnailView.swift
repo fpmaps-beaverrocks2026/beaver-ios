@@ -7,9 +7,10 @@ struct GameArtThumbnailView: View {
     let art: String
     /// 한 변 길이(pt). 정사각형으로 그린다.
     var size: CGFloat = Theme.listThumbnail
+    var cornerRadius: CGFloat? = nil
     /// 크기에 비례한 모서리 (작은 썸네일도 같은 모양으로 보이게).
     static func radius(for size: CGFloat) -> CGFloat { (size * 0.25).rounded() }
-    private var radius: CGFloat { Self.radius(for: size) }
+    private var radius: CGFloat { cornerRadius ?? Self.radius(for: size) }
 
     /// 줄여 읽은 이미지. 읽기 전에는 `BeaverUI.ColorPrimitive.Grayscale._900` 바탕만 보인다.
     @State private var image: UIImage?
