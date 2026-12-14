@@ -19,8 +19,6 @@ struct VisitorReviewDetailView: View {
         Group {
             if let published {
                 detail(published.review, game: game)
-            } else if list.reportedReviewIDs.contains(reviewID) {
-                ContentUnavailableView("신고한 평론을 숨겼어요", systemImage: "eye.slash")
             } else {
                 ContentUnavailableView("표시할 수 없는 평론이에요", systemImage: "doc.text")
             }

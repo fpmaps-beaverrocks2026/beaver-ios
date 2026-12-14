@@ -27,7 +27,6 @@ struct ReviewListFeature {
         var isDeletingReview = false
         @Shared(.reviews) var localReviews
         @Shared(.blockedReviewAuthors) var blockedAuthors
-        @Shared(.reportedReviewIDs) var reportedReviewIDs
         @Shared(.reviewFeedRevision) var revision
         @Presents var notice: AlertState<Action.Notice>?
 
@@ -39,13 +38,12 @@ struct ReviewListFeature {
 
         var visibleReviews: [PublishedReview] {
             reviews.filter { review in
-                guard !reportedReviewIDs.contains(review.id) else { return false }
                 guard let authorID = review.authorID else { return true }
                 return blockedAuthors[id: authorID] == nil
             }
         }
 
-        // 서버 집계에는 이 기기에서 숨긴 평론도 포함된다. 집계가 없으면 보이는 평론만 센다.
+        // 서버 집계에는 차단한 작성자도 포함된다. 집계가 없으면 보이는 평론만 센다.
         var displayedCount: Int { totalCount ?? visibleReviews.count }
         var loadFailed: Bool { loadFailure != nil }
     }
@@ -112,9 +110,7 @@ struct ReviewListFeature {
                 return .none
 
             case let .reportRequested(reviewID, reason):
-                guard !state.isReporting, !state.reportedReviewIDs.contains(reviewID),
-                      let published = state.reviews[id: reviewID], !published.isMine else { return .none }
-                state.$reportedReviewIDs.withLock { _ = $0.insert(reviewID) }
+                guard !state.isReporting, let published = state.reviews[id: reviewID] else { return .none }
                 state.isReporting = true
                 let draft = ReviewReportDraft(reviewID: reviewID, gameNo: published.review.gameNo, reason: reason)
                 return .run { send in
@@ -129,14 +125,14 @@ struct ReviewListFeature {
             case let .reportFinished(draft, mailOpened):
                 state.isReporting = false
                 state.notice = AlertState {
-                    TextState("신고한 평론을 숨겼어요")
+                    TextState(mailOpened ? "메일 앱에서 신고를 보내 주세요" : "메일 앱을 열지 못했어요")
                 } actions: {
                     ButtonState(action: .copyReport(draft)) { TextState("신고 내용 복사") }
                     ButtonState(role: .cancel) { TextState("확인") }
                 } message: {
                     TextState(mailOpened
-                        ? "메일 앱에서 신고를 보내 주시면 운영팀이 확인합니다."
-                        : "메일 앱을 열지 못했어요. 신고 내용을 복사해 사용하는 메일 서비스로 보내 주세요.")
+                        ? "신고 내용이 채워진 메일을 보내면 운영팀이 확인합니다."
+                        : "신고 내용을 복사해 사용하는 메일 서비스로 보내 주세요.")
                 }
                 return .none
 
