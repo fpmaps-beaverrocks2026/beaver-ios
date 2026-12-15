@@ -571,14 +571,8 @@ private struct MapSurface: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
             if let tiles = overlay as? IndoorMapBackgroundTiles { return MKTileOverlayRenderer(tileOverlay: tiles) }
-            if let routeLine, (overlay as AnyObject) === routeLine {
-                let renderer = MKPolylineRenderer(polyline: routeLine)
-                renderer.strokeColor = renderedRoute?.lineColor
-                renderer.lineWidth = 4
-                renderer.lineDashPattern = [0.1, 8]
-                renderer.lineCap = .round
-                renderer.lineJoin = .round
-                return renderer
+            if let routeLine, (overlay as AnyObject) === routeLine, let renderedRoute {
+                return IndoorMapRouteRenderer(polyline: routeLine, dotColor: renderedRoute.lineColor)
             }
             let renderer: MKOverlayPathRenderer
             switch overlay {
