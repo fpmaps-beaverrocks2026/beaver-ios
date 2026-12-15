@@ -16,6 +16,7 @@ struct MapBoothGridCard: View {
                 Text(game.titleKo)
                     .beaverTypography(.caption2.weight(.semibold))
                     .lineLimit(2, reservesSpace: true)
+                    .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                     .padding(.horizontal, 4)
