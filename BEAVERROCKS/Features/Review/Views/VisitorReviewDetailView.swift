@@ -80,12 +80,7 @@ struct VisitorReviewDetailView: View {
         } label: {
             GameArtBackgroundView(art: game.art)
                 .frame(height: 120)
-                .overlay {
-                    LinearGradient(stops: [
-                        .init(color: .black.opacity(0.7), location: 0),
-                        .init(color: .black.opacity(0.3), location: 0.42308),
-                    ], startPoint: .leading, endPoint: .trailing)
-                }
+                .overlay { BoothArtScrim() }
                 .overlay(alignment: .bottom) {
                     HStack(alignment: .bottom, spacing: BeaverUI.Spacing._8) {
                         VStack(alignment: .leading, spacing: 2) {

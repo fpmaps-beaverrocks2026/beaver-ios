@@ -63,15 +63,7 @@ struct BoothBannerCard<Accessory: View>: View {
     private var card: some View {
         GameArtBackgroundView(art: game.art)
             .frame(height: height)
-            .overlay {
-                // 글자가 잘 읽히도록 왼쪽을 어둡게 덮는다.
-                if style == .hero {
-                    LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0.15)],
-                                   startPoint: .leading, endPoint: .trailing)
-                } else {
-                    BoothBannerMetrics.imageScrim
-                }
-            }
+            .overlay { BoothArtScrim() }
             .overlay(alignment: style == .hero ? .bottomLeading : .topLeading) {
                 VStack(alignment: .leading, spacing: style == .hero ? 6 : 2) {
                     HStack(alignment: .firstTextBaseline, spacing: style == .hero ? 6 : 2) {
@@ -111,12 +103,6 @@ struct BoothBannerCard<Accessory: View>: View {
 enum BoothBannerMetrics {
     /// 카드 모서리 (Hi-Fi 20).
     static let cornerRadius: CGFloat = 20
-
-    static let imageScrim = LinearGradient(
-        stops: [.init(color: .black.opacity(0.7), location: 0),
-                .init(color: .black.opacity(0.3), location: 0.423)],
-        startPoint: .leading, endPoint: .trailing
-    )
 }
 
 extension BoothBannerCard where Accessory == EmptyView {

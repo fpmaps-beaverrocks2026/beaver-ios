@@ -37,14 +37,11 @@ struct ReviewFeedCardView: View {
         .padding(.vertical, BeaverUI.Spacing._24)
         .frame(maxWidth: .infinity, minHeight: 210, alignment: .bottomLeading)
         .background {
-            ZStack {
+            if let game {
+                GameArtBackgroundView(art: game.art)
+                    .overlay { BoothArtScrim() }
+            } else {
                 BeaverUI.ColorToken.Surface.reviewCardBacking
-                if let game { GameArtBackgroundView(art: game.art) }
-                let background = BeaverUI.ColorToken.Surface.background
-                LinearGradient(stops: [
-                    .init(color: background.opacity(0.1), location: 0),
-                    .init(color: background, location: isFeatured ? 1 : 0.81667),
-                ], startPoint: .top, endPoint: .bottom)
             }
         }
         .clipShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))

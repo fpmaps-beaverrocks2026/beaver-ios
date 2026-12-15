@@ -234,7 +234,7 @@ struct SearchResultCard: View {
     var body: some View {
         GameArtBackgroundView(art: game.art)
             .frame(height: 120)
-            .overlay { BoothBannerMetrics.imageScrim }
+            .overlay { BoothArtScrim() }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(game.titleKo)
