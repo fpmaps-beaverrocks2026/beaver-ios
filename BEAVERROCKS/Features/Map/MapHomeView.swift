@@ -109,9 +109,6 @@ struct MapHomeView: View {
             .navigationDestination(item: $store.scope(state: \.detail, action: \.detail)) { detailStore in
                 GameDetailView(store: detailStore)
             }
-            .fullScreenCover(item: $store.scope(state: \.route, action: \.route)) { routeStore in
-                RouteView(store: routeStore)
-            }
         }
         // 검색 화면이 지도와 시트를 덮는다. 검색을 열면 펼쳐 둔 시트는 접어 둔다.
         .onChange(of: store.search == nil) { _, closed in

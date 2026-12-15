@@ -23,6 +23,7 @@ struct AppFeature {
     enum Action {
         /// 탭 바에서 탭을 골랐을 때.
         case tabSelected(Tab)
+        case findBoothRequested(CatalogGame)
         case map(MapHomeFeature.Action)
         case scan(ScanFeature.Action)
         case records(MyRecordsFeature.Action)
@@ -43,9 +44,11 @@ struct AppFeature {
             case let .tabSelected(tab):
                 state.selectedTab = tab
                 return .none
-            // 부스 상세의 「지도에서 이 부스 보기」: 지도 탭으로 옮겨 그 부스를 보여준다.
-            case let .scan(.delegate(.showOnMapRequested(game))),
-                 let .records(.delegate(.showOnMapRequested(game))):
+            case let .findBoothRequested(game),
+                 let .scan(.delegate(.showOnMapRequested(game))):
+                state.selectedTab = .map
+                return .send(.map(.findBoothButtonTapped(game)))
+            case let .records(.delegate(.showOnMapRequested(game))):
                 state.selectedTab = .map
                 return .send(.map(.showBooth(game)))
             case .scan(.delegate(.homeRequested)):

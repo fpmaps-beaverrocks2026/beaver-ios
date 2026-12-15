@@ -14,14 +14,47 @@ struct AppFeatureTests {
         await store.send(.tabSelected(.records)) { $0.selectedTab = .records }
     }
 
-    @Test func 스캔_탭에서_지도_보기를_요청하면_지도_탭에서_그_부스를_보여준다() async {
+    @Test func 카메라_탭_상세에서_찾아가기를_한_번_누르면_지도_탭의_길안내가_열린다() async {
         var state = AppFeature.State()
         state.selectedTab = .scan
-        let store = TestStore(initialState: state) { AppFeature() }
-        await store.send(.scan(.delegate(.showOnMapRequested(game)))) { $0.selectedTab = .map }
-        await store.receive(\.map.showBooth) {
+        state.scan.detail = GameDetailFeature.State(game: game)
+        let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
+            $0.cameraScanClient = .previewValue
+        }
+
+        await store.send(\.scan.detail.showOnMapButtonTapped)
+        await store.receive(\.scan.detail.delegate.showOnMapRequested) {
+            $0.scan.detail = nil
+        }
+        await store.receive(\.scan.delegate.showOnMapRequested) { $0.selectedTab = .map }
+        await store.receive(\.map.findBoothButtonTapped) {
             $0.map.focusedGame = game
             $0.map.focusRevision = 1
+            $0.map.route = RouteFeature.State(destination: game)
+        }
+    }
+
+    @Test func 평론_탭_상세에서_찾아가기를_한_번_누르면_지도_탭의_길안내가_열린다() async throws {
+        let requested = LockIsolated<CatalogGame?>(nil)
+        var review = ReviewTabFeature.State()
+        review.boothDetail = GameDetailFeature.State(game: game)
+        let reviewStore = TestStore(initialState: review) {
+            ReviewTabFeature(onShowBooth: { game in requested.setValue(game) })
+        }
+        var state = AppFeature.State()
+        state.selectedTab = .review
+        let store = TestStore(initialState: state) { AppFeature() }
+
+        await reviewStore.send(\.boothDetail.showOnMapButtonTapped)
+        await reviewStore.receive(\.boothDetail.delegate.showOnMapRequested) {
+            $0.boothDetail = nil
+        }
+        await reviewStore.finish()
+        await store.send(.findBoothRequested(try #require(requested.value))) { $0.selectedTab = .map }
+        await store.receive(\.map.findBoothButtonTapped) {
+            $0.map.focusedGame = game
+            $0.map.focusRevision = 1
+            $0.map.route = RouteFeature.State(destination: game)
         }
     }
 

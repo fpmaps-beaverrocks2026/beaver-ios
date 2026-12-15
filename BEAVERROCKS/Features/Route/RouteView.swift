@@ -9,6 +9,25 @@ struct RouteView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        Group {
+            if let scanStore = store.scope(state: \.locate, action: \.locate.presented) {
+                ScanView(store: scanStore, onPickStartManually: { store.send(.pickStartManuallyButtonTapped) })
+                    .sheet(isPresented: $store.isStartPickerPresented) {
+                        GameSearchView(games: Catalog.bundled.games,
+                                       isVisited: { store.visitLog.isVisited($0) },
+                                       onSelect: { store.send(.startPicked($0)) })
+                    }
+            } else {
+                directions
+                    .analyticsScreen(store.phase == .locating ? nil : .route)
+            }
+        }
+        .background(BeaverUI.ColorToken.Surface.background)
+        .motion(Motion.swap, value: store.locate == nil)
+        .sensoryFeedback(.success, trigger: store.start?.no) { old, new in old == nil && new != nil }
+    }
+
+    private var directions: some View {
         GeometryReader { geometry in
             let insets = geometry.safeAreaInsets
             SetecIndoorMapView(
@@ -43,18 +62,7 @@ struct RouteView: View {
             }
             .ignoresSafeArea(.container, edges: .vertical)
         }
-        .background(BeaverUI.ColorToken.Surface.background)
         .motion(Motion.swap, value: store.phase)
-        .analyticsScreen(store.phase != .locating && store.locate == nil ? .route : nil)
-        .fullScreenCover(item: $store.scope(state: \.locate, action: \.locate)) { scanStore in
-            ScanView(store: scanStore, onPickStartManually: { store.send(.pickStartManuallyButtonTapped) })
-                .sheet(isPresented: $store.isStartPickerPresented) {
-                    GameSearchView(games: Catalog.bundled.games,
-                                   isVisited: { store.visitLog.isVisited($0) },
-                                   onSelect: { store.send(.startPicked($0)) })
-                }
-        }
-        .sensoryFeedback(.success, trigger: store.start?.no) { old, new in old == nil && new != nil }
     }
 
     private var startHall: SetecExhibitionHall? { store.start?.eventBooth?.hall }
