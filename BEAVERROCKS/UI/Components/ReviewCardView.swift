@@ -57,8 +57,8 @@ struct ReviewPlaceholderCardView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if showsStars {
                 ViewThatFits(in: .horizontal) {
-                    StarRatingView(stars: 0, size: 36, spacing: 12, showsLabel: false)
-                    StarRatingView(stars: 0, size: 28, spacing: 6, showsLabel: false)
+                    StarRatingView(stars: 0, size: 52, spacing: -4, showsLabel: false)
+                    StarRatingView(stars: 0, size: 36, spacing: -3, showsLabel: false)
                 }
                 .frame(height: 52)
                 .accessibilityHidden(true)

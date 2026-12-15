@@ -2,7 +2,7 @@ import BeaverDesignSystem
 import ComposableArchitecture
 import SwiftUI
 
-/// 부스 상세. 대표 카드 → 게임 소개 → 탭(다른 비버들의 평론 · 내 평론 · 게임 안내) 순으로 스크롤하고,
+/// 부스 상세. 대표 카드 → 게임 소개 → 탭(비버들의 평론 · 내 평론 · 게임 안내) 순으로 스크롤하고,
 /// 아래쪽에 「방문했어요」와 탭에 맞는 주요 버튼을 띄운다.
 ///
 /// 내비게이션 스택 안에 놓는다 (지도 · 나의 기록은 밀어 넣고, 시트로 열 때는 `GameDetailSheet`를 쓴다).
@@ -26,10 +26,16 @@ struct GameDetailView: View {
                         .padding(.top, BeaverUI.Spacing._20 + 1)
                     introduction
                         .padding(.top, BeaverUI.Spacing._24)
-                    UnderlineTabBar(tabs: GameDetailFeature.Tab.allCases, title: \.title, selection: $store.selectedTab)
-                        .padding(.top, BeaverUI.Spacing._20)
+                    Picker("부스 상세 탭", selection: $store.selectedTab) {
+                        ForEach(GameDetailFeature.Tab.allCases, id: \.self) { tab in
+                            Text(tab.title).tag(tab)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .sensoryFeedback(.selection, trigger: store.selectedTab)
+                    .padding(.top, BeaverUI.Spacing._20)
                     swipeableTabContent
-                        .padding(.top, BeaverUI.Spacing._12)
+                        .padding(.top, BeaverUI.Spacing._20)
                 }
                 .padding(.horizontal, BeaverUI.Spacing._16)
                 .padding(.bottom, BeaverUI.Spacing._24)
