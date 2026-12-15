@@ -102,7 +102,7 @@ final class IndoorMapBoothAnnotationView: MKAnnotationView {
         let fontSize = min(14, size * 0.55)
         label.font = UIFont(name: "Pretendard-Regular", size: fontSize) ?? .systemFont(ofSize: fontSize)
         label.textColor = selected ? .white : UIColor(white: 0xBF / 255, alpha: 1)
-        label.isHidden = !selected && fontSize < 6
+        label.isHidden = !selected && (fontSize < 6 || annotation.booth.zone == .partner)
     }
 
     override func accessibilityActivate() -> Bool {

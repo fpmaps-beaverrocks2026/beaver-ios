@@ -257,6 +257,7 @@ private struct MapSurface: UIViewRepresentable {
         private var placePinAnnotations: [IndoorMapPlacePinAnnotation] = []
         private var renderedBooths: [IndoorMapBooth] = []
         private var boothAnnotations: [IndoorMapBoothAnnotation] = []
+        private var areaLabels: [IndoorMapAreaLabel] = []
         private var backgroundTiles: IndoorMapBackgroundTiles?
         private var renderedZoomRequestID = IndoorMapZoomRequest.none.id
         private var animatesPendingCamera = false
@@ -435,14 +436,16 @@ private struct MapSurface: UIViewRepresentable {
                 view.addOverlay(tiles, level: .aboveLabels)
                 backgroundTiles = tiles
             }
-            let units = Dictionary(uniqueKeysWithValues: surface.map.features
-                .filter { $0.kind == .unit && $0.floorID == surface.floor?.id }
-                .map { ($0.sourceID, $0.geometry) })
+            let floorUnits = surface.map.features.filter { $0.kind == .unit && $0.floorID == surface.floor?.id }
+            let geometry = Dictionary(uniqueKeysWithValues: floorUnits.map { ($0.sourceID, $0.geometry) })
             view.removeAnnotations(boothAnnotations)
+            view.removeAnnotations(areaLabels)
             boothAnnotations = surface.booths.compactMap { booth in
-                units[booth.unitID].flatMap { IndoorMapBoothAnnotation(booth: booth, geometry: $0) }
+                geometry[booth.unitID].flatMap { IndoorMapBoothAnnotation(booth: booth, geometry: $0) }
             }
+            areaLabels = surface.booths.isEmpty ? [] : IndoorMapAreaLabel.labels(for: floorUnits, booths: boothAnnotations)
             view.addAnnotations(boothAnnotations)
+            view.addAnnotations(areaLabels)
         }
 
         /// 건물에서 너무 멀리 옮기거나 축소하지 않도록 지도를 움직일 수 있는 범위를 정합니다.
@@ -604,6 +607,13 @@ private struct MapSurface: UIViewRepresentable {
                 view.configure(pin)
                 return view
             }
+            if let area = annotation as? IndoorMapAreaLabel {
+                let reuseID = IndoorMapAreaLabelView.reuseID
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapAreaLabelView
+                    ?? IndoorMapAreaLabelView(annotation: area, reuseIdentifier: reuseID)
+                view.configure(area, in: mapView)
+                return view
+            }
             if let booth = annotation as? IndoorMapBoothAnnotation {
                 let reuseID = IndoorMapBoothAnnotationView.reuseID
                 let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapBoothAnnotationView
@@ -624,6 +634,9 @@ private struct MapSurface: UIViewRepresentable {
 
         func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
             refreshBoothLabels(in: mapView, configure: false)
+            for area in areaLabels {
+                (mapView.view(for: area) as? IndoorMapAreaLabelView)?.resize(in: mapView)
+            }
         }
 
         private func configureBooth(_ view: IndoorMapBoothAnnotationView, annotation: IndoorMapBoothAnnotation,
