@@ -28,7 +28,7 @@ struct AppFeatureTests {
         }
         await store.receive(\.scan.delegate.showOnMapRequested) { $0.selectedTab = .map }
         await store.receive(\.map.findBoothButtonTapped) {
-            $0.map.focusedGame = game
+            $0.map.selectedMapBooth = game.eventBooth
             $0.map.focusRevision = 1
             $0.map.route = RouteFeature.State(destination: game)
         }
@@ -52,19 +52,19 @@ struct AppFeatureTests {
         await reviewStore.finish()
         await store.send(.findBoothRequested(try #require(requested.value))) { $0.selectedTab = .map }
         await store.receive(\.map.findBoothButtonTapped) {
-            $0.map.focusedGame = game
+            $0.map.selectedMapBooth = game.eventBooth
             $0.map.focusRevision = 1
             $0.map.route = RouteFeature.State(destination: game)
         }
     }
 
-    @Test func 나의_기록에서_지도_보기를_요청해도_지도_탭으로_옮긴다() async {
+    @Test func 나의_기록에서_지도_보기를_요청하면_지도_탭의_부스_선택_카드를_띄운다() async {
         var state = AppFeature.State()
         state.selectedTab = .records
         let store = TestStore(initialState: state) { AppFeature() }
         await store.send(.records(.delegate(.showOnMapRequested(game)))) { $0.selectedTab = .map }
         await store.receive(\.map.showBooth) {
-            $0.map.focusedGame = game
+            $0.map.selectedMapBooth = game.eventBooth
             $0.map.focusRevision = 1
         }
     }

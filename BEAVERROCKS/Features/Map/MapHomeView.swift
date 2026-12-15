@@ -5,7 +5,7 @@ import SwiftUI
 
 /// 지도 홈. SETEC 도면 위에 행사 부스를 올리고 부스를 탭하면 아래쪽에 정보를 보여준다.
 /// 화면 끝까지 지도를 그리고, 검색창과 아래쪽 시트에 가려지는 높이는 `viewportInsets`로 비운다.
-/// 검색창을 누르면 검색 화면을 덮어 열고, 부스를 고르면 안내 카드를 띄운다. 부스 상세는 밀어 넣어 연다.
+/// 검색창을 누르면 검색 화면을 덮어 열고, 부스를 고르면 아래에 선택 카드를 띄운다. 부스 상세는 밀어 넣어 연다.
 struct MapHomeView: View {
     @Bindable var store: StoreOf<MapHomeFeature>
     /// 아래쪽 시트를 펼쳤는지.
@@ -35,15 +35,15 @@ struct MapHomeView: View {
                         focusTrigger: store.focusRevision,
                         zoomRequest: zoomRequest,
                         booths: EventBooth.mapBooths,
-                        exhibitionHall: store.displayedHall,
+                        exhibitionHall: store.selectedHall,
                         hallZoomScale: 1.13,
                         placePins: facilityPins,
                         onMapLoaded: { facilities = MapFacility.from($0) },
                         onSelectBooth: { booth in
-                            withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothTapped(booth.code)) }
+                            store.send(.mapBoothTapped(booth.code))
                         },
                         onTapEmptySpace: {
-                            store.send(.mapEmptySpaceTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
+                            store.send(.mapEmptySpaceTapped)
                         }
                     )
                     .overlay(alignment: .bottomLeading) {
@@ -57,12 +57,12 @@ struct MapHomeView: View {
                         Group {
                             if let booth = store.selectedMapBooth {
                                 MapBoothSelectionSheet(booth: booth) {
-                                    withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothSheetClosed) }
+                                    store.send(.mapBoothSheetClosed)
                                 } openGame: { game in
                                     store.send(.boothCardTapped(game))
                                 }
                                 .padding(.bottom, insets.bottom + BeaverUI.Spacing._12)
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                             } else {
                                 MapBottomSheet(collapsedHeight: collapsedSheetHeight,
                                                expandedHeight: expandedSheetHeight,
@@ -75,21 +75,12 @@ struct MapHomeView: View {
                             }
                         }
                         .padding(.horizontal, MapBottomSheet<EmptyView>.sideGap)
+                        .motion(Motion.settle, value: store.selectedMapBooth)
                     }
                     .overlay(alignment: .top) {
-                        VStack(spacing: BeaverUI.Spacing._10) {
-                            searchBar
-                            if let game = store.focusedGame {
-                                focusCard(game)
-                                    // 검색창 아래에서 내려오듯 나타나고, 사라질 때는 더 빨리 흐려진다.
-                                    .transition(.arrive(from: .top, reduceMotion: reduceMotion))
-                            }
-                        }
-                        // Hi-Fi: 좌우 16, 상태 막대 아래 16.
-                        .padding(.horizontal, Theme.mapFloatingSide)
-                        .padding(.top, searchTop(insets))
-                        // 다른 부스로 바뀌면 카드 내용만 바꾼다 (튀지 않게).
-                        .motion(Motion.settle, value: store.focusedGame)
+                        searchBar
+                            .padding(.horizontal, Theme.mapFloatingSide)
+                            .padding(.top, searchTop(insets))
                     }
                     .ignoresSafeArea(.container, edges: .vertical)
                     .opacity(store.search == nil ? 1 : 0)
@@ -166,52 +157,6 @@ struct MapHomeView: View {
     /// 검색창 위쪽 위치: 상태 막대 아래 16 (Hi-Fi 78 = 62 + 16).
     private func searchTop(_ insets: EdgeInsets) -> CGFloat {
         insets.top + BeaverUI.Spacing._16
-    }
-
-    /// 지도에서 보여주는 부스 안내. 누르면 부스 상세를 연다. 부스 자리가 아직 지도에 없으면 그렇게 알린다.
-    private func focusCard(_ game: CatalogGame) -> some View {
-        HStack(spacing: 12) {
-            Button {
-                store.send(.focusCardTapped)
-            } label: {
-                focusCardLabel(game)
-            }
-            // 넓은 카드는 조금만 줄인다.
-            .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
-            .accessibilityHint("부스 정보를 엽니다")
-            Button {
-                store.send(.clearFocusButtonTapped)
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                    .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(PressScaleButtonStyle())
-            .accessibilityLabel("부스 표시 끄기")
-        }
-        .padding(.leading, 12)
-        .padding(.vertical, 6)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.panelRadius))
-    }
-
-    private func focusCardLabel(_ game: CatalogGame) -> some View {
-        HStack(spacing: 12) {
-            GameArtThumbnailView(art: game.art, size: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(game.displayBooth) · \(game.titleKo)")
-                    .beaverTypography(.body2.weight(.semibold))
-                    .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-                    .lineLimit(1)
-                Text(store.focusedUnitID == nil ? "지도에 부스 자리를 아직 표시할 수 없어요" : "지도에 표시한 부스예요")
-                    .beaverTypography(.caption1)
-                    .foregroundStyle(BeaverUI.ColorPrimitive.Grayscale._300)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(.rect)
     }
 }
 

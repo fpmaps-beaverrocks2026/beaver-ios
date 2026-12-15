@@ -4,38 +4,52 @@ import Foundation
 import Testing
 @testable import BEAVERROCKS
 
-/// `MapHomeFeature`: 검색 화면 열고 닫기, 부스 보여주기와 강조 끄기, 안내 카드로 상세 열기, 지도 공간 id 읽기.
+/// `MapHomeFeature`: 검색 화면 열고 닫기, 부스 선택과 강조, 선택 카드로 상세 열기, 지도 공간 id 읽기.
 @MainActor
 @Suite("지도 홈")
 struct MapHomeFeatureTests {
     let game = Catalog.bundled.games[0]
 
-    @Test func 부스를_보여주면_키보드를_내리고_강조하며_닫기로_끈다() async {
+    @Test func 부스를_보여주면_지도에서_강조하고_같은_선택_카드를_띄운다() async throws {
+        let booth = try #require(game.eventBooth)
         let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
         await store.send(.showBooth(game)) {
-            $0.focusedGame = game
+            $0.selectedMapBooth = booth
             $0.focusRevision = 1
         }
-        await store.send(.clearFocusButtonTapped) {
-            $0.focusedGame = nil
+        #expect(store.state.focusedUnitID == booth.unitID)
+
+        await store.send(.mapBoothSheetClosed) {
+            $0.selectedMapBooth = nil
         }
+        #expect(store.state.focusedUnitID == nil)
+    }
+
+    @Test func 배치되지_않은_부스는_검색과_기존_선택을_닫고_지도만_보여준다() async throws {
+        let unplaced = try #require(Catalog.bundled.games.first { $0.eventBooth == nil })
+        var state = MapHomeFeature.State()
+        state.selectedMapBooth = try #require(game.eventBooth)
+        state.search = SearchFeature.State()
+        let store = TestStore(initialState: state) { MapHomeFeature() }
+
+        await store.send(.showBooth(unplaced)) {
+            $0.search = nil
+            $0.selectedMapBooth = nil
+        }
+        #expect(store.state.focusedUnitID == nil)
     }
 
     @Test func 공식_부스_배치를_찾고_유효한_카탈로그_지도_id를_우선한다() throws {
-        var state = MapHomeFeature.State()
         let booth = try #require(EventBooth.byCode["B001"])
-        state.focusedGame = game
-        #expect(state.focusedUnitID == booth.unitID)
+        #expect(game.mapUnitID == booth.unitID)
 
         let unit = UUID()
         var placed = game
         placed.unitId = unit.uuidString
-        state.focusedGame = placed
-        #expect(state.focusedUnitID == unit)
+        #expect(placed.mapUnitID == unit)
 
         placed.unitId = "잘못된 id"
-        state.focusedGame = placed
-        #expect(state.focusedUnitID == booth.unitID)
+        #expect(placed.mapUnitID == booth.unitID)
     }
 
     @Test func 지도에서_부스를_누르면_강조하고_시트에서_게임_상세를_연다() async throws {
@@ -76,11 +90,11 @@ struct MapHomeFeatureTests {
     @Test func 지도_빈_곳을_누르면_다른_화면에서_표시한_부스_강조를_끈다() async {
         let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
         await store.send(.showBooth(game)) {
-            $0.focusedGame = game
+            $0.selectedMapBooth = game.eventBooth
             $0.focusRevision = 1
         }
         await store.send(.mapEmptySpaceTapped) {
-            $0.focusedGame = nil
+            $0.selectedMapBooth = nil
         }
         #expect(store.state.focusedUnitID == nil)
     }
@@ -159,7 +173,7 @@ struct MapHomeFeatureTests {
         await store.receive(\.detail.delegate.showOnMapRequested) {
             $0.detail = nil
             $0.search = nil
-            $0.focusedGame = destination
+            $0.selectedMapBooth = destination.eventBooth
             $0.selectedHall = .second
             $0.focusRevision = 1
             $0.route = RouteFeature.State(destination: destination)
@@ -218,11 +232,11 @@ struct MapHomeFeatureTests {
         }
     }
 
-    @Test func 안내_카드를_누르면_상세를_열고_상세의_부스_찾아가기는_길안내를_연다() async {
+    @Test func 선택_카드의_부스_상세에서_찾아가기를_한_번_누르면_길안내를_연다() async {
         var state = MapHomeFeature.State()
-        state.focusedGame = game
+        state.selectedMapBooth = game.eventBooth
         let store = TestStore(initialState: state) { MapHomeFeature() }
-        await store.send(.focusCardTapped) {
+        await store.send(.boothCardTapped(game)) {
             $0.detail = GameDetailFeature.State(game: game)
         }
         await store.send(\.detail.showOnMapButtonTapped)
@@ -241,7 +255,7 @@ struct MapHomeFeatureTests {
 
         await store.send(.showBooth(game)) {
             $0.search = nil
-            $0.focusedGame = game
+            $0.selectedMapBooth = game.eventBooth
             $0.focusRevision = 1
         }
         await store.send(.showBooth(game)) {
@@ -271,7 +285,7 @@ struct MapHomeFeatureTests {
         }
 
         await store.send(.findBoothButtonTapped(destination)) {
-            $0.focusedGame = destination
+            $0.selectedMapBooth = destination.eventBooth
             $0.focusRevision = 1
             $0.route = RouteFeature.State(destination: destination)
         }

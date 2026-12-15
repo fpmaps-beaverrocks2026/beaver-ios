@@ -6,7 +6,7 @@ import IndoorMapComponents
 ///
 /// 검색창을 누르면 검색 화면(`SearchFeature`)을 덮어 열고, 결과 카드를 누르면 부스 상세를 연다.
 /// 고른 부스는 지도에서 강조한다. 다른 탭에서 「지도에서 이 부스 보기」를 고를 때도 같은 방법으로 보여준다.
-/// 위쪽 안내 카드를 누르면 부스 상세를 연다. 여기서 연 부스는 방문으로 기록하지 않는다.
+/// 아래쪽 선택 카드에서 부스 상세를 열어도 방문으로 기록하지 않는다.
 /// 아래쪽 시트에서 부스(장르로 거르기)와 편의시설을 둘러본다.
 /// 부스 상세와 시트 카드의 찾아가기 버튼은 그 부스까지 길안내를 연다.
 @Reducer
@@ -59,14 +59,12 @@ struct MapHomeFeature {
     struct State: Equatable {
         /// 지도 위를 덮은 검색 화면.
         @Presents var search: SearchFeature.State?
-        /// 지도에서 보여주는 부스. 강조 표시와 위쪽 안내 카드에 쓴다.
-        var focusedGame: CatalogGame?
-        /// 지도 위 부스를 탭하면 아래쪽 시트에 이 부스를 보여준다.
+        /// 지도에서 강조하고 아래쪽 선택 카드에 보여주는 부스.
         var selectedMapBooth: EventBooth?
         var selectedHall = SetecExhibitionHall.first
         /// 같은 부스를 다시 고를 때도 지도 카메라를 옮기기 위한 요청 번호.
         var focusRevision = 0
-        /// 안내 카드로 연 부스 상세.
+        /// 부스 상세.
         @Presents var detail: GameDetailFeature.State?
         /// 길안내.
         @Presents var route: RouteFeature.State?
@@ -93,13 +91,7 @@ struct MapHomeFeature {
             }
         }
 
-        var focusedUnitID: UUID? {
-            selectedMapBooth?.unitID ?? focusedGame?.mapUnitID
-        }
-
-        var displayedHall: SetecExhibitionHall {
-            focusedGame?.eventBooth?.hall ?? selectedHall
-        }
+        var focusedUnitID: UUID? { selectedMapBooth?.unitID }
     }
 
     enum Action: BindableAction {
@@ -108,23 +100,17 @@ struct MapHomeFeature {
         case searchBarTapped
         /// 검색 화면을 열면서 음성 입력을 시작한다.
         case searchMicrophoneTapped
-        /// 검색에서 고른 부스를 지도에서 보여준다.
-        case searchResultSelected(CatalogGame)
         /// 부모가 보낸다: 이 부스를 지도에서 보여준다.
         case showBooth(CatalogGame)
-        /// 안내 카드를 눌렀을 때. 부스 상세를 연다.
-        case focusCardTapped
         /// 시트의 부스 카드를 눌렀을 때. 부스 상세를 연다.
         case boothCardTapped(CatalogGame)
         case mapBoothTapped(String)
-        /// 부스 밖을 누르면 아래쪽 선택 시트와 위쪽 부스 강조를 닫는다.
+        /// 부스 밖을 누르면 선택 카드와 강조 표시를 닫는다.
         case mapEmptySpaceTapped
         case mapBoothSheetClosed
         case exhibitionHallTapped(SetecExhibitionHall)
         /// 시트 부스 카드의 「이 부스 찾아가기」. 그 부스가 도착지다.
         case findBoothButtonTapped(CatalogGame)
-        /// 안내 카드의 닫기. 강조를 끈다.
-        case clearFocusButtonTapped
         case detail(PresentationAction<GameDetailFeature.Action>)
         case search(PresentationAction<SearchFeature.Action>)
         case route(PresentationAction<RouteFeature.Action>)
@@ -186,17 +172,8 @@ struct MapHomeFeature {
             case .search:
                 return .none
 
-            case let .searchResultSelected(game):
-                focus(game, in: &state)
-                return .none
-
             case let .showBooth(game):
                 focus(game, in: &state)
-                return .none
-
-            case .focusCardTapped:
-                guard let game = state.focusedGame else { return .none }
-                openBooth(game, source: .map, in: &state)
                 return .none
 
             case let .boothCardTapped(game):
@@ -205,29 +182,16 @@ struct MapHomeFeature {
 
             case let .mapBoothTapped(code):
                 guard let booth = EventBooth.byCode[code] else { return .none }
-                state.focusedGame = nil
-                state.selectedMapBooth = booth
-                state.selectedHall = booth.hall
+                select(booth, in: &state)
                 return .none
 
-            case .mapEmptySpaceTapped:
-                guard state.selectedMapBooth != nil || state.focusedGame != nil else { return .none }
-                state.selectedMapBooth = nil
-                state.focusedGame = nil
-                return .none
-
-            case .mapBoothSheetClosed:
+            case .mapEmptySpaceTapped, .mapBoothSheetClosed:
                 state.selectedMapBooth = nil
                 return .none
 
             case let .exhibitionHallTapped(hall):
-                state.focusedGame = nil
                 state.selectedMapBooth = nil
                 state.selectedHall = hall
-                return .none
-
-            case .clearFocusButtonTapped:
-                state.focusedGame = nil
                 return .none
 
             // 상세 또는 시트에서 부스를 고르면 출발 위치를 찍는 카메라를 연다.
@@ -277,12 +241,16 @@ struct MapHomeFeature {
         analytics.log(.boothView(game, source: source))
     }
 
-    /// 검색 화면을 닫고 해당 부스를 지도에서 강조하고 카메라 이동을 요청한다.
+    private func select(_ booth: EventBooth?, in state: inout State) {
+        state.selectedMapBooth = booth
+        if let booth { state.selectedHall = booth.hall }
+    }
+
+    /// 검색을 닫고 배정된 부스를 선택한 뒤 그곳으로 카메라를 옮긴다.
     private func focus(_ game: CatalogGame, in state: inout State) {
         state.search = nil
-        state.selectedMapBooth = nil
-        state.focusedGame = game
-        if let hall = game.eventBooth?.hall { state.selectedHall = hall }
-        state.focusRevision &+= 1
+        let booth = game.eventBooth
+        select(booth, in: &state)
+        if booth != nil { state.focusRevision &+= 1 }
     }
 }
