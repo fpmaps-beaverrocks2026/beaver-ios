@@ -23,75 +23,79 @@ struct MapHomeView: View {
                 let insets = geometry.safeAreaInsets
                 let expandedSheetHeight = max(collapsedSheetHeight,
                                               geometry.size.height - Theme.searchBarHeight - BeaverUI.Spacing._16 * 2)
-                SetecIndoorMapView(
-                    viewportInsets: .init(
-                        top: searchTop(insets) + Theme.searchBarHeight + BeaverUI.Spacing._12,
-                        left: 0,
-                        bottom: insets.bottom + collapsedSheetHeight,
-                        right: 0
-                    ),
-                    highlightedUnitID: store.focusedUnitID,
-                    focusTrigger: store.focusRevision,
-                    zoomRequest: zoomRequest,
-                    booths: EventBooth.mapBooths,
-                    exhibitionHall: store.displayedHall,
-                    hallZoomScale: 1.13,
-                    placePins: facilityPins,
-                    onMapLoaded: { facilities = MapFacility.from($0) },
-                    onSelectBooth: { booth in
-                        withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothTapped(booth.code)) }
-                    },
-                    onTapEmptySpace: {
-                        store.send(.mapEmptySpaceTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
-                    }
-                )
-                .overlay(alignment: .bottomLeading) {
-                    if store.search == nil, !isSheetExpanded {
-                        MapZoomButtons(request: $zoomRequest)
-                            .padding(.leading, Theme.mapFloatingSide)
-                            .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._20)
-                    }
-                }
-                .overlay(alignment: .bottom) {
-                    Group {
-                        if let booth = store.selectedMapBooth {
-                            MapBoothSelectionSheet(booth: booth) {
-                                withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothSheetClosed) }
-                            } openGame: { game in
-                                store.send(.boothCardTapped(game))
-                            }
-                            .padding(.bottom, insets.bottom + BeaverUI.Spacing._12)
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-                        } else {
-                            MapBottomSheet(collapsedHeight: collapsedSheetHeight,
-                                           expandedHeight: expandedSheetHeight,
-                                           bottomInset: insets.bottom,
-                                           allowsContentDrag: false,
-                                           isExpanded: $isSheetExpanded) {
-                                MapSheetContentView(store: store, isExpanded: isSheetExpanded, availableFacilities: facilities)
-                            }
-                            .transition(.opacity)
+                ZStack {
+                    SetecIndoorMapView(
+                        viewportInsets: .init(
+                            top: searchTop(insets) + Theme.searchBarHeight + BeaverUI.Spacing._12,
+                            left: 0,
+                            bottom: insets.bottom + collapsedSheetHeight,
+                            right: 0
+                        ),
+                        highlightedUnitID: store.focusedUnitID,
+                        focusTrigger: store.focusRevision,
+                        zoomRequest: zoomRequest,
+                        booths: EventBooth.mapBooths,
+                        exhibitionHall: store.displayedHall,
+                        hallZoomScale: 1.13,
+                        placePins: facilityPins,
+                        onMapLoaded: { facilities = MapFacility.from($0) },
+                        onSelectBooth: { booth in
+                            withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothTapped(booth.code)) }
+                        },
+                        onTapEmptySpace: {
+                            store.send(.mapEmptySpaceTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
+                        }
+                    )
+                    .overlay(alignment: .bottomLeading) {
+                        if store.search == nil, !isSheetExpanded {
+                            MapZoomButtons(request: $zoomRequest)
+                                .padding(.leading, Theme.mapFloatingSide)
+                                .padding(.bottom, insets.bottom + collapsedSheetHeight + BeaverUI.Spacing._20)
                         }
                     }
-                    .padding(.horizontal, MapBottomSheet<EmptyView>.sideGap)
-                }
-                .overlay(alignment: .top) {
-                    VStack(spacing: BeaverUI.Spacing._10) {
-                        searchBar
-                        if let game = store.focusedGame {
-                            focusCard(game)
-                                // 검색창 아래에서 내려오듯 나타나고, 사라질 때는 더 빨리 흐려진다.
-                                .transition(.arrive(from: .top, reduceMotion: reduceMotion))
+                    .overlay(alignment: .bottom) {
+                        Group {
+                            if let booth = store.selectedMapBooth {
+                                MapBoothSelectionSheet(booth: booth) {
+                                    withAnimation(Motion.resolved(Motion.settle, reduceMotion: reduceMotion)) { store.send(.mapBoothSheetClosed) }
+                                } openGame: { game in
+                                    store.send(.boothCardTapped(game))
+                                }
+                                .padding(.bottom, insets.bottom + BeaverUI.Spacing._12)
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                            } else {
+                                MapBottomSheet(collapsedHeight: collapsedSheetHeight,
+                                               expandedHeight: expandedSheetHeight,
+                                               bottomInset: insets.bottom,
+                                               allowsContentDrag: false,
+                                               isExpanded: $isSheetExpanded) {
+                                    MapSheetContentView(store: store, isExpanded: isSheetExpanded, availableFacilities: facilities)
+                                }
+                                .transition(.opacity)
+                            }
                         }
+                        .padding(.horizontal, MapBottomSheet<EmptyView>.sideGap)
                     }
-                    // Hi-Fi: 좌우 16, 상태 막대 아래 16.
-                    .padding(.horizontal, Theme.mapFloatingSide)
-                    .padding(.top, searchTop(insets))
-                    // 다른 부스로 바뀌면 카드 내용만 바꾼다 (튀지 않게).
-                    .motion(Motion.settle, value: store.focusedGame)
-                }
-                .ignoresSafeArea(.container, edges: .vertical)
-                .overlay {
+                    .overlay(alignment: .top) {
+                        VStack(spacing: BeaverUI.Spacing._10) {
+                            searchBar
+                            if let game = store.focusedGame {
+                                focusCard(game)
+                                    // 검색창 아래에서 내려오듯 나타나고, 사라질 때는 더 빨리 흐려진다.
+                                    .transition(.arrive(from: .top, reduceMotion: reduceMotion))
+                            }
+                        }
+                        // Hi-Fi: 좌우 16, 상태 막대 아래 16.
+                        .padding(.horizontal, Theme.mapFloatingSide)
+                        .padding(.top, searchTop(insets))
+                        // 다른 부스로 바뀌면 카드 내용만 바꾼다 (튀지 않게).
+                        .motion(Motion.settle, value: store.focusedGame)
+                    }
+                    .ignoresSafeArea(.container, edges: .vertical)
+                    .opacity(store.search == nil ? 1 : 0)
+                    .accessibilityHidden(store.search != nil)
+                    .allowsHitTesting(store.search == nil)
+
                     // 검색 화면은 지도 전체를 덮는다 (Hi-Fi 「검색 시작」).
                     if let searchStore = store.scope(state: \.search, action: \.search.presented) {
                         SearchView(store: searchStore)
