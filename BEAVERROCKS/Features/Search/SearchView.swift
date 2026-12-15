@@ -40,58 +40,32 @@ struct SearchView: View {
 
     /// 유리 캡슐 검색창. 오른쪽에 음성 입력과 닫기 버튼을 둔다.
     private var searchField: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 17))
-                .foregroundStyle(BeaverUI.ColorToken.SearchBar.icon)
-                .accessibilityHidden(true)
-            TextField("부스 검색", text: $store.query,
-                      prompt: Text(store.isListening ? "듣고 있어요…" : "가고싶은 부스를 입력하세요")
-                        .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay))
-                .font(.system(size: 17))
-                .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
-                .tint(.blue)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .focused($isFocused)
-                .onSubmit { store.send(.submitted) }
-            HStack(spacing: 0) {
-                microphoneButton
-                clearButton
+        BoothSearchBar {
+            BoothSearchBarField {
+                TextField("부스 검색", text: $store.query,
+                          prompt: Text(store.isListening ? "듣고 있어요…" : "가고싶은 부스를 입력하세요")
+                            .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay))
+                    .tint(Color(red: 0, green: 136.0 / 255, blue: 1))
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .focused($isFocused)
+                    .onSubmit { store.send(.submitted) }
+            }
+        } buttons: {
+            BoothSearchBarButton(
+                symbol: store.isListening ? "mic.fill" : "mic",
+                title: store.voiceInput == nil ? "음성으로 검색" : "음성 입력 멈추기",
+                isActive: store.isListening
+            ) {
+                store.send(.microphoneTapped)
+            }
+            BoothSearchBarButton(
+                symbol: "xmark",
+                title: store.voiceInput != nil || store.query.isEmpty ? "검색 닫기" : "검색어 지우기"
+            ) {
+                store.send(.clearButtonTapped)
             }
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 2)
-        .frame(height: Theme.searchBarHeight)
-        .glassEffect(.regular.tint(BeaverUI.ColorToken.glassBackground).interactive(), in: .capsule)
-    }
-
-    private var microphoneButton: some View {
-        Button {
-            store.send(.microphoneTapped)
-        } label: {
-            Image(systemName: store.isListening ? "microphone.fill" : "microphone")
-                .font(.system(size: 17))
-                .foregroundStyle(store.isListening ? BeaverUI.ColorToken.accent : BeaverUI.ColorToken.SearchBar.icon)
-                .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
-                .contentShape(.rect)
-        }
-        .buttonStyle(PressScaleButtonStyle())
-        .accessibilityLabel(store.voiceInput == nil ? "음성으로 검색" : "음성 입력 멈추기")
-    }
-
-    private var clearButton: some View {
-        Button {
-            store.send(.clearButtonTapped)
-        } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 17))
-                .foregroundStyle(BeaverUI.ColorToken.SearchBar.icon)
-                .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
-                .contentShape(.rect)
-        }
-        .buttonStyle(PressScaleButtonStyle())
-        .accessibilityLabel(store.voiceInput != nil || store.query.isEmpty ? "검색 닫기" : "검색어 지우기")
     }
 
     // MARK: - 최근 검색어

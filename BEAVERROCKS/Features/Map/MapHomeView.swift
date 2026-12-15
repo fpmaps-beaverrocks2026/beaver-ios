@@ -146,42 +146,23 @@ struct MapHomeView: View {
 
     /// 지도 위에 떠 있는 유리 캡슐 검색창. 마이크를 누르면 검색 화면을 열고 음성 입력을 시작한다.
     private var searchBar: some View {
-        HStack(spacing: 0) {
+        BoothSearchBar {
             Button {
                 store.send(.searchBarTapped)
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(BeaverUI.ColorToken.SearchBar.icon)
+                BoothSearchBarField {
                     Text("가고싶은 부스를 입력하세요")
-                        .font(.system(size: 17))
-                        .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
                         .lineLimit(1)
-                    Spacer(minLength: 0)
                 }
-                .padding(.leading, 12)
-                .frame(height: Theme.searchBarHeight)
-                .contentShape(.rect)
             }
             .buttonStyle(GlassContentButtonStyle())
             .accessibilityLabel("부스 검색")
             .accessibilityHint("검색 화면을 엽니다")
-
-            Button {
+        } buttons: {
+            BoothSearchBarButton(symbol: "mic", title: "음성으로 검색") {
                 store.send(.searchMicrophoneTapped)
-            } label: {
-                Image(systemName: "microphone")
-                    .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(BeaverUI.ColorToken.SearchBar.icon)
-                    .frame(width: Theme.touchMinimum, height: Theme.touchMinimum)
-                    .contentShape(.rect)
             }
-            .buttonStyle(PressScaleButtonStyle())
-            .accessibilityLabel("음성으로 검색")
         }
-        .padding(.trailing, 2)
-        .glassEffect(.regular.tint(BeaverUI.ColorToken.glassBackground).interactive(), in: .capsule)
     }
 
     /// 검색창 위쪽 위치: 상태 막대 아래 16 (Hi-Fi 78 = 62 + 16).
