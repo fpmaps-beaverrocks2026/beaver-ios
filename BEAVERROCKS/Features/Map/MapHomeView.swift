@@ -67,7 +67,7 @@ struct MapHomeView: View {
                                 MapBottomSheet(collapsedHeight: collapsedSheetHeight,
                                                expandedHeight: expandedSheetHeight,
                                                bottomInset: insets.bottom,
-                                               allowsContentDrag: false,
+                                               scrollsContentWhenCollapsed: store.sheetTab == .booths,
                                                isExpanded: $isSheetExpanded) {
                                     MapSheetContentView(store: store, isExpanded: isSheetExpanded, availableFacilities: facilities)
                                 }
