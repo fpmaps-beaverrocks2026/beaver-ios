@@ -17,9 +17,9 @@ struct ReviewEditorFeatureTests {
         #expect(review.displayAuthor == "익명")
     }
 
-    @Test func 처음에는_별_다섯_개와_공개_동의_해제_상태로_시작한다() {
+    @Test func 처음에는_별_영_개와_공개_동의_해제_상태로_시작한다() {
         let state = ReviewEditorFeature.State(game: game)
-        #expect(state.stars == 5)
+        #expect(state.stars == 0)
         #expect(!state.monitorConsent)
         #expect(!state.canSubmit)
     }
@@ -27,10 +27,28 @@ struct ReviewEditorFeatureTests {
     @Test func 공백만_있으면_등록할_수_없고_한_글자라도_있으면_등록할_수_있다() {
         var state = ReviewEditorFeature.State(game: game)
         state.$hasAcceptedCommunityRules.withLock { $0 = true }
+        state.stars = 5
         state.text = "  \n\t"
         #expect(!state.canSubmit)
         state.text = "  굿 \n"
         #expect(state.canSubmit)
+    }
+
+    @Test func 별을_하나_이상_골라야_등록할_수_있다() async {
+        var state = ReviewEditorFeature.State(game: game)
+        state.$hasAcceptedCommunityRules.withLock { $0 = true }
+        state.text = "손맛이 좋은 게임이에요"
+        let store = TestStore(initialState: state) { ReviewEditorFeature() } withDependencies: {
+            $0.reviewClient.publish = { _ in
+                Issue.record("별을 고르기 전에 저장을 요청했어요.")
+                throw ReviewSaveError.unknown
+            }
+        }
+
+        #expect(!store.state.canSubmit)
+        await store.send(.submitButtonTapped)
+        await store.send(.binding(.set(\.stars, 1))) { $0.stars = 1 }
+        #expect(store.state.canSubmit)
     }
 
     @Test func 작성_화면이_나타나면_미동의_사용자에게만_이용_규칙을_보여준다() async {
@@ -53,6 +71,7 @@ struct ReviewEditorFeatureTests {
 
     @Test func 동의하면_즉시_저장하고_시트를_닫아_등록할_수_있다() async {
         var state = ReviewEditorFeature.State(game: game)
+        state.stars = 5
         state.text = "손맛이 좋은 게임이에요"
         let store = TestStore(initialState: state) { ReviewEditorFeature() } withDependencies: {
             $0.dismiss = DismissEffect { Issue.record("동의한 뒤에도 작성 화면이 열려 있어야 해요.") }
@@ -87,6 +106,7 @@ struct ReviewEditorFeatureTests {
 
     @Test func 이용_규칙에_동의하지_않으면_등록할_수_없다() async {
         var state = ReviewEditorFeature.State(game: game)
+        state.stars = 5
         state.text = "손맛이 좋은 게임이에요"
         let store = TestStore(initialState: state) { ReviewEditorFeature() }
 
@@ -175,6 +195,16 @@ struct ReviewEditorFeatureTests {
         }
     }
 
+    @Test func 저장된_영점_평론을_열면_영점이_표시된다() {
+        let review = Review(gameNo: game.no, score: 0, text: "이전 평론입니다", tags: [], date: now)
+        let state = ReviewEditorFeature.State(game: game, existingReview: review)
+        state.$hasAcceptedCommunityRules.withLock { $0 = true }
+
+        #expect(state.isEditing)
+        #expect(state.stars == 0)
+        #expect(!state.canSubmit)
+    }
+
     @Test func 기존_문서_경로로_저장된_영수증을_읽는다() throws {
         let data = Data(#"{"projectID":"test","documentPath":"boothReviews/author_1"}"#.utf8)
         let decoded = try JSONDecoder().decode(ReviewSaveReceipt.self, from: data)
@@ -199,6 +229,7 @@ struct ReviewEditorFeatureTests {
     @Test func 서버_응답이_늦으면_저장_미확인으로_표시한다() async {
         let clock = TestClock()
         var state = ReviewEditorFeature.State(game: game)
+        state.stars = 5
         state.text = "굿"
         state.$hasAcceptedCommunityRules.withLock { $0 = true }
         let store = TestStore(initialState: state) {
@@ -226,6 +257,7 @@ struct ReviewEditorFeatureTests {
 
     @Test func 서버_등록이_실패하면_입력을_보존하고_다시_등록할_수_있다() async {
         var state = ReviewEditorFeature.State(game: game)
+        state.stars = 5
         state.text = "손맛이 좋은 게임이에요"
         state.$hasAcceptedCommunityRules.withLock { $0 = true }
         let recorder = AnalyticsRecorder()

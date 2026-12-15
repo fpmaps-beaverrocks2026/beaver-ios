@@ -123,7 +123,7 @@ struct ReviewEditorView: View {
                     Button {
                         store.stars = star
                     } label: {
-                        RatingStarGlyph(isFilled: star <= store.stars)
+                        RatingStarGlyph(isFilled: star <= store.stars, emptyColor: Color(white: 112 / 255))
                             .frame(maxWidth: 52)
                             .frame(height: 52)
                             .contentShape(.rect)
