@@ -63,10 +63,7 @@ struct MapBoothSelectionSheet: View {
         }
         .padding(BeaverUI.Spacing._16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: 28)
-            shape.fill(.ultraThinMaterial).overlay { shape.fill(BeaverUI.ColorToken.Surface.sheet) }
-        }
+        .glassEffect(.mapSheet, in: .rect(cornerRadius: BeaverUI.Radius.bottomSheet))
         .accessibilityIdentifier("map-booth-selection-sheet")
     }
 }
