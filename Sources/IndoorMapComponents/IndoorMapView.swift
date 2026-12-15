@@ -215,7 +215,10 @@ private struct MapSurface: UIViewRepresentable {
         let view = LayoutMapView()
         view.delegate = context.coordinator
         context.coordinator.installBoothGesture(in: view)
-        view.onLayout = { [weak coordinator = context.coordinator] view in coordinator?.fitCamera(in: view) }
+        view.onLayout = { [weak coordinator = context.coordinator] view in
+            coordinator?.fitCamera(in: view)
+            coordinator?.refreshRoutePath(in: view)
+        }
         view.overrideUserInterfaceStyle = .dark
         let configuration = MKStandardMapConfiguration(elevationStyle: .flat)
         configuration.pointOfInterestFilter = .excludingAll
@@ -250,7 +253,7 @@ private struct MapSurface: UIViewRepresentable {
         private var renderedFocusTrigger = 0
         private var renderedViewportUnitID: UUID?
         private var renderedRoute: IndoorMapRoute?
-        private var routeLine: MKPolyline?
+        private var routeCoordinates: [CLLocationCoordinate2D] = []
         private var routePins: [IndoorMapRoutePin] = []
         private var routeGeometry: IndoorMapGeometry?
         private var renderedPlacePins: [IndoorMapPlacePin] = []
@@ -347,14 +350,16 @@ private struct MapSurface: UIViewRepresentable {
             return anchors.count == 1 ? .point(first) : .lineString(anchors)
         }
 
-        private func updateRoute(_ surface: MapSurface, in view: MKMapView) {
-            if let routeLine { view.removeOverlay(routeLine) }
+        private func updateRoute(_ surface: MapSurface, in view: LayoutMapView) {
             view.removeAnnotations(routePins)
-            routeLine = nil
+            routeCoordinates = []
             routePins = []
             routeGeometry = nil
             renderedRoute = surface.route
-            guard let route = surface.route else { return }
+            guard let route = surface.route else {
+                view.routePath.removeFromSuperview()
+                return
+            }
 
             let units = Dictionary(uniqueKeysWithValues: surface.map.features.lazy
                 .filter { $0.kind == .unit && $0.floorID == surface.floor?.id }
@@ -387,13 +392,26 @@ private struct MapSurface: UIViewRepresentable {
             }
             if let path = route.drawingPath(from: start, to: destination) {
                 routeGeometry = path.cameraGeometry
-                if path.points.count >= 2 {
-                    let line = MKPolyline(coordinates: path.points.map(\.clCoordinate), count: path.points.count)
-                    routeLine = line
-                    view.addOverlay(line, level: .aboveLabels)
-                }
+                routeCoordinates = path.points.map(\.clCoordinate)
             }
             view.addAnnotations(routePins)
+            refreshRoutePath(in: view)
+        }
+
+        func refreshRoutePath(in view: LayoutMapView) {
+            let path = view.routePath
+            guard routeCoordinates.count >= 2, let route = renderedRoute else {
+                path.removeFromSuperview()
+                return
+            }
+            if path.superview == nil { view.addSubview(path) }
+            path.frame = view.bounds
+            let points = routeCoordinates.map { view.convert($0, toPointTo: view) }
+            let pins = routePins.compactMap { pin -> CGRect? in
+                guard let pinView = view.view(for: pin) else { return nil }
+                return pinView.convert(pinView.bounds, to: view).insetBy(dx: -3, dy: -3)
+            }
+            path.update(points: points, color: route.lineColor, avoiding: pins)
         }
 
         func installBoothGesture(in view: MKMapView) {
@@ -571,9 +589,6 @@ private struct MapSurface: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
             if let tiles = overlay as? IndoorMapBackgroundTiles { return MKTileOverlayRenderer(tileOverlay: tiles) }
-            if let routeLine, (overlay as AnyObject) === routeLine, let renderedRoute {
-                return IndoorMapRouteRenderer(polyline: routeLine, dotColor: renderedRoute.lineColor)
-            }
             let renderer: MKOverlayPathRenderer
             switch overlay {
             case let polygon as MKPolygon: renderer = MKPolygonRenderer(polygon: polygon)
@@ -627,6 +642,7 @@ private struct MapSurface: UIViewRepresentable {
         }
 
         func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
+            if let layout = mapView as? LayoutMapView { refreshRoutePath(in: layout) }
             refreshBoothLabels(in: mapView, configure: false)
             for area in areaLabels {
                 (mapView.view(for: area) as? IndoorMapAreaLabelView)?.resize(in: mapView)
@@ -664,7 +680,8 @@ private struct MapSurface: UIViewRepresentable {
 }
 
 private final class LayoutMapView: MKMapView {
-    var onLayout: ((MKMapView) -> Void)?
+    let routePath = IndoorMapRoutePathView()
+    var onLayout: ((LayoutMapView) -> Void)?
 
     override func layoutSubviews() {
         super.layoutSubviews()
