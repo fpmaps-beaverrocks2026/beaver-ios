@@ -2,7 +2,8 @@ import MapKit
 import UIKit
 
 /// Figma 844:4107의 Progress walker를 지도 위에 일정한 간격으로 그린다.
-final class IndoorMapRouteRenderer: MKPolylineRenderer {
+final class IndoorMapRouteRenderer: MKOverlayRenderer {
+    private let polyline: MKPolyline
     private let dotColor: CGColor
     private static let outlineColor = CGColor(red: 0x83 / 255, green: 0x10 / 255, blue: 0x10 / 255, alpha: 1)
     private static let diameter: CGFloat = 5.93
@@ -10,8 +11,9 @@ final class IndoorMapRouteRenderer: MKPolylineRenderer {
     private static let spacing: CGFloat = 8.15
 
     init(polyline: MKPolyline, dotColor: UIColor) {
+        self.polyline = polyline
         self.dotColor = dotColor.cgColor
-        super.init(polyline: polyline)
+        super.init(overlay: polyline)
     }
 
     override func draw(_ mapRect: MKMapRect, zoomScale: MKZoomScale, in context: CGContext) {
