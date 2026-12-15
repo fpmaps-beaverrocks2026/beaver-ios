@@ -8,6 +8,8 @@ struct ReviewCompletionView: View {
     let onBack: () -> Void
     let onContinue: () -> Void
     let onBrowse: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     #if DEBUG
     @State private var showsReceipt = false
     #endif
@@ -38,6 +40,7 @@ struct ReviewCompletionView: View {
         .background {
             completionBackground
                 .ignoresSafeArea()
+                .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
     }
@@ -123,20 +126,12 @@ struct ReviewCompletionView: View {
                 center: .top,
                 endRadiusFraction: 1
             )
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || scenePhase != .active)) { timeline in
+                floatingCircles(at: reduceMotion ? nil : timeline.date)
+            }
+
             Canvas { context, size in
                 let scale = size.width / 402
-                let diameter = 471 * scale
-                let upperCircle = CGRect(x: -242 * scale, y: -diameter / 2, width: diameter, height: diameter)
-                let lowerCircle = CGRect(x: 160 * scale, y: size.height * 335 / 874, width: diameter, height: diameter)
-                let colors = Gradient(colors: [BeaverUI.ColorToken.primaryDark.opacity(0.06),
-                                               BeaverUI.ColorToken.primaryDark.opacity(0.22)])
-                for circle in [upperCircle, lowerCircle] {
-                    context.fill(Path(ellipseIn: circle), with: .linearGradient(
-                        colors, startPoint: CGPoint(x: circle.maxX, y: circle.minY),
-                        endPoint: CGPoint(x: circle.minX, y: circle.maxY)
-                    ))
-                }
-
                 let tile = 43.24 * scale
                 let tileColor = Color(red: 1, green: 112 / 255, blue: 112 / 255).opacity(0.1)
                 let columnsByRow = [[0], [0, 1], [1, 2], [0, 1]]
@@ -150,5 +145,35 @@ struct ReviewCompletionView: View {
                 }
             }
         }
+    }
+
+    private func floatingCircles(at date: Date?) -> some View {
+        Canvas { context, size in
+            let scale = size.width / 402
+            let diameter = 471 * scale
+            let upper = CGRect(x: -242 * scale, y: -diameter / 2, width: diameter, height: diameter)
+            let lower = CGRect(x: 160 * scale, y: size.height * 335 / 874, width: diameter, height: diameter)
+            let time = date?.timeIntervalSinceReferenceDate
+            let upperPhase = time.map { $0.truncatingRemainder(dividingBy: 14) * 2 * .pi / 14 }
+            let lowerPhase = time.map { -$0.truncatingRemainder(dividingBy: 21) * 2 * .pi / 21 }
+
+            drawCircle(in: upper, phase: upperPhase, travel: CGSize(width: 20 * scale, height: 15 * scale), context: context)
+            drawCircle(in: lower, phase: lowerPhase, travel: CGSize(width: 24 * scale, height: 17 * scale), context: context)
+        }
+    }
+
+    private func drawCircle(in bounds: CGRect, phase: Double?, travel: CGSize, context: GraphicsContext) {
+        let horizontal = phase.map(cos) ?? 0
+        let vertical = phase.map(sin) ?? 0
+        let sizeChange = bounds.width * 0.018 * vertical
+        let circle = bounds.insetBy(dx: -sizeChange / 2, dy: -sizeChange / 2)
+            .offsetBy(dx: travel.width * horizontal, dy: travel.height * vertical)
+        let opacity = 1 + 0.08 * horizontal
+        let colors = Gradient(colors: [BeaverUI.ColorToken.primaryDark.opacity(0.06 * opacity),
+                                       BeaverUI.ColorToken.primaryDark.opacity(0.22 * opacity)])
+        context.fill(Path(ellipseIn: circle), with: .linearGradient(
+            colors, startPoint: CGPoint(x: circle.maxX, y: circle.minY),
+            endPoint: CGPoint(x: circle.minX, y: circle.maxY)
+        ))
     }
 }
