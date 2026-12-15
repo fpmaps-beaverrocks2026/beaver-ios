@@ -99,10 +99,9 @@ struct MapHomeView: View {
                     // 검색 화면은 지도 전체를 덮는다 (Hi-Fi 「검색 시작」).
                     if let searchStore = store.scope(state: \.search, action: \.search.presented) {
                         SearchView(store: searchStore)
-                            .transition(.swapFade)
+                            .zIndex(1)
                     }
                 }
-                .motion(Motion.swap, value: store.search == nil)
             }
             // 키보드가 올라와도 지도 크기가 바뀌지 않게 한다 (바뀌면 보이는 범위가 달라진다).
             .ignoresSafeArea(.keyboard)
