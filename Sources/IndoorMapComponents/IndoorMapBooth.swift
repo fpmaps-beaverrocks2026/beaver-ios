@@ -67,9 +67,8 @@ final class IndoorMapBoothAnnotationView: MKAnnotationView {
         zPriority = .defaultUnselected
         isEnabled = false
         label.textAlignment = .center
-        label.textColor = .white
         label.adjustsFontSizeToFitWidth = true
-        label.minimumScaleFactor = 0.6
+        label.minimumScaleFactor = 0.7
         addSubview(label)
         isAccessibilityElement = true
     }
@@ -96,12 +95,14 @@ final class IndoorMapBoothAnnotationView: MKAnnotationView {
         let b = mapView.convert(edge.coordinate, toPointTo: mapView)
         let width = hypot(a.x - b.x, a.y - b.y)
         guard width.isFinite else { return }
-        let size = selected ? min(30, max(16, width * 1.04)) : min(25, width)
+        let size = selected ? min(30, max(16, width)) : width * 0.86
         bounds.size = CGSize(width: size, height: size)
         layer.cornerRadius = size / 2
         label.frame = bounds
-        label.font = .monospacedDigitSystemFont(ofSize: min(15, max(5, size * 0.65)), weight: .semibold)
-        label.isHidden = !selected && size < 6
+        let fontSize = min(14, size * 0.55)
+        label.font = UIFont(name: "Pretendard-Regular", size: fontSize) ?? .systemFont(ofSize: fontSize)
+        label.textColor = selected ? .white : UIColor(white: 0xBF / 255, alpha: 1)
+        label.isHidden = !selected && fontSize < 6
     }
 
     override func accessibilityActivate() -> Bool {
