@@ -11,7 +11,8 @@ struct RouteView: View {
     var body: some View {
         Group {
             if let scanStore = store.scope(state: \.locate, action: \.locate.presented) {
-                ScanView(store: scanStore, onPickStartManually: { store.send(.pickStartManuallyButtonTapped) })
+                ScanView(store: scanStore, routeDestination: store.destination,
+                         onPickStartManually: { store.send(.pickStartManuallyButtonTapped) })
                     .sheet(isPresented: $store.isStartPickerPresented) {
                         GameSearchView(games: Catalog.bundled.games,
                                        isVisited: { store.visitLog.isVisited($0) },
@@ -163,7 +164,7 @@ struct RouteView: View {
 
     private var guidingHint: String {
         if store.start?.mapUnitID != nil && store.destination?.mapUnitID != nil {
-            return "빨간점을 따라 가보세요"
+            return "빨간 점을 따라 가보세요"
         }
         return "지도에서 부스 위치를 확인할 수 없어요"
     }

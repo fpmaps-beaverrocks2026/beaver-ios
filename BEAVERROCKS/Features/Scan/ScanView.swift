@@ -5,6 +5,7 @@ import SwiftUI
 /// 간판 스캔 화면. 카메라 탭과 길찾기는 같은 뷰파인더에서 각각의 확인 동작을 제공한다.
 struct ScanView: View {
     @Bindable var store: StoreOf<ScanFeature>
+    var routeDestination: CatalogGame?
     var onPickStartManually: (() -> Void)?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -49,23 +50,36 @@ struct ScanView: View {
                     header
                     Spacer(minLength: 0)
                     if store.isSearching || recognizedGame != nil {
-                        CornerBracketFrame()
-                            .stroke(BeaverUI.ColorToken.Text.onOverlay,
-                                    style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
-                            .aspectRatio(368.0 / 336.0, contentMode: .fit)
-                            .padding(.horizontal, 17)
-                            .frame(maxHeight: geometry.size.height * 0.46)
-                            .offset(y: BeaverUI.Spacing._10)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
+                        viewfinder(in: geometry.size)
                         Spacer(minLength: 0)
                     }
-                    footer
+                    footer(bottomPadding: footerBottomPadding(for: geometry.size.height))
                 }
             }
         }
         .background(BeaverUI.ColorToken.Surface.background)
         .motion(Motion.settle, value: store.soloGame)
+    }
+
+    private var isRouteCamera: Bool { store.purpose == .routeStart }
+
+    private func viewfinder(in size: CGSize) -> some View {
+        CornerBracketFrame(length: isRouteCamera ? 56 : 60,
+                           verticalLength: isRouteCamera ? 60.57 : nil)
+            .stroke(BeaverUI.ColorToken.Text.onOverlay,
+                    style: StrokeStyle(lineWidth: isRouteCamera ? 3.79 : 4, lineCap: .round, lineJoin: .round))
+            .aspectRatio(isRouteCamera ? 348.286 / 318 : 368.0 / 336.0, contentMode: .fit)
+            .padding(.horizontal, isRouteCamera ? 27 : 17)
+            .frame(maxHeight: size.height * (isRouteCamera ? 0.41 : 0.46))
+            .offset(y: isRouteCamera ? -5 : BeaverUI.Spacing._10)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private func footerBottomPadding(for safeHeight: CGFloat) -> CGFloat {
+        guard isRouteCamera else { return BeaverUI.Spacing._20 }
+        // Figma의 카드 아래 여백은 60pt이며 작은 화면에서는 촬영 영역을 먼저 확보한다.
+        return min(60, max(20, safeHeight - 695))
     }
 
     private var header: some View {
@@ -82,14 +96,6 @@ struct ScanView: View {
                 .buttonStyle(PressScaleButtonStyle())
 
                 Spacer()
-
-                if let onPickStartManually {
-                    Button(action: onPickStartManually) {
-                        MapHallChip(title: "직접 고를래요", interactive: true)
-                    }
-                    .buttonStyle(GlassContentButtonStyle())
-                    .accessibilityHint("부스 목록에서 출발 위치를 고릅니다")
-                }
 
                 if store.soloGame == nil, recognizedGame == nil {
                     if store.isRunning { flashButton }
@@ -114,25 +120,20 @@ struct ScanView: View {
         .padding(.horizontal, BeaverUI.Spacing._16)
     }
 
-    private var footer: some View {
+    private func footer(bottomPadding: CGFloat) -> some View {
         VStack(spacing: 0) {
-            if let game = recognizedGame ?? store.soloGame, store.isSearching || recognizedGame != nil {
+            if let destination = routeDestination {
+                routeFooter(destination: destination)
+            } else if let game = recognizedGame ?? store.soloGame, store.isSearching || recognizedGame != nil {
                 BoothBannerCard(game: game) {
-                    BoothCardButton(kind: store.purpose == .checkIn ? .confirmBooth : .startHere) {
+                    BoothCardButton(kind: isRouteCamera ? .startHere : .confirmBooth) {
                         store.send(.confirmBoothButtonTapped)
                     }
                     .disabled(recognizedGame != nil)
                 }
                 .transition(.arrive(from: .bottom, reduceMotion: reduceMotion))
             } else if !store.isSearching {
-                ScanSheetView(
-                    phase: store.phase,
-                    onSelectCandidate: { store.send(.candidateSelected($0)) },
-                    onRestart: restart,
-                    onSearch: { store.send(.searchButtonTapped) },
-                    onOpenSettings: { store.send(.openSettingsButtonTapped) }
-                )
-                .transition(.swapFade)
+                scanSheet
             }
 
             BeaverUI.UnderlinedButton("홈으로 돌아가기") { store.send(.homeButtonTapped) }
@@ -140,7 +141,7 @@ struct ScanView: View {
         }
         .padding(.horizontal, BeaverUI.Spacing._16)
         .padding(.top, BeaverUI.Spacing._16)
-        .padding(.bottom, BeaverUI.Spacing._20)
+        .padding(.bottom, bottomPadding)
         .frame(maxWidth: .infinity)
         .background(alignment: .bottom) {
             LinearGradient(colors: [.clear, BeaverUI.ColorToken.Surface.card],
@@ -148,6 +149,52 @@ struct ScanView: View {
                 .ignoresSafeArea(edges: .bottom)
                 .allowsHitTesting(false)
         }
+    }
+
+    @ViewBuilder
+    private func routeFooter(destination: CatalogGame) -> some View {
+        let start = recognizedGame ?? store.soloGame
+        let sameBooth = start?.no == destination.no
+        VStack(spacing: BeaverUI.Spacing._8) {
+            if let start, !sameBooth {
+                HStack(spacing: BeaverUI.Spacing._8) {
+                    Text(start.titleKo)
+                        .beaverTypography(.body2)
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityLabel("인식된 출발지, \(start.titleKo)")
+                    BoothCardButton(kind: .startHere) { store.send(.confirmBoothButtonTapped) }
+                        .disabled(recognizedGame != nil)
+                }
+                .padding(BeaverUI.Spacing._8)
+                .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
+                .glassEffect(.regular, in: .rect(cornerRadius: BeaverUI.Radius.mapActionButton))
+                .transition(.arrive(from: .bottom, reduceMotion: reduceMotion))
+            } else if !store.isSearching, recognizedGame == nil {
+                scanSheet
+            }
+            BoothBannerCard(game: destination) {
+                if sameBooth {
+                    BoothCardButton(kind: .startHere) { store.send(.confirmBoothButtonTapped) }
+                        .disabled(recognizedGame != nil)
+                } else if let onPickStartManually {
+                    BoothCardButton(kind: .pickStart, action: onPickStartManually)
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("도착지, \(destination.titleKo)")
+        }
+    }
+
+    private var scanSheet: some View {
+        ScanSheetView(
+            phase: store.phase,
+            onSelectCandidate: { store.send(.candidateSelected($0)) },
+            onRestart: restart,
+            onSearch: { store.send(.searchButtonTapped) },
+            onOpenSettings: { store.send(.openSettingsButtonTapped) }
+        )
+        .transition(.swapFade)
     }
 
     private var flashButton: some View {
@@ -173,15 +220,16 @@ struct ScanView: View {
             }
             if store.showsSteadyHint { return "잠깐 멈춰주세요. 흔들리면 글자를 읽기 어려워요" }
         }
-        switch store.purpose {
-        case .checkIn: return "부스 이름이 보이도록 간판을 화면에 맞춰주세요"
-        case .routeStart: return "부스 간판이 잘 보이게 찍으면 출발 위치를 찾을 수 있어요"
-        }
+        return "부스 이름이 보이도록 간판을 화면에 맞춰주세요"
     }
 
     private var menu: some View {
         Menu {
-            Button("목록에서 찾기", systemImage: "magnifyingglass") { store.send(.searchButtonTapped) }
+            if let onPickStartManually {
+                Button("직접 고를래요", systemImage: "magnifyingglass", action: onPickStartManually)
+            } else {
+                Button("목록에서 찾기", systemImage: "magnifyingglass") { store.send(.searchButtonTapped) }
+            }
             if store.isSearching || store.isRunning {
                 Button("다시 스캔", systemImage: "arrow.clockwise", action: restart)
                 Picker("확대", selection: $store.zoom.sending(\.zoomSelected)) {

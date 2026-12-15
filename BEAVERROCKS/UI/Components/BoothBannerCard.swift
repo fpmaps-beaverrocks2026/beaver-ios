@@ -142,13 +142,14 @@ extension CatalogGame {
 /// 부스 카드 오른쪽 아래의 작은 동작 버튼.
 struct BoothCardActionLabel: View {
     enum Kind {
-        case findBooth, startHere, confirmBooth
+        case findBooth, startHere, confirmBooth, pickStart
 
         var title: String {
             switch self {
             case .findBooth: "이 부스 찾아가기"
             case .startHere: "여기서 출발 →"
             case .confirmBooth: "여기가 맞아요!"
+            case .pickStart: "직접 고를래요"
             }
         }
     }
