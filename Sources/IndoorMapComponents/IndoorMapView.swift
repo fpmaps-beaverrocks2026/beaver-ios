@@ -75,7 +75,9 @@ public struct IndoorMapView: View {
     private let viewportZoomScale: Double
     private let route: IndoorMapRoute?
     private let placePins: [IndoorMapPlacePin]
+    private let selectedArea: SetecMapArea?
     private let onSelectBooth: ((IndoorMapBooth) -> Void)?
+    private let onSelectArea: ((SetecMapArea) -> Void)?
     private let onTapEmptySpace: (() -> Void)?
     private let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -119,7 +121,7 @@ public struct IndoorMapView: View {
     /// 찜 표시를 눌렀을 때 할 일과 화면 아래 창처럼 지도를 가리는 부분의 여백도 정할 수 있습니다.
     /// `highlightedUnitID`에는 강조할 공간(IMDF unit)의 id를 넣습니다. 지도에 없는 id면 강조하지 않습니다.
     /// `placePins`가 바뀌면 현재 층의 핀이 한 화면에 들어오도록 맞춥니다.
-    /// 부스 도형 밖을 한 번 누르면 `onTapEmptySpace`를 호출합니다.
+    /// 부스나 행사 구역이 없는 곳을 한 번 누르면 `onTapEmptySpace`를 호출합니다.
     public init(
         map: IndoorMap,
         floorID: UUID? = nil,
@@ -136,7 +138,9 @@ public struct IndoorMapView: View {
         viewportZoomScale: Double = 1,
         route: IndoorMapRoute? = nil,
         placePins: [IndoorMapPlacePin] = [],
+        selectedArea: SetecMapArea? = nil,
         onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
+        onSelectArea: ((SetecMapArea) -> Void)? = nil,
         onTapEmptySpace: (() -> Void)? = nil,
         onSelectFavorite: @escaping (IndoorMapMarker) -> Void = { _ in }
     ) {
@@ -155,13 +159,15 @@ public struct IndoorMapView: View {
         self.viewportZoomScale = viewportZoomScale
         self.route = route
         self.placePins = placePins
+        self.selectedArea = selectedArea
         self.onSelectBooth = onSelectBooth
+        self.onSelectArea = onSelectArea
         self.onTapEmptySpace = onTapEmptySpace
         self.onSelectFavorite = onSelectFavorite
     }
 
     public var body: some View {
-        let highlightedUnit = highlightedUnitID.flatMap { id in
+        let highlightedUnit = (highlightedUnitID ?? selectedArea?.unitID).flatMap { id in
             map.features.first { $0.kind == .unit && $0.sourceID == id }
         }
         // 강조할 공간이 있으면 그 공간의 층을 연다.
@@ -178,7 +184,8 @@ public struct IndoorMapView: View {
         MapSurface(map: map, floor: floor, markers: visibleMarkers, highlightedUnit: highlightedUnit,
                    focusTrigger: focusTrigger, zoomRequest: zoomRequest, viewportInsets: viewportInsets,
                    booths: booths, viewportUnit: viewportUnit, heading: heading, viewportZoomScale: viewportZoomScale,
-                   route: route, placePins: placePins, onSelectBooth: onSelectBooth,
+                   route: route, placePins: placePins, selectedArea: selectedArea,
+                   onSelectBooth: onSelectBooth, onSelectArea: onSelectArea,
                    onTapEmptySpace: onTapEmptySpace, onSelectFavorite: onSelectFavorite)
     }
 }
@@ -198,7 +205,9 @@ private struct MapSurface: UIViewRepresentable {
     let viewportZoomScale: Double
     let route: IndoorMapRoute?
     let placePins: [IndoorMapPlacePin]
+    let selectedArea: SetecMapArea?
     let onSelectBooth: ((IndoorMapBooth) -> Void)?
+    let onSelectArea: ((SetecMapArea) -> Void)?
     let onTapEmptySpace: (() -> Void)?
     let onSelectFavorite: (IndoorMapMarker) -> Void
 
@@ -214,7 +223,7 @@ private struct MapSurface: UIViewRepresentable {
     func makeUIView(context: Context) -> LayoutMapView {
         let view = LayoutMapView()
         view.delegate = context.coordinator
-        context.coordinator.installBoothGesture(in: view)
+        context.coordinator.installSelectionGesture(in: view)
         view.onLayout = { [weak coordinator = context.coordinator] view in
             coordinator?.fitCamera(in: view)
             coordinator?.refreshRoutePath(in: view)
@@ -250,6 +259,7 @@ private struct MapSurface: UIViewRepresentable {
         private var renderedMap: IndoorMap?
         private var renderedFloorID: UUID?
         private var renderedHighlightID: UUID?
+        private var renderedArea: SetecMapArea?
         private var renderedFocusTrigger = 0
         private var renderedViewportUnitID: UUID?
         private var renderedRoute: IndoorMapRoute?
@@ -261,6 +271,7 @@ private struct MapSurface: UIViewRepresentable {
         private var renderedBooths: [IndoorMapBooth] = []
         private var boothAnnotations: [IndoorMapBoothAnnotation] = []
         private var areaLabels: [IndoorMapAreaLabel] = []
+        private var selectableAreas: [(area: SetecMapArea, geometry: IndoorMapGeometry)] = []
         private var backgroundTiles: IndoorMapBackgroundTiles?
         private var renderedZoomRequestID = IndoorMapZoomRequest.none.id
         private var animatesPendingCamera = false
@@ -273,17 +284,21 @@ private struct MapSurface: UIViewRepresentable {
         private var styles: [ObjectIdentifier: IndoorOverlayStyle] = [:]
         private var onSelectFavorite: ((IndoorMapMarker) -> Void)?
         private var onSelectBooth: ((IndoorMapBooth) -> Void)?
+        private var onSelectArea: ((SetecMapArea) -> Void)?
         private var onTapEmptySpace: (() -> Void)?
 
         func update(_ surface: MapSurface, in view: LayoutMapView) {
             onSelectFavorite = surface.onSelectFavorite
             onSelectBooth = surface.onSelectBooth
+            onSelectArea = surface.onSelectArea
             onTapEmptySpace = surface.onTapEmptySpace
             viewportInsets = surface.viewportInsets
             viewportZoomScale = surface.viewportZoomScale
             let mapChanged = renderedMap != surface.map
             let floorChanged = renderedFloorID != surface.floor?.id
             let highlightChanged = renderedHighlightID != surface.highlightedUnit?.sourceID
+            let areaChanged = renderedArea != surface.selectedArea
+            renderedArea = surface.selectedArea
             let focusTriggered = renderedFocusTrigger != surface.focusTrigger
             let viewportChanged = renderedViewportUnitID != surface.viewportUnit?.sourceID
             let boothsChanged = renderedBooths != surface.booths
@@ -292,7 +307,7 @@ private struct MapSurface: UIViewRepresentable {
             if mapChanged || floorChanged || boothsChanged {
                 updateBooths(surface, in: view)
             }
-            let redraw = mapChanged || floorChanged || highlightChanged || boothsChanged
+            let redraw = mapChanged || floorChanged || highlightChanged || areaChanged || boothsChanged
             if redraw { render(surface, in: view) }
             if redraw || routeChanged { updateRoute(surface, in: view) }
             let placePinGeometry = placePinsChanged ? updatePlacePins(surface, in: view) : nil
@@ -303,7 +318,8 @@ private struct MapSurface: UIViewRepresentable {
                 if cameraInputsChanged, let routeGeometry {
                     requestCameraFit(to: routeGeometry, focus: true, animated: renderedMap != nil)
                 } else if let unit = surface.highlightedUnit,
-                   focusTriggered || mapChanged || viewportChanged || (highlightChanged && !highlightedBooth) {
+                   focusTriggered || mapChanged || viewportChanged
+                    || (highlightChanged && !highlightedBooth && surface.selectedArea == nil) {
                     // 이미 보던 지도면 강조한 공간으로 부드럽게 옮긴다.
                     requestCameraFit(to: unit.geometry, focus: true, animated: renderedMap != nil)
                 } else if let placePinGeometry, surface.route == nil, surface.highlightedUnit == nil {
@@ -323,6 +339,12 @@ private struct MapSurface: UIViewRepresentable {
                 renderedViewportUnitID = surface.viewportUnit?.sourceID
                 renderedBooths = surface.booths
                 if highlightChanged { refreshBoothLabels(in: view, configure: true) }
+                if areaChanged {
+                    for area in areaLabels {
+                        guard let label = view.view(for: area) as? IndoorMapAreaLabelView else { continue }
+                        configureArea(label, annotation: area, in: view)
+                    }
+                }
                 view.setNeedsLayout()
             }
             if surface.zoomRequest.id != renderedZoomRequestID {
@@ -414,8 +436,8 @@ private struct MapSurface: UIViewRepresentable {
             path.update(points: points, color: route.lineColor, avoiding: pins)
         }
 
-        func installBoothGesture(in view: MKMapView) {
-            let tap = UITapGestureRecognizer(target: self, action: #selector(boothTapped(_:)))
+        func installSelectionGesture(in view: MKMapView) {
+            let tap = UITapGestureRecognizer(target: self, action: #selector(mapTapped(_:)))
             tap.cancelsTouchesInView = false
             tap.delegate = self
             for case let recognizer as UITapGestureRecognizer in view.gestureRecognizers ?? []
@@ -426,7 +448,7 @@ private struct MapSurface: UIViewRepresentable {
         }
 
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-            onSelectBooth != nil || onTapEmptySpace != nil
+            onSelectBooth != nil || onSelectArea != nil || onTapEmptySpace != nil
         }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
@@ -434,15 +456,29 @@ private struct MapSurface: UIViewRepresentable {
             true
         }
 
-        @objc private func boothTapped(_ recognizer: UITapGestureRecognizer) {
+        @objc private func mapTapped(_ recognizer: UITapGestureRecognizer) {
             guard let view = recognizer.view as? MKMapView else { return }
-            let point = view.convert(recognizer.location(in: view), toCoordinateFrom: view)
+            let location = recognizer.location(in: view)
+            let point = view.convert(location, toCoordinateFrom: view)
             let coordinate = IndoorMapCoordinate(latitude: point.latitude, longitude: point.longitude)
             if let annotation = boothAnnotations.first(where: { $0.geometry.contains(coordinate) }) {
                 onSelectBooth?(annotation.booth)
+            } else if let onSelectArea,
+                      let area = selectableAreas.first(where: { $0.geometry.contains(coordinate) })?.area
+                        ?? areaLabel(at: location, in: view) {
+                onSelectArea(area)
             } else {
                 onTapEmptySpace?()
             }
+        }
+
+        private func areaLabel(at location: CGPoint, in mapView: MKMapView) -> SetecMapArea? {
+            areaLabels.first { annotation in
+                guard annotation.area != nil, let label = mapView.view(for: annotation) as? IndoorMapAreaLabelView else {
+                    return false
+                }
+                return label.containsLabel(at: location, in: mapView)
+            }?.area
         }
 
         private func updateBooths(_ surface: MapSurface, in view: MKMapView) {
@@ -460,6 +496,9 @@ private struct MapSurface: UIViewRepresentable {
             view.removeAnnotations(areaLabels)
             boothAnnotations = surface.booths.compactMap { booth in
                 geometry[booth.unitID].flatMap { IndoorMapBoothAnnotation(booth: booth, geometry: $0) }
+            }
+            selectableAreas = SetecMapArea.allCases.compactMap { area in
+                geometry[area.unitID].map { (area, $0) }
             }
             areaLabels = surface.booths.isEmpty ? [] : IndoorMapAreaLabel.labels(for: floorUnits, booths: boothAnnotations)
             view.addAnnotations(boothAnnotations)
@@ -525,12 +564,18 @@ private struct MapSurface: UIViewRepresentable {
             }
             // 강조한 공간은 다른 공간 위에 한 번 더 칠한다.
             if let unit = surface.highlightedUnit, unit.floorID == floor.id {
-                let booth = boothAnnotations.first { $0.booth.unitID == unit.sourceID }?.booth
-                batcher.append(unit.geometry, style: IndoorOverlayStyle(
-                    fillColor: booth?.zone.fill ?? IndoorMapPalette.highlight.withAlphaComponent(0.85),
-                    strokeColor: booth == nil ? IndoorMapPalette.highlight : IndoorMapBoothAnnotationView.selectionColor,
-                    lineWidth: 2
-                ))
+                if unit.sourceID == surface.selectedArea?.unitID {
+                    batcher.append(unit.geometry, style: IndoorOverlayStyle(
+                        strokeColor: IndoorMapPalette.areaSelection, lineWidth: 1
+                    ))
+                } else {
+                    let booth = boothAnnotations.first { $0.booth.unitID == unit.sourceID }?.booth
+                    batcher.append(unit.geometry, style: IndoorOverlayStyle(
+                        fillColor: booth?.zone.fill ?? IndoorMapPalette.highlight.withAlphaComponent(0.85),
+                        strokeColor: booth == nil ? IndoorMapPalette.highlight : IndoorMapBoothAnnotationView.selectionColor,
+                        lineWidth: 2
+                    ))
+                }
             }
             let batches = batcher.finish()
             for batch in batches {
@@ -620,7 +665,7 @@ private struct MapSurface: UIViewRepresentable {
                 let reuseID = IndoorMapAreaLabelView.reuseID
                 let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapAreaLabelView
                     ?? IndoorMapAreaLabelView(annotation: area, reuseIdentifier: reuseID)
-                view.configure(area, in: mapView)
+                configureArea(view, annotation: area, in: mapView)
                 return view
             }
             if let booth = annotation as? IndoorMapBoothAnnotation {
@@ -647,6 +692,17 @@ private struct MapSurface: UIViewRepresentable {
             for area in areaLabels {
                 (mapView.view(for: area) as? IndoorMapAreaLabelView)?.resize(in: mapView)
             }
+        }
+
+        private func configureArea(_ view: IndoorMapAreaLabelView, annotation: IndoorMapAreaLabel, in mapView: MKMapView) {
+            let activate: (() -> Void)?
+            if let area = annotation.area, onSelectArea != nil {
+                activate = { [weak self] in self?.onSelectArea?(area) }
+            } else {
+                activate = nil
+            }
+            view.configure(annotation, in: mapView,
+                           selected: annotation.area != nil && annotation.area == renderedArea, activate: activate)
         }
 
         private func configureBooth(_ view: IndoorMapBoothAnnotationView, annotation: IndoorMapBoothAnnotation,

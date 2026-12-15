@@ -61,6 +61,7 @@ struct MapHomeFeature {
         @Presents var search: SearchFeature.State?
         /// 지도에서 강조하고 아래쪽 선택 카드에 보여주는 부스.
         var selectedMapBooth: EventBooth?
+        var selectedArea: SetecMapArea?
         var selectedHall = SetecExhibitionHall.first
         /// 같은 부스를 다시 고를 때도 지도 카메라를 옮기기 위한 요청 번호.
         var focusRevision = 0
@@ -91,7 +92,7 @@ struct MapHomeFeature {
             }
         }
 
-        var focusedUnitID: UUID? { selectedMapBooth?.unitID }
+        var focusedUnitID: UUID? { selectedMapBooth?.unitID ?? selectedArea?.unitID }
     }
 
     enum Action: BindableAction {
@@ -105,9 +106,11 @@ struct MapHomeFeature {
         /// 시트의 부스 카드를 눌렀을 때. 부스 상세를 연다.
         case boothCardTapped(CatalogGame)
         case mapBoothTapped(String)
-        /// 부스 밖을 누르면 선택 카드와 강조 표시를 닫는다.
+        case mapAreaTapped(SetecMapArea)
+        /// 빈 지도를 누르면 선택 카드와 강조 표시를 닫는다.
         case mapEmptySpaceTapped
         case mapBoothSheetClosed
+        case mapAreaSheetClosed
         case exhibitionHallTapped(SetecExhibitionHall)
         /// 시트 부스 카드의 「이 부스 찾아가기」. 그 부스가 도착지다.
         case findBoothButtonTapped(CatalogGame)
@@ -185,12 +188,25 @@ struct MapHomeFeature {
                 select(booth, in: &state)
                 return .none
 
-            case .mapEmptySpaceTapped, .mapBoothSheetClosed:
+            case let .mapAreaTapped(area):
+                state.selectedMapBooth = nil
+                state.selectedArea = area
+                return .none
+
+            case .mapEmptySpaceTapped:
+                select(nil, in: &state)
+                return .none
+
+            case .mapBoothSheetClosed:
                 state.selectedMapBooth = nil
                 return .none
 
+            case .mapAreaSheetClosed:
+                state.selectedArea = nil
+                return .none
+
             case let .exhibitionHallTapped(hall):
-                state.selectedMapBooth = nil
+                select(nil, in: &state)
                 state.selectedHall = hall
                 return .none
 
@@ -242,6 +258,7 @@ struct MapHomeFeature {
     }
 
     private func select(_ booth: EventBooth?, in state: inout State) {
+        state.selectedArea = nil
         state.selectedMapBooth = booth
         if let booth { state.selectedHall = booth.hall }
     }

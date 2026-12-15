@@ -31,16 +31,20 @@ struct MapHomeView: View {
                             bottom: insets.bottom + collapsedSheetHeight,
                             right: 0
                         ),
-                        highlightedUnitID: store.focusedUnitID,
+                        highlightedUnitID: store.selectedMapBooth?.unitID,
                         focusTrigger: store.focusRevision,
                         zoomRequest: zoomRequest,
                         booths: EventBooth.mapBooths,
                         exhibitionHall: store.selectedHall,
                         hallZoomScale: 1.13,
                         placePins: facilityPins,
+                        selectedArea: store.selectedArea,
                         onMapLoaded: { facilities = MapFacility.from($0) },
                         onSelectBooth: { booth in
                             store.send(.mapBoothTapped(booth.code))
+                        },
+                        onSelectArea: { area in
+                            store.send(.mapAreaTapped(area))
                         },
                         onTapEmptySpace: {
                             store.send(.mapEmptySpaceTapped)
@@ -55,11 +59,19 @@ struct MapHomeView: View {
                     }
                     .overlay(alignment: .bottom) {
                         Group {
-                            if let booth = store.selectedMapBooth {
-                                MapBoothSelectionSheet(booth: booth) {
-                                    store.send(.mapBoothSheetClosed)
-                                } openGame: { game in
-                                    store.send(.boothCardTapped(game))
+                            if store.focusedUnitID != nil {
+                                Group {
+                                    if let booth = store.selectedMapBooth {
+                                        MapBoothSelectionSheet(booth: booth) {
+                                            store.send(.mapBoothSheetClosed)
+                                        } openGame: { game in
+                                            store.send(.boothCardTapped(game))
+                                        }
+                                    } else if let area = store.selectedArea {
+                                        MapAreaSelectionSheet(area: area) {
+                                            store.send(.mapAreaSheetClosed)
+                                        }
+                                    }
                                 }
                                 .padding(.bottom, insets.bottom + BeaverUI.Spacing._12)
                                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -75,7 +87,7 @@ struct MapHomeView: View {
                             }
                         }
                         .padding(.horizontal, MapBottomSheet<EmptyView>.sideGap)
-                        .motion(Motion.settle, value: store.selectedMapBooth)
+                        .motion(Motion.settle, value: store.focusedUnitID)
                     }
                     .overlay(alignment: .top) {
                         searchBar
@@ -108,12 +120,12 @@ struct MapHomeView: View {
         .onChange(of: store.search == nil) { _, closed in
             if !closed { isSheetExpanded = false }
         }
-        // 지도에서 부스를 고르면 시트를 접어 지도가 보이게 한다.
+        // 지도에서 부스나 구역을 고르면 목록 시트를 접는다.
         .onChange(of: store.focusRevision) {
             withAnimation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion)) { isSheetExpanded = false }
         }
-        .onChange(of: store.selectedMapBooth) { _, booth in
-            if booth != nil { isSheetExpanded = false }
+        .onChange(of: store.focusedUnitID) { _, unitID in
+            if unitID != nil { isSheetExpanded = false }
         }
     }
 

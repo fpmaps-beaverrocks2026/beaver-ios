@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import CoreGraphics
 import Foundation
+import IndoorMapComponents
 import Testing
 @testable import BEAVERROCKS
 
@@ -9,6 +10,65 @@ import Testing
 @Suite("지도 홈")
 struct MapHomeFeatureTests {
     let game = Catalog.bundled.games[0]
+
+    @Test func 구역과_부스_선택을_교체하고_빈_지도를_누르면_해제한다() async throws {
+        let booth = try #require(EventBooth.byCode["B001"])
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+
+        await store.send(.mapAreaTapped(.creatorLounge)) {
+            $0.selectedArea = .creatorLounge
+        }
+        #expect(store.state.focusedUnitID == SetecMapArea.creatorLounge.unitID)
+
+        await store.send(.mapAreaTapped(.mainStage)) {
+            $0.selectedArea = .mainStage
+        }
+        await store.send(.mapBoothTapped(booth.code)) {
+            $0.selectedArea = nil
+            $0.selectedMapBooth = booth
+        }
+        await store.send(.mapAreaTapped(.fgtZone)) {
+            $0.selectedMapBooth = nil
+            $0.selectedArea = .fgtZone
+        }
+        await store.send(.mapEmptySpaceTapped) {
+            $0.selectedArea = nil
+        }
+        #expect(store.state.focusedUnitID == nil)
+    }
+
+    @Test func 구역_시트를_닫고_다른_화면에서_요청한_부스를_강조한다() async throws {
+        let booth = try #require(game.eventBooth)
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        await store.send(.mapAreaTapped(.rewardZone)) {
+            $0.selectedArea = .rewardZone
+        }
+        await store.send(.mapAreaSheetClosed) {
+            $0.selectedArea = nil
+        }
+        await store.send(.mapAreaTapped(.smilegateIndieHall)) {
+            $0.selectedArea = .smilegateIndieHall
+        }
+        await store.send(.showBooth(game)) {
+            $0.selectedArea = nil
+            $0.selectedMapBooth = booth
+            $0.focusRevision = 1
+        }
+        #expect(store.state.focusedUnitID == booth.unitID)
+    }
+
+    @Test(arguments: [
+        (SetecMapArea.creatorLounge, "크리에이터 라운지", "전시 참가팀과 창작자를 위한 휴식 공간입니다."),
+        (.beaverFriendsLounge, "비버프렌즈 라운지", "비버롹스 공식 팬 크리에이터인 비버프렌즈를 위한 휴식 및 교류 공간입니다."),
+        (.mainStage, "메인 무대", "게임 토크쇼, 특별 공연, 미니게임, 사인회 및 시상식이 진행되는 공간입니다."),
+        (.fgtZone, "FGT존", "참가자가 게임을 직접 플레이하고 설문과 피드백을 제공하는 게임 테스트 공간입니다."),
+        (.rewardZone, "리워드존", "퀘스트북에 모은 스탬프를 B토큰으로 교환하는 공간입니다."),
+        (.smilegateIndieHall, "스마일게이트 인디관", "스마일게이트의 인디게임 지원 프로그램을 만나고, STOVE 게임 체험과 비버피처드 투표에 참여할 수 있는 공간입니다.")
+    ])
+    func 구역_시트에_공식_웹_안내를_표시한다(area: SetecMapArea, title: String, description: String) {
+        #expect(area.title == title)
+        #expect(area.detailDescription == description)
+    }
 
     @Test func 부스를_보여주면_지도에서_강조하고_같은_선택_카드를_띄운다() async throws {
         let booth = try #require(game.eventBooth)

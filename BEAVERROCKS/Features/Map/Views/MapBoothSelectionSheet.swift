@@ -9,6 +9,13 @@ struct MapBoothSelectionSheet: View {
     var body: some View {
         let game = booth.game
 
+        MapSelectionCard {
+            content(game)
+        }
+        .accessibilityIdentifier("map-booth-selection-sheet")
+    }
+
+    private func content(_ game: CatalogGame?) -> some View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
             HStack(spacing: BeaverUI.Spacing._12) {
                 if let game {
@@ -57,9 +64,18 @@ struct MapBoothSelectionSheet: View {
                 .buttonStyle(.capsulePrimary)
             }
         }
-        .padding(BeaverUI.Spacing._16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.mapSheet, in: .rect(cornerRadius: BeaverUI.Radius.bottomSheet))
-        .accessibilityIdentifier("map-booth-selection-sheet")
+    }
+}
+
+struct MapSelectionCard<Content: View>: View {
+    var verticalPadding = BeaverUI.Spacing._16
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .padding(.horizontal, BeaverUI.Spacing._16)
+            .padding(.vertical, verticalPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassEffect(.mapSheet, in: .rect(cornerRadius: BeaverUI.Radius.bottomSheet))
     }
 }
