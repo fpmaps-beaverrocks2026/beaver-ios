@@ -53,12 +53,8 @@ struct MapBoothSelectionSheet: View {
                     openGame(game)
                 } label: {
                     Text("부스 상세 보기")
-                        .beaverTypography(.body2.weight(.semibold))
-                        .foregroundStyle(BeaverUI.ColorToken.Button.primaryText)
-                        .frame(maxWidth: .infinity, minHeight: Theme.touchMinimum)
-                        .background(BeaverUI.ColorToken.primaryLight, in: .capsule)
                 }
-                .buttonStyle(PressScaleButtonStyle())
+                .buttonStyle(.capsulePrimary)
             }
         }
         .padding(BeaverUI.Spacing._16)

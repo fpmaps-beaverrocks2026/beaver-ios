@@ -156,22 +156,16 @@ struct VisitorReviewDetailView: View {
         return Button {
             store.send(.writeReviewTapped(game))
         } label: {
-            HStack(spacing: BeaverUI.Spacing._8) {
+            Label {
+                Text(isEditing ? "내 평론 수정하기" : "나도 평론 남기기")
+            } icon: {
                 Image(systemName: "pencil.tip")
-                    .font(.system(size: 22))
                     .rotationEffect(.degrees(-45))
                     .frame(width: 24, height: 24)
                     .accessibilityHidden(true)
-                Text(isEditing ? "내 평론 수정하기" : "나도 평론 남기기")
-                    .beaverTypography(.body2)
             }
-            .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
-            .padding(.horizontal, BeaverUI.Spacing._12)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(BeaverUI.ColorToken.Button.writeReviewGradient, in: .capsule)
-            .contentShape(.capsule)
         }
-        .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
+        .buttonStyle(.capsulePrimary)
         .disabled(list.isDeletingReview)
     }
 
