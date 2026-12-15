@@ -123,21 +123,12 @@ struct VisitorReviewDetailView: View {
     }
 
     private func rating(_ stars: Int) -> some View {
-        HStack(spacing: 0) {
-            ForEach(0..<StarRatingView.maximum, id: \.self) { index in
-                Image(systemName: "star.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(index < stars
-                        ? AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient)
-                        : AnyShapeStyle(BeaverUI.ColorToken.Rating.empty))
-                    .frame(maxWidth: .infinity)
-            }
+        let filledStyle = AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient)
+        return ViewThatFits(in: .horizontal) {
+            StarRatingView(stars: stars, size: 64.89, spacing: -6.92, showsLabel: false, filledStyle: filledStyle)
+            StarRatingView(stars: stars, size: 52, spacing: -4, showsLabel: false, filledStyle: filledStyle)
         }
-        .frame(maxWidth: 297)
-        .frame(height: 65)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("별 5개 중 \(stars)개")
+        .frame(height: 65, alignment: .topLeading)
     }
 
     private func comment(_ review: Review, boothTitle: String) -> some View {

@@ -18,11 +18,7 @@ struct ReviewCompletionView: View {
             GeometryReader { geometry in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 36) {
-                        ViewThatFits(in: .horizontal) {
-                            StarRatingView(stars: review.stars, size: 58, spacing: 0, showsLabel: false)
-                            StarRatingView(stars: review.stars, size: 48, spacing: 0, showsLabel: false)
-                        }
-                        .frame(height: 65, alignment: .topLeading)
+                        rating
                         reviewSummary
                     }
                     .frame(maxWidth: 312, alignment: .leading)
@@ -40,6 +36,15 @@ struct ReviewCompletionView: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
         }
+    }
+
+    private var rating: some View {
+        let filledStyle = AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient)
+        return ViewThatFits(in: .horizontal) {
+            StarRatingView(stars: review.stars, size: 64.89, spacing: -6.92, showsLabel: false, filledStyle: filledStyle)
+            StarRatingView(stars: review.stars, size: 52, spacing: -4, showsLabel: false, filledStyle: filledStyle)
+        }
+        .frame(height: 65, alignment: .topLeading)
     }
 
     private var header: some View {

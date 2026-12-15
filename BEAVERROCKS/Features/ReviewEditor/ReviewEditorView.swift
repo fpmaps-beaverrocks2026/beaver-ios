@@ -118,14 +118,13 @@ struct ReviewEditorView: View {
 
     private var ratingPicker: some View {
         HStack(spacing: BeaverUI.Spacing._4) {
-            HStack(spacing: 0) {
+            HStack(spacing: -4) {
                 ForEach(1...StarRatingView.maximum, id: \.self) { star in
                     Button {
                         store.stars = star
                     } label: {
                         RatingStarGlyph(isFilled: star <= store.stars)
-                            .frame(maxWidth: 244 / 5)
-                            .offset(y: -2)
+                            .frame(maxWidth: 52)
                             .frame(height: 52)
                             .contentShape(.rect)
                     }
