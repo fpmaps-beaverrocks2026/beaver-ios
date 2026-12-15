@@ -84,7 +84,8 @@ public nonisolated enum SetecMapArea: CaseIterable, Equatable, Sendable {
         switch self {
         case .creatorLounge: "크리에이터\n라운지"
         case .beaverFriendsLounge: "비버프렌즈\n라운지"
-        case .fgtZone: "FGT"
+        case .fgtZone: "FGT 존"
+        case .rewardZone: "리워드 존"
         case .smilegateIndieHall: "스마일게이트\n인디관"
         default: title
         }

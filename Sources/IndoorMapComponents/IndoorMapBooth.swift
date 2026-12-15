@@ -105,6 +105,16 @@ final class IndoorMapBoothAnnotationView: MKAnnotationView {
         label.isHidden = !selected && (fontSize < 6 || annotation.booth.zone == .partner)
     }
 
+    func visibleLabelBounds(in mapView: MKMapView) -> CGRect? {
+        guard !isHidden, !label.isHidden, let annotation else { return nil }
+        let center = mapView.convert(annotation.coordinate, toPointTo: mapView)
+        let textSize = label.intrinsicContentSize
+        let size = accessibilityTraits.contains(.selected) ? bounds.size
+            : CGSize(width: min(bounds.width, textSize.width), height: min(bounds.height, textSize.height))
+        return CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2,
+                      width: size.width, height: size.height)
+    }
+
     override func accessibilityActivate() -> Bool {
         guard let activate else { return super.accessibilityActivate() }
         activate()

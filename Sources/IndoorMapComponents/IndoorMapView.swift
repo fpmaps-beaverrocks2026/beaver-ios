@@ -268,6 +268,7 @@ private struct MapSurface: UIViewRepresentable {
         private var routeGeometry: IndoorMapGeometry?
         private var renderedPlacePins: [IndoorMapPlacePin] = []
         private var placePinAnnotations: [IndoorMapPlacePinAnnotation] = []
+        private var pinnedUnitIDs: Set<UUID> = []
         private var renderedBooths: [IndoorMapBooth] = []
         private var boothAnnotations: [IndoorMapBoothAnnotation] = []
         private var areaLabels: [IndoorMapAreaLabel] = []
@@ -355,6 +356,7 @@ private struct MapSurface: UIViewRepresentable {
                 view.setCamera(camera, animated: true)
             }
             annotations.update(surface.markers, in: view)
+            if redraw || placePinsChanged { refreshAreaLabels(in: view) }
         }
 
         private func updatePlacePins(_ surface: MapSurface, in view: MKMapView) -> IndoorMapGeometry? {
@@ -365,6 +367,7 @@ private struct MapSurface: UIViewRepresentable {
                     IndoorMapPlacePinAnnotation(anchor: $0, pin: pin)
                 }
             }
+            pinnedUnitIDs = Set(placePinAnnotations.flatMap { $0.pin.unitIDs })
             view.addAnnotations(placePinAnnotations)
 
             let anchors = placePinAnnotations.map(\.anchor)
@@ -693,8 +696,36 @@ private struct MapSurface: UIViewRepresentable {
         func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
             if let layout = mapView as? LayoutMapView { refreshRoutePath(in: layout) }
             refreshBoothLabels(in: mapView, configure: false)
+            refreshAreaLabels(in: mapView)
+        }
+
+        func mapView(_ mapView: MKMapView, didAdd views: [MKAnnotationView]) {
+            refreshAreaLabels(in: mapView)
+        }
+
+        private func refreshAreaLabels(in mapView: MKMapView) {
+            guard !areaLabels.isEmpty else { return }
+            var occupied = boothAnnotations.compactMap {
+                (mapView.view(for: $0) as? IndoorMapBoothAnnotationView)?.visibleLabelBounds(in: mapView)
+            }
+            occupied += placePinAnnotations.compactMap {
+                (mapView.view(for: $0) as? IndoorMapPlacePinView)?.visibleBounds(in: mapView)
+            }
+            let selected = renderedArea.flatMap { selection in areaLabels.first { $0.area == selection } }
+            if let selected, let label = mapView.view(for: selected) as? IndoorMapAreaLabelView,
+               let frame = label.resize(in: mapView) {
+                occupied.append(frame)
+            }
+
             for area in areaLabels {
-                (mapView.view(for: area) as? IndoorMapAreaLabelView)?.resize(in: mapView)
+                guard area !== selected, let label = mapView.view(for: area) as? IndoorMapAreaLabelView,
+                      let frame = label.resize(in: mapView) else { continue }
+                if area.unitID.map(pinnedUnitIDs.contains) == true
+                    || occupied.contains(where: { $0.intersects(frame.insetBy(dx: -2, dy: -2)) }) {
+                    label.setLabelVisible(false)
+                } else {
+                    occupied.append(frame)
+                }
             }
         }
 
