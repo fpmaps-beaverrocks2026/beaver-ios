@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import Foundation
 
-/// 부스 상세. 대표 카드 · 게임 소개 아래에 「다른 비버들의 평론 · 내 평론 · 게임 안내」 탭을 둔다.
+/// 부스 상세. 대표 카드 · 게임 소개 아래에 「비버들의 평론 · 내 평론 · 게임 안내」 탭을 둔다.
 /// 방문은 「방문했어요」 버튼을 눌렀을 때만 기록한다.
 @Reducer
 struct GameDetailFeature {
@@ -11,7 +11,7 @@ struct GameDetailFeature {
 
         var title: String {
             switch self {
-            case .othersReviews: "다른 비버들의 평론"
+            case .othersReviews: "비버들의 평론"
             case .myReview: "내 평론"
             case .gameInfo: "게임 안내"
             }
