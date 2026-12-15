@@ -16,21 +16,22 @@ final class IndoorMapAreaLabel: NSObject, MKAnnotation {
         self.referenceWidth = referenceWidth ?? min(bounds.width, bounds.height)
     }
 
-    static func labels(for units: [IndoorMapElement], booths: [IndoorMapBoothAnnotation]) -> [IndoorMapAreaLabel] {
-        let geometry = Dictionary(uniqueKeysWithValues: units.map { ($0.sourceID, $0.geometry) })
-        var labels = SetecMapArea.allCases.compactMap { area -> IndoorMapAreaLabel? in
-            guard let shape = geometry[area.unitID] else { return nil }
+    static func labels(for areas: [(area: SetecMapArea, geometry: IndoorMapGeometry)],
+                       units: [UUID: IndoorMapGeometry], booths: [IndoorMapBoothAnnotation]) -> [IndoorMapAreaLabel] {
+        var labels = areas.map { area, shape in
+            let unit = units[area.unitID] ?? shape
+            let unitBounds = MapKitGeometry.mapRect(for: unit)
             let referenceWidth: Double? = switch area {
-            case .smilegateIndieHall: edgeLengths(of: shape).min()
-            case .rewardZone: edgeLengths(of: shape).max()
-            default: nil
+            case .smilegateIndieHall: edgeLengths(of: unit).min()
+            case .rewardZone: edgeLengths(of: unit).max()
+            default: min(unitBounds.width, unitBounds.height)
             }
             return IndoorMapAreaLabel(title: area.title, text: area.label, bounds: MapKitGeometry.mapRect(for: shape),
                                       referenceWidth: referenceWidth, area: area)
         }
 
         // Figma의 미니게임라운지는 IMDF에서 인포데스크 옆 미니 이벤트존 자리다.
-        if let miniGame = geometry[UUID(uuidString: "6834e529-bc1c-47f1-afa3-bef2f3a6b040")!] {
+        if let miniGame = units[UUID(uuidString: "6834e529-bc1c-47f1-afa3-bef2f3a6b040")!] {
             labels.append(IndoorMapAreaLabel(title: "미니게임라운지", text: "미니게임라운지",
                                              bounds: MapKitGeometry.mapRect(for: miniGame),
                                              referenceWidth: edgeLengths(of: miniGame).max()))

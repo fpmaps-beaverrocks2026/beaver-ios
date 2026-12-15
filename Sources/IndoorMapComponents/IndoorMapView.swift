@@ -490,17 +490,20 @@ private struct MapSurface: UIViewRepresentable {
                 view.addOverlay(tiles, level: .aboveLabels)
                 backgroundTiles = tiles
             }
-            let floorUnits = surface.map.features.filter { $0.kind == .unit && $0.floorID == surface.floor?.id }
-            let geometry = Dictionary(uniqueKeysWithValues: floorUnits.map { ($0.sourceID, $0.geometry) })
+            let floorFeatures = surface.map.features.filter { $0.floorID == surface.floor?.id }
+            let geometry = Dictionary(uniqueKeysWithValues: floorFeatures.lazy
+                .filter { $0.kind == .unit }.map { ($0.sourceID, $0.geometry) })
             view.removeAnnotations(boothAnnotations)
             view.removeAnnotations(areaLabels)
             boothAnnotations = surface.booths.compactMap { booth in
                 geometry[booth.unitID].flatMap { IndoorMapBoothAnnotation(booth: booth, geometry: $0) }
             }
             selectableAreas = SetecMapArea.allCases.compactMap { area in
-                geometry[area.unitID].map { (area, $0) }
+                geometry[area.unitID].map { (area, area.selectionGeometry(for: $0, on: floorFeatures)) }
             }
-            areaLabels = surface.booths.isEmpty ? [] : IndoorMapAreaLabel.labels(for: floorUnits, booths: boothAnnotations)
+            areaLabels = surface.booths.isEmpty ? [] : IndoorMapAreaLabel.labels(
+                for: selectableAreas, units: geometry, booths: boothAnnotations
+            )
             view.addAnnotations(boothAnnotations)
             view.addAnnotations(areaLabels)
         }
@@ -565,7 +568,8 @@ private struct MapSurface: UIViewRepresentable {
             // 강조한 공간은 다른 공간 위에 한 번 더 칠한다.
             if let unit = surface.highlightedUnit, unit.floorID == floor.id {
                 if unit.sourceID == surface.selectedArea?.unitID {
-                    batcher.append(unit.geometry, style: IndoorOverlayStyle(
+                    let outline = selectableAreas.first { $0.area == surface.selectedArea }?.geometry ?? unit.geometry
+                    batcher.append(outline, style: IndoorOverlayStyle(
                         strokeColor: IndoorMapPalette.areaSelection, lineWidth: 1
                     ))
                 } else {
