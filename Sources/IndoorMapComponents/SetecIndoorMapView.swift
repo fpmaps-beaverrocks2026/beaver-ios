@@ -26,6 +26,7 @@ public struct SetecIndoorMapView: View {
     private let zoomRequest: IndoorMapZoomRequest
     private let booths: [IndoorMapBooth]
     private let exhibitionHall: SetecExhibitionHall?
+    private let orientationHall: SetecExhibitionHall?
     private let hallZoomScale: Double
     private let route: IndoorMapRoute?
     private let placePins: [IndoorMapPlacePin]
@@ -37,10 +38,12 @@ public struct SetecIndoorMapView: View {
     /// `highlightedUnitID`를 넘기면 그 공간을 강조하고 그곳으로 지도를 옮깁니다.
     /// 같은 공간을 다시 가운데로 맞추려면 `focusTrigger` 값을 바꿉니다.
     /// 확대 · 축소 버튼을 따로 두려면 누를 때마다 새 `zoomRequest`를 넘깁니다.
+    /// `orientationHall`을 넘기면 다른 전시관을 보여줄 때도 지도의 방향을 고정합니다.
     /// 부스 도형 밖을 한 번 누르면 `onTapEmptySpace`를 호출합니다.
     public init(viewportInsets: UIEdgeInsets = .zero, highlightedUnitID: UUID? = nil, focusTrigger: Int = 0,
                 zoomRequest: IndoorMapZoomRequest = .none, booths: [IndoorMapBooth] = [],
-                exhibitionHall: SetecExhibitionHall? = nil, hallZoomScale: Double = 1,
+                exhibitionHall: SetecExhibitionHall? = nil, orientationHall: SetecExhibitionHall? = nil,
+                hallZoomScale: Double = 1,
                 route: IndoorMapRoute? = nil, placePins: [IndoorMapPlacePin] = [],
                 onMapLoaded: ((IndoorMap) -> Void)? = nil, onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
                 onTapEmptySpace: (() -> Void)? = nil) {
@@ -50,6 +53,7 @@ public struct SetecIndoorMapView: View {
         self.zoomRequest = zoomRequest
         self.booths = booths
         self.exhibitionHall = exhibitionHall
+        self.orientationHall = orientationHall
         self.hallZoomScale = hallZoomScale
         self.route = route
         self.placePins = placePins
@@ -73,7 +77,7 @@ public struct SetecIndoorMapView: View {
                     zoomRequest: zoomRequest,
                     booths: booths,
                     viewportUnitID: exhibitionHall?.unitID,
-                    heading: exhibitionHall?.heading,
+                    heading: (orientationHall ?? exhibitionHall)?.heading,
                     viewportZoomScale: hallZoomScale,
                     route: route,
                     placePins: placePins,

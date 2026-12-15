@@ -37,6 +37,7 @@ struct RouteView: View {
                 zoomRequest: zoomRequest,
                 booths: EventBooth.mapBooths,
                 exhibitionHall: startHall ?? destinationHall,
+                orientationHall: .first,
                 route: mapRoute
             )
             .overlay(alignment: .top) {
@@ -164,7 +165,7 @@ struct RouteView: View {
 
     private var guidingHint: String {
         if store.start?.mapUnitID != nil && store.destination?.mapUnitID != nil {
-            return "빨간 점을 따라 가보세요"
+            return "빨간점을 따라 가보세요"
         }
         return "지도에서 부스 위치를 확인할 수 없어요"
     }
