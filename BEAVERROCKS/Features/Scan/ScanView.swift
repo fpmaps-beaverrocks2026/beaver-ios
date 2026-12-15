@@ -30,7 +30,10 @@ struct ScanView: View {
         .sensoryFeedback(.selection, trigger: store.soloGame?.no) { _, new in new != nil }
         .sensoryFeedback(.success, trigger: recognizedGame?.no) { _, new in new != nil }
         .onAppear { store.send(.onAppear) }
-        .onDisappear { store.send(.onDisappear) }
+        .onDisappear {
+            // 길안내 카메라는 출발지가 정해지면 자식 상태와 세션이 함께 정리된다.
+            if !isRouteCamera { store.send(.onDisappear) }
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active: store.send(.sceneBecameActive)
