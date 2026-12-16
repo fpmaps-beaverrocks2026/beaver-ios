@@ -67,9 +67,8 @@ final class IndoorMapBoothAnnotationView: MKAnnotationView {
         zPriority = .defaultUnselected
         isEnabled = false
         label.textAlignment = .center
-        label.textColor = .white
         label.adjustsFontSizeToFitWidth = true
-        label.minimumScaleFactor = 0.6
+        label.minimumScaleFactor = 0.7
         addSubview(label)
         isAccessibilityElement = true
     }
@@ -97,9 +96,10 @@ final class IndoorMapBoothAnnotationView: MKAnnotationView {
         let width = hypot(a.x - b.x, a.y - b.y)
         guard width.isFinite else { return }
         let size = resize(toWidth: width, selected: selected)
-        label.isHidden = !selected && size < 6
+        label.isHidden = !selected && (min(14, size * 0.55) < 6 || annotation.booth.zone == .partner)
     }
 
+    /// 축척별 레이블(번호 범위 · 개별 번호)을 적용한다. 숨긴 레이블도 접근성 프레임은 부스 크기를 따른다.
     func applyLabel(_ text: String?, projectedWidth: CGFloat, selected: Bool) {
         if label.text != text { label.text = text }
         label.isHidden = text == nil || (!selected && projectedWidth < 6)
@@ -114,15 +114,28 @@ final class IndoorMapBoothAnnotationView: MKAnnotationView {
 
     @discardableResult
     private func resize(toWidth width: CGFloat, selected: Bool) -> CGFloat {
-        let size = selected ? min(30, max(16, width * 1.04)) : min(25, width)
+        let size = selected ? min(30, max(16, width)) : width * 0.86
         if bounds.width != size { bounds.size = CGSize(width: size, height: size) }
         layer.cornerRadius = size / 2
         label.frame = bounds
-        let fontSize = min(15, max(5, size * 0.65))
-        if label.font.pointSize != fontSize {
-            label.font = .monospacedDigitSystemFont(ofSize: fontSize, weight: .semibold)
+        let fontSize = min(14, size * 0.55)
+        if label.font.pointSize != fontSize || label.font.fontName != Self.fontName {
+            label.font = UIFont(name: Self.fontName, size: fontSize) ?? .systemFont(ofSize: fontSize)
         }
+        label.textColor = selected ? .white : UIColor(white: 0xBF / 255, alpha: 1)
         return size
+    }
+
+    private static let fontName = "Pretendard-Regular"
+
+    func visibleLabelBounds(in mapView: MKMapView) -> CGRect? {
+        guard !isHidden, !label.isHidden, let annotation else { return nil }
+        let center = mapView.convert(annotation.coordinate, toPointTo: mapView)
+        let textSize = label.intrinsicContentSize
+        let size = accessibilityTraits.contains(.selected) ? bounds.size
+            : CGSize(width: min(bounds.width, textSize.width), height: min(bounds.height, textSize.height))
+        return CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2,
+                      width: size.width, height: size.height)
     }
 
     override func accessibilityActivate() -> Bool {

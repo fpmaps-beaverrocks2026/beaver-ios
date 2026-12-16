@@ -72,15 +72,8 @@ struct MapBottomSheet<Content: View>: View {
         }
         // 위로 고무줄처럼 늘어나도 바닥이 드러나지 않게 아래로 여유를 둔다.
         .frame(height: expandedHeight + coveredHeight + overscroll, alignment: .top)
-        .background {
-            // Hi-Fi: #242424 80% 위로 아래 지도가 흐리게 비친다.
-            let shape = UnevenRoundedRectangle(topLeadingRadius: Self.cornerRadius,
-                                               topTrailingRadius: Self.cornerRadius)
-            shape.fill(.ultraThinMaterial)
-                .overlay { shape.fill(BeaverUI.ColorToken.Surface.sheet) }
-                .environment(\.colorScheme, .dark)
-        }
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: Self.cornerRadius, topTrailingRadius: Self.cornerRadius))
+        .glassEffect(.mapSheet, in: UnevenRoundedRectangle(topLeadingRadius: Self.cornerRadius,
+                                                           topTrailingRadius: Self.cornerRadius))
         .modifier(PresentedOffset(y: overscroll + expandedHeight - visibleHeight, presented: presentedOffset))
         // 시트를 옮겨도 아래 모서리는 화면에서 16 띄운 자리에 고정해 둥글게 자른다.
         .frame(height: expandedHeight + coveredHeight + overscroll, alignment: .top)
@@ -229,5 +222,11 @@ private struct PresentedOffset: ViewModifier, Animatable {
     func body(content: Content) -> some View {
         presented.value = y
         return content.offset(y: y)
+    }
+}
+
+extension Glass {
+    static var mapSheet: Glass {
+        .regular.tint(BeaverUI.ColorToken.Surface.sheet.opacity(0.42))
     }
 }

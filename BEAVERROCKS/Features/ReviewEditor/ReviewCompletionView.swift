@@ -21,8 +21,8 @@ struct ReviewCompletionView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 36) {
                         ViewThatFits(in: .horizontal) {
-                            CompletionStarRow(stars: review.stars, size: 58)
-                            CompletionStarRow(stars: review.stars, size: 48)
+                            CompletionStarRow(stars: review.stars, size: 64.89, spacing: -6.92)
+                            CompletionStarRow(stars: review.stars, size: 52, spacing: -4)
                         }
                         .frame(height: 65, alignment: .topLeading)
                         reviewSummary
@@ -189,6 +189,8 @@ struct ReviewCompletionView: View {
 private struct CompletionStarRow: View {
     let stars: Int
     let size: CGFloat
+    /// 별 사이 간격 (Figma는 살짝 겹친다).
+    var spacing: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 나타난 별 (왼쪽부터의 순서).
     @State private var shown: Set<Int> = []
@@ -205,11 +207,12 @@ private struct CompletionStarRow: View {
     private static let pop = Animation.spring(response: 0.34, dampingFraction: 0.55)
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: spacing) {
             ForEach(0..<StarRatingView.maximum, id: \.self) { index in
                 let isShown = shown.contains(index)
                 let isGlowing = glowing.contains(index)
-                RatingStarGlyph(isFilled: index < stars)
+                RatingStarGlyph(isFilled: index < stars,
+                                filledStyle: AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient))
                     .frame(width: size, height: size)
                     .shadow(color: glowColor.opacity(isGlowing ? 0.9 : 0), radius: size * 0.12)
                     .shadow(color: glowColor.opacity(isGlowing ? 0.5 : 0), radius: size * 0.3)

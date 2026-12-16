@@ -94,6 +94,49 @@ struct SearchFeatureTests {
         #expect(store.state.results.map(\.no) == store.state.results.map(\.no).sorted())
     }
 
+    @Test func 필터_전_검색_결과가_여러_개일_때만_필터를_보이고_숨기면_전체로_되돌린다() async {
+        var state = SearchFeature.State()
+        state.query = "경영"
+        state.submittedQuery = state.query
+        state.isFocused = false
+        let store = TestStore(initialState: state) { SearchFeature() }
+        let filter = MapHomeFeature.BoothFilter.genre("요리 시뮬레이션")
+        #expect(store.state.showsResultFilters)
+        #expect(store.state.genreOptions.contains(filter))
+
+        await store.send(.binding(.set(\.genreFilter, filter))) {
+            $0.genreFilter = filter
+        }
+        #expect(store.state.results.count == 1)
+        #expect(store.state.showsResultFilters)
+
+        let single = String(game.no)
+        await store.send(.binding(.set(\.query, single))) {
+            $0.query = single
+            $0.genreFilter = .all
+        }
+        #expect(!store.state.showsResultFilters)
+
+        await store.send(.submitted) {
+            $0.submittedQuery = single
+            $0.$recentSearches.withLock { $0 = [single] }
+        }
+        #expect(store.state.results == [game])
+        #expect(!store.state.showsResultFilters)
+        await store.send(.binding(.set(\.genreFilter, filter)))
+        #expect(store.state.results == [game])
+
+        let missing = "일치하는부스가없는테스트문자열"
+        await store.send(.recentTapped(missing)) {
+            $0.query = missing
+            $0.querySource = .retainedText
+            $0.submittedQuery = missing
+            $0.$recentSearches.withLock { $0 = [missing, single] }
+        }
+        #expect(store.state.results.isEmpty)
+        #expect(!store.state.showsResultFilters)
+    }
+
     @Test func 입력을_확정한_검색만_로그를_남기고_결과가_없으면_추가_이벤트를_기록한다() async {
         let recorder = AnalyticsRecorder()
         let term = "일치하는부스가없는테스트문자열"

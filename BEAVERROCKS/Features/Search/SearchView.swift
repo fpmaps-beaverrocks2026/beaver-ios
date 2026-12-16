@@ -134,11 +134,14 @@ struct SearchView: View {
     private var results: some View {
         let games = store.results
         VStack(alignment: .leading, spacing: 27) {
-            FilterChipRow(options: store.genreOptions, title: \.title,
-                          selection: $store.genreFilter) {
-                sortMenu
+            if store.showsResultFilters {
+                FilterChipRow(options: store.genreOptions, title: \.title,
+                              selection: $store.genreFilter) {
+                    sortMenu
+                }
+                .padding(.horizontal, BeaverUI.Spacing._16)
+                .transition(.opacity)
             }
-            .padding(.horizontal, BeaverUI.Spacing._16)
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 9) {
@@ -168,6 +171,7 @@ struct SearchView: View {
             .id(ResultIdentity(filter: store.genreFilter, sort: store.sort))
             .transition(.swapFade)
         }
+        .motion(Motion.settle, value: store.showsResultFilters)
     }
 
     /// 칩 앞 원형 정렬 버튼 (지도 시트와 같은 모양).
@@ -234,7 +238,7 @@ struct SearchResultCard: View {
     var body: some View {
         GameArtBackgroundView(art: game.art)
             .frame(height: 120)
-            .overlay { BoothBannerMetrics.imageScrim }
+            .overlay { BoothArtScrim() }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(game.titleKo)

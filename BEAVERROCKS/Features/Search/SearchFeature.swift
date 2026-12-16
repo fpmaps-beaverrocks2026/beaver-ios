@@ -84,6 +84,10 @@ struct SearchFeature {
             return BoothSearch.games(matching: submittedQuery, in: Catalog.bundled.games)
         }
 
+        var showsResultFilters: Bool {
+            phase == .results && matchedGames.count > 1
+        }
+
         /// 결과 위 장르 칩: 전체 + 결과에 많은 장르 순 6개. 결과가 한 장르뿐이면 칩을 늘어놓지 않는다.
         var genreOptions: [MapHomeFeature.BoothFilter] {
             let counts = matchedGames.flatMap(\.genres).reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
@@ -155,6 +159,11 @@ struct SearchFeature {
     var body: some Reducer<State, Action> {
         BindingReducer()
         Reduce { state, action in
+            defer {
+                if state.genreFilter != .all, !state.showsResultFilters {
+                    state.genreFilter = .all
+                }
+            }
             switch action {
             case .binding(\.query):
                 if state.trimmedQuery.isEmpty {

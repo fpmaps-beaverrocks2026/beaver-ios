@@ -4,18 +4,23 @@ import SwiftUI
 
 struct MapZoomButtons: View {
     @Binding var request: IndoorMapZoomRequest
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         VStack(spacing: 0) {
-            zoomButton("지도 확대", symbol: "plus", scale: 1.35)
-            Rectangle()
-                .fill(BeaverUI.ColorToken.glassBackground)
-                .frame(width: 48, height: 1)
-            zoomButton("지도 축소", symbol: "minus", scale: 1 / 1.35)
+            zoomButton("지도 확대", symbol: "+", scale: 1.35)
+            zoomButton("지도 축소", symbol: "-", scale: 1 / 1.35)
         }
         .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-        .glassEffect(.regular.tint(BeaverUI.ColorToken.glassBackground),
-                     in: .rect(cornerRadius: BeaverUI.Radius.mapActionButton))
+        .overlay(alignment: .center) {
+            Rectangle()
+                .fill(BeaverUI.ColorToken.neutralPrimary.opacity(0.24))
+                .frame(height: 1 / displayScale)
+                .allowsHitTesting(false)
+        }
+        .glassEffect(.clear.tint(BeaverUI.ColorToken.glassBackground),
+                     in: .rect(cornerRadius: BeaverUI.Radius.floorAmenitiesToggle))
+        .shadow(color: .black.opacity(0.1), radius: 2.5, x: 1, y: 1)
         .accessibilityElement(children: .contain)
     }
 
@@ -23,13 +28,13 @@ struct MapZoomButtons: View {
         Button {
             request = IndoorMapZoomRequest(id: request.id &+ 1, scale: scale)
         } label: {
-            Label(title, systemImage: symbol)
-                .labelStyle(.iconOnly)
-                .font(.system(size: 10, weight: .medium))
-                .frame(width: 48, height: 33.5)
+            Text(symbol)
+                .beaverTypography(.caption1.weight(.regular), scaling: .fixed)
+                .frame(width: 49, height: 34)
                 .contentShape(.rect)
         }
         .buttonStyle(PressScaleButtonStyle())
+        .accessibilityLabel(title)
     }
 }
 

@@ -8,16 +8,7 @@ struct DetailHeroView: View {
     var body: some View {
         GameArtBackgroundView(art: game.art)
             .frame(height: 120)
-            .overlay {
-                LinearGradient(
-                    stops: [
-                        .init(color: .black.opacity(0.7), location: 0),
-                        .init(color: .black.opacity(0.3), location: 0.42308)
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            }
+            .overlay { BoothArtScrim() }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(game.titleKo)

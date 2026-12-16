@@ -63,15 +63,7 @@ struct BoothBannerCard<Accessory: View>: View {
     private var card: some View {
         GameArtBackgroundView(art: game.art)
             .frame(height: height)
-            .overlay {
-                // 글자가 잘 읽히도록 왼쪽을 어둡게 덮는다.
-                if style == .hero {
-                    LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0.15)],
-                                   startPoint: .leading, endPoint: .trailing)
-                } else {
-                    BoothBannerMetrics.imageScrim
-                }
-            }
+            .overlay { BoothArtScrim() }
             .overlay(alignment: style == .card ? .topLeading : .bottomLeading) {
                 VStack(alignment: .leading, spacing: style == .hero ? 6 : 2) {
                     HStack(alignment: .firstTextBaseline, spacing: titleSpacing) {
@@ -133,12 +125,6 @@ enum BoothBannerMetrics {
     static let cornerRadius: CGFloat = 20
     /// 목록 카드 글자의 안쪽 여백 (Hi-Fi 14).
     static let cardTextInset: CGFloat = 14
-
-    static let imageScrim = LinearGradient(
-        stops: [.init(color: .black.opacity(0.7), location: 0),
-                .init(color: .black.opacity(0.3), location: 0.423)],
-        startPoint: .leading, endPoint: .trailing
-    )
 }
 
 extension BoothBannerCard where Accessory == EmptyView {
@@ -169,13 +155,14 @@ extension CatalogGame {
 /// 부스 카드 오른쪽 아래의 작은 동작 버튼.
 struct BoothCardActionLabel: View {
     enum Kind {
-        case findBooth, startHere, confirmBooth
+        case findBooth, startHere, confirmBooth, pickStart
 
         var title: String {
             switch self {
             case .findBooth: "이 부스 찾아가기"
             case .startHere: "여기서 출발 →"
             case .confirmBooth: "여기가 맞아요!"
+            case .pickStart: "직접 고를래요"
             }
         }
     }

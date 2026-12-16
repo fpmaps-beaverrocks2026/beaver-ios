@@ -9,6 +9,23 @@ struct MapBoothSelectionSheet: View {
     var body: some View {
         let game = booth.game
 
+        MapSelectionCard {
+            content(game)
+        }
+        .contentShape(.rect(cornerRadius: BeaverUI.Radius.bottomSheet))
+        // 시트를 위로 밀면 부스 상세를 연다 (#50).
+        .simultaneousGesture(
+            DragGesture().onEnded { value in
+                if let game, Self.isDetailSwipe(value.translation) {
+                    openGame(game)
+                }
+            },
+            isEnabled: game != nil
+        )
+        .accessibilityIdentifier("map-booth-selection-sheet")
+    }
+
+    private func content(_ game: CatalogGame?) -> some View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
             HStack(spacing: BeaverUI.Spacing._12) {
                 if let game {
@@ -53,34 +70,27 @@ struct MapBoothSelectionSheet: View {
                     openGame(game)
                 } label: {
                     Text("부스 상세 보기")
-                        .beaverTypography(.body2.weight(.semibold))
-                        .foregroundStyle(BeaverUI.ColorToken.Button.primaryText)
-                        .frame(maxWidth: .infinity, minHeight: Theme.touchMinimum)
-                        .background(BeaverUI.ColorToken.primaryLight, in: .capsule)
                 }
-                .buttonStyle(PressScaleButtonStyle())
+                .buttonStyle(.capsulePrimary)
             }
         }
-        .padding(BeaverUI.Spacing._16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: 28)
-            shape.fill(.ultraThinMaterial).overlay { shape.fill(BeaverUI.ColorToken.Surface.sheet) }
-        }
-        .contentShape(.rect(cornerRadius: 28))
-        .simultaneousGesture(
-            DragGesture().onEnded { value in
-                if let game, Self.isDetailSwipe(value.translation) {
-                    openGame(game)
-                }
-            },
-            isEnabled: game != nil
-        )
-        .accessibilityIdentifier("map-booth-selection-sheet")
     }
 
     nonisolated static func isDetailSwipe(_ translation: CGSize) -> Bool {
         let upwardDistance = -translation.height
         return upwardDistance >= 50 && upwardDistance >= abs(translation.width) * 1.25
+    }
+}
+
+struct MapSelectionCard<Content: View>: View {
+    var verticalPadding = BeaverUI.Spacing._16
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .padding(.horizontal, BeaverUI.Spacing._16)
+            .padding(.vertical, verticalPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassEffect(.mapSheet, in: .rect(cornerRadius: BeaverUI.Radius.bottomSheet))
     }
 }

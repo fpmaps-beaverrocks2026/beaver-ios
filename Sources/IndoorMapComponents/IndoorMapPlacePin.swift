@@ -175,4 +175,8 @@ final class IndoorMapPlacePinView: MKAnnotationView {
         label.frame.origin = CGPoint(x: (canvas.width - label.bounds.width) / 2, y: tipY + 2)
         accessibilityLabel = pin.title
     }
+
+    func visibleBounds(in mapView: MKMapView) -> CGRect {
+        convert(bounds.union(label.frame), to: mapView)
+    }
 }
