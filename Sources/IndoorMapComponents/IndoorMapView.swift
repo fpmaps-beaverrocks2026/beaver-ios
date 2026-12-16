@@ -494,18 +494,18 @@ private struct MapSurface: UIViewRepresentable {
                 backgroundTiles = tiles
             }
             let floorFeatures = surface.map.features.filter { $0.floorID == surface.floor?.id }
-            let geometry = Dictionary(uniqueKeysWithValues: floorFeatures.lazy
-                .filter { $0.kind == .unit }.map { ($0.sourceID, $0.geometry) })
+            let units = Dictionary(uniqueKeysWithValues: floorFeatures.lazy
+                .filter { $0.kind == .unit }.map { ($0.sourceID, $0) })
             view.removeAnnotations(boothAnnotations)
             view.removeAnnotations(areaLabels)
             boothAnnotations = surface.booths.compactMap { booth in
-                geometry[booth.unitID].flatMap { IndoorMapBoothAnnotation(booth: booth, geometry: $0) }
+                units[booth.unitID].flatMap { IndoorMapBoothAnnotation(booth: booth, geometry: $0.geometry) }
             }
             selectableAreas = SetecMapArea.allCases.compactMap { area in
-                geometry[area.unitID].map { (area, area.selectionGeometry(for: $0, on: floorFeatures)) }
+                units[area.unitID].map { (area, area.selectionGeometry(for: $0.geometry, on: floorFeatures)) }
             }
             areaLabels = surface.booths.isEmpty ? [] : IndoorMapAreaLabel.labels(
-                for: selectableAreas, units: geometry, booths: boothAnnotations
+                for: selectableAreas, units: units, booths: boothAnnotations
             )
             view.addAnnotations(boothAnnotations)
             view.addAnnotations(areaLabels)

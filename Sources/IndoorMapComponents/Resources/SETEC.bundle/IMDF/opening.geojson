@@ -7139,6 +7139,62 @@
         "name" : null
       },
       "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07209144855821,
+            37.495495008405506
+          ],
+          [
+            127.07208179459975,
+            37.495497928747774
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "2012f207-6a48-4b9f-8e31-c755c5233562",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "opening",
+      "geometry" : {
+        "coordinates" : [
+          [
+            127.07210592949589,
+            37.495490627892103
+          ],
+          [
+            127.07209627553745,
+            37.495493548234371
+          ]
+        ],
+        "type" : "LineString"
+      },
+      "id" : "3b2b6ae1-6232-4301-8014-e2f1f9b40353",
+      "properties" : {
+        "access_control" : null,
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : null,
+        "display_point" : null,
+        "door" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
     }
   ],
   "type" : "FeatureCollection"
