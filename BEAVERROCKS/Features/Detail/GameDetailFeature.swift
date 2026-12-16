@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 /// 부스 상세. 대표 카드 · 게임 소개 아래에 「다른 비버들의 평론 · 내 평론 · 게임 안내」 탭을 둔다.
-/// 방문은 「방문했어요」 버튼을 눌렀을 때만 기록한다.
+/// 방문은 「방문했어요」 버튼으로만 기록하고, 「방문 완료」를 다시 누르면 취소한다.
 @Reducer
 struct GameDetailFeature {
     /// 상세 화면 가운데 탭.
@@ -69,7 +69,7 @@ struct GameDetailFeature {
         case showOnMapButtonTapped
         case videoButtonTapped
         case trailerPlaybackStarted
-        /// 「방문했어요」.
+        /// 「방문했어요」 / 「방문 완료」 (누를 때마다 방문 기록을 켜고 끈다).
         case visitedButtonTapped
         case reviewList(ReviewListFeature.Action)
         case reviewEditor(PresentationAction<ReviewEditorFeature.Action>)
@@ -99,8 +99,14 @@ struct GameDetailFeature {
             case .visitedButtonTapped:
                 let now = now
                 let game = state.game
-                let didVisit = state.$visitLog.withLock { $0.markVisited(game, at: now) }
-                if didVisit { analytics.log(.boothVisited(boothCode: game.displayBooth, visited: true)) }
+                let visited = state.$visitLog.withLock { log in
+                    if log.isVisited(game) {
+                        log.unmarkVisited(game)
+                        return false
+                    }
+                    return log.markVisited(game, at: now)
+                }
+                analytics.log(.boothVisited(boothCode: game.displayBooth, visited: visited))
                 return .none
             case .closeButtonTapped:
                 return .run { _ in await dismiss() }

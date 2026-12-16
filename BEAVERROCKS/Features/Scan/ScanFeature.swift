@@ -6,8 +6,7 @@ import UIKit
 /// 간판 스캔. 카메라로 부스 간판을 비추면 간판 위치를 추적하고, 간판 하나만 잡혔을 때 부스 카드를 띄운다.
 /// 카드의 「여기서 출발」은 지도에서 그 부스를 보여주고, 카드를 누르면 그 부스로 확정한다. 결과는 자동으로 띄우지 않는다.
 ///
-/// 방문 기록 규칙: 카드로 확정하거나 「여기서 출발」을 누르거나 후보를 고르면 방문으로 기록한다.
-/// 결과 시트의 「부스 정보 보기」, 목록 검색으로 연 부스는 기록하지 않는다.
+/// 카메라로 인식한 부스도 방문으로 기록하지 않는다. 방문은 상세의 「방문했어요」로만 남긴다.
 @Reducer
 struct ScanFeature {
     /// 스캔 단계. 화면은 이 값만 보고 무엇을 그릴지 정한다.
@@ -65,7 +64,7 @@ struct ScanFeature {
         var isSearchPresented = false
         /// 열려 있는 부스 상세.
         @Presents var detail: GameDetailFeature.State?
-        /// 방문 기록. 간판을 확정하거나 후보를 고르면 여기에 남긴다.
+        /// 방문 기록 (간판 카드에 방문 여부를 보여줄 때 읽기만 한다).
         @Shared(.visitLog) var visitLog
 
         init(purpose: Purpose = .checkIn) {
@@ -147,7 +146,6 @@ struct ScanFeature {
     }
 
     @Dependency(\.cameraScanClient) var camera
-    @Dependency(\.date.now) var now
     @Dependency(\.openURL) var openURL
     @Dependency(\.analytics) private var analytics
 
@@ -271,8 +269,6 @@ struct ScanFeature {
         state.phase = .recognized(game)
         state.didFindBooth = true
         analytics.log(.scanSuccess(boothCode: game.displayBooth))
-        let now = now
-        state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
 
         if state.purpose.isRouteStart { return .send(.delegate(.startLocated(game))) }
 
