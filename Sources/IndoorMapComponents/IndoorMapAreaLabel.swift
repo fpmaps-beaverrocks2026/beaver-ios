@@ -1,3 +1,4 @@
+import BeaverDesignSystem
 import MapKit
 import UIKit
 
@@ -136,18 +137,14 @@ final class IndoorMapAreaLabelView: MKAnnotationView {
         let width = hypot(a.x - b.x, a.y - b.y)
         guard width.isFinite else { return nil }
         if showsSelectionPill, let selection = area.area {
-            let isStage = selection == .mainStage
-            let size: CGFloat = isStage ? 12 : 6
-            let weight: UIFont.Weight = isStage ? .regular : .medium
-            let font = UIFont(name: isStage ? "Pretendard-Regular" : "Pretendard-Medium", size: size)
-                ?? .systemFont(ofSize: size, weight: weight)
+            let metrics = BeaverUI.Typography.caption2.metrics(for: .large, scaling: .fixed)
             let paragraph = NSMutableParagraphStyle()
             paragraph.alignment = .center
-            paragraph.minimumLineHeight = size * 1.4
-            paragraph.maximumLineHeight = size * 1.4
+            paragraph.minimumLineHeight = metrics.lineHeight
+            paragraph.maximumLineHeight = metrics.lineHeight
             label.attributedText = NSAttributedString(string: selection.selectionLabel, attributes: [
-                .font: font, .foregroundColor: UIColor(white: 0xF5 / 255, alpha: 1),
-                .kern: -size * 0.02, .paragraphStyle: paragraph
+                .font: metrics.font, .foregroundColor: UIColor(white: 0xF5 / 255, alpha: 1),
+                .kern: metrics.letterSpacing, .paragraphStyle: paragraph
             ])
             let textSize = label.intrinsicContentSize
             bounds.size = CGSize(width: ceil(textSize.width) + 8, height: max(16, ceil(textSize.height)))
