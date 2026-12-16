@@ -192,7 +192,6 @@ struct MapHomeFeatureTests {
         await store.send(\.route.locate.confirmBoothButtonTapped) {
             $0.route?.locate?.phase = .recognized(start)
             $0.route?.locate?.didFindBooth = true
-            $0.$visitLog.withLock { _ = $0.markVisited(start, at: now) }
         }
         await store.receive(\.route.locate.delegate.startLocated) {
             $0.route?.locate = nil
@@ -304,7 +303,6 @@ struct MapHomeFeatureTests {
         await store.send(\.route.locate.confirmBoothButtonTapped) {
             $0.route?.locate?.phase = .recognized(game)
             $0.route?.locate?.didFindBooth = true
-            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
         }
         await store.receive(\.route.locate.delegate.startLocated) {
             $0.route?.locate = nil
