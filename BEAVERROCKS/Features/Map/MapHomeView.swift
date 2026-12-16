@@ -34,6 +34,7 @@ struct MapHomeView: View {
                     focusTrigger: store.focusRevision,
                     zoomRequest: zoomRequest,
                     booths: EventBooth.mapBooths,
+                    adaptsBoothLabelsToZoom: true,
                     exhibitionHall: store.displayedHall,
                     hallZoomScale: 1.13,
                     placePins: facilityPins,
