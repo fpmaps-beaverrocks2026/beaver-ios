@@ -8,7 +8,7 @@ import SwiftUI
 /// 개수는 숫자가 굴러가듯 바뀐다.
 struct MapSheetContentView: View {
     @Bindable var store: StoreOf<MapHomeFeature>
-    /// 시트를 펼쳤는지. 접힌 동안에는 세로 목록이 스크롤되지 않고 시트가 끌린다.
+    /// 시트를 펼쳤는지. 편의시설 목록은 펼쳤을 때만 세로로 스크롤한다.
     let isExpanded: Bool
     let availableFacilities: [MapFacility]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -39,31 +39,52 @@ struct MapSheetContentView: View {
 
     private var booths: some View {
         let games = store.filteredGames
-        return VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
-            SheetSectionHeader(title: "놓치면 아쉬운 부스", count: games.count)
-            FilterChipRow(options: MapHomeFeature.BoothFilter.options, title: \.title, selection: $store.boothFilter) {
-                sortMenu
-            }
-            .padding(.horizontal, BeaverUI.Spacing._16)
-
-            // 부스 카드를 세로로 넘겨 본다. 필터 · 정렬이 바뀌면 처음부터 다시 보여준다.
-            ScrollView {
-                LazyVStack(spacing: BeaverUI.Spacing._12) {
-                    ForEach(games) { game in
-                        BoothBannerCard(game: game, status: game.teamKo, height: Self.cardHeight, style: .list)
-                            .onTap(hint: "부스 정보를 엽니다") { store.send(.boothCardTapped(game)) }
-                    }
+        return ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
+                SheetSectionHeader(title: "놓치면 아쉬운 부스", count: games.count)
+                FilterChipRow(options: MapHomeFeature.BoothFilter.options, title: \.title, selection: $store.boothFilter) {
+                    sortMenu
                 }
                 .padding(.horizontal, BeaverUI.Spacing._16)
-                .padding(.bottom, BeaverUI.Spacing._16)
+
+                if !games.isEmpty {
+                    boothGrid(games)
+                        .padding(.top, BeaverUI.Spacing._4)
+                        .id(ListIdentity(filter: store.boothFilter, sort: store.boothSort))
+                        .transition(listChange)
+                }
             }
-            .padding(.top, BeaverUI.Spacing._4)
-            .scrollIndicators(.hidden)
-            // 접힌 동안에는 목록 대신 시트가 끌리게 한다.
-            .scrollDisabled(!isExpanded)
-            .id(ListIdentity(filter: store.boothFilter, sort: store.boothSort))
-            .transition(listChange)
+            .padding(.bottom, BeaverUI.Spacing._16)
         }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.always, axes: .vertical)
+    }
+
+    /// 부스 카드 4행 × n열. 가로로 넘겨 본다. 필터 · 정렬이 바뀌면 처음부터 다시 보여준다.
+    private func boothGrid(_ games: [CatalogGame]) -> some View {
+        let rowCount = min(games.count, 4)
+        let rowSpacing = BeaverUI.Spacing._12
+        let rows = Array(repeating: GridItem(.fixed(Self.cardHeight), spacing: rowSpacing), count: rowCount)
+        let gridHeight = Self.cardHeight * CGFloat(rowCount) + rowSpacing * CGFloat(rowCount - 1)
+
+        return ScrollView(.horizontal) {
+            LazyHGrid(rows: rows, spacing: BeaverUI.Spacing._8) {
+                ForEach(games) { game in
+                    BoothBannerCard(game: game, height: Self.cardHeight) {
+                        BoothCardButton(kind: .findBooth) { store.send(.findBoothButtonTapped(game)) }
+                    }
+                    .onTap(hint: "부스 정보를 엽니다") { store.send(.boothCardTapped(game)) }
+                    .frame(width: Self.cardWidth)
+                }
+            }
+            .scrollTargetLayout()
+            .padding(.horizontal, BeaverUI.Spacing._16)
+        }
+        .scrollIndicators(.hidden)
+        // 한 열만 있어도 가로로 끌 때 카드 탭이 취소되게 한다.
+        .scrollBounceBehavior(.always, axes: .horizontal)
+        .scrollTargetBehavior(.viewAligned)
+        .frame(height: gridHeight)
     }
 
     /// 필터 · 정렬이 바뀔 때 목록 교체. 새 카드는 오른쪽에서 살짝 밀려 들어오고, 이전 카드는 더 빨리 흐려진다.
@@ -74,8 +95,9 @@ struct MapSheetContentView: View {
                            removal: .opacity.animation(Motion.exit))
     }
 
-    /// Hi-Fi 목록 카드 높이 (너비는 시트 안쪽 폭에 맞춘다).
-    private static let cardHeight: CGFloat = 108
+    /// Hi-Fi 부스 카드 278×120.
+    private static let cardWidth: CGFloat = 278
+    private static let cardHeight: CGFloat = 120
 
     /// 칩 앞 원형 정렬 버튼 (Hi-Fi의 필터 아이콘).
     private var sortMenu: some View {

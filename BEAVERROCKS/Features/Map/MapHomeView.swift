@@ -67,8 +67,8 @@ struct MapHomeView: View {
                             MapBottomSheet(collapsedHeight: collapsedSheetHeight,
                                            expandedHeight: expandedSheetHeight,
                                            bottomInset: insets.bottom,
-                                           // 두 탭 모두 세로 목록이라, 펼친 뒤에는 손잡이로만 접는다.
-                                           allowsContentDrag: false,
+                                           // 부스 탭은 접힌 상태에서도 4행 그리드를 세로로 스크롤한다.
+                                           scrollsContentWhenCollapsed: store.sheetTab == .booths,
                                            isExpanded: $isSheetExpanded) {
                                 MapSheetContentView(store: store, isExpanded: isSheetExpanded, availableFacilities: facilities)
                             }
