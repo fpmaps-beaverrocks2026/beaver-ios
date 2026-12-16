@@ -94,12 +94,11 @@ struct ScanFeatureTests {
         await store.send(.confirmBoothButtonTapped) {
             $0.phase = .recognized(game)
             $0.didFindBooth = true
-            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
             var detail = GameDetailFeature.State(game: game, matchPercent: 100)
             detail.selectedTab = .myReview
             $0.detail = detail
         }
-        #expect(store.state.visitLog.visitDate(of: game) == now)
+        #expect(!store.state.visitLog.isVisited(game))
 
         // 확정한 뒤에 들어온 프레임은 결과를 바꾸지 않는다.
         await store.send(.scanEvent(.frame(SignTracker.Update())))
@@ -125,7 +124,7 @@ struct ScanFeatureTests {
         await store.send(.confirmBoothButtonTapped)
     }
 
-    @Test func 후보를_고르면_방문을_기록하고_상세를_연다() async {
+    @Test func 후보를_고르면_방문_기록_없이_상세를_연다() async {
         let game = games[6]
         var state = ScanFeature.State()
         state.phase = .candidates([game])
@@ -134,7 +133,6 @@ struct ScanFeatureTests {
         let store = makeStore(initialState: state, paused: paused, analytics: recorder.client)
 
         await store.send(.candidateSelected(game)) {
-            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
             $0.phase = .recognized(game)
             $0.didFindBooth = true
             var detail = GameDetailFeature.State(game: game)
@@ -198,7 +196,6 @@ struct ScanFeatureTests {
         await store.send(.confirmBoothButtonTapped) {
             $0.phase = .recognized(game)
             $0.didFindBooth = true
-            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
             var detail = GameDetailFeature.State(game: game, matchPercent: 100)
             detail.selectedTab = .myReview
             $0.detail = detail
@@ -240,7 +237,7 @@ struct ScanFeatureTests {
         }
     }
 
-    @Test func 길찾기_카메라에서_여기서_출발은_방문을_기록하고_출발_부스를_전달한다() async {
+    @Test func 길찾기_카메라에서_여기서_출발은_방문_기록_없이_출발_부스를_전달한다() async {
         var state = ScanFeature.State(purpose: .routeStart)
         state.phase = .scanning
         state.signs = [sign(25)]
@@ -250,10 +247,10 @@ struct ScanFeatureTests {
         await store.send(.confirmBoothButtonTapped) {
             $0.phase = .recognized(game)
             $0.didFindBooth = true
-            $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
         }
         await store.receive(\.delegate.startLocated, game)
         #expect(store.state.detail == nil)
+        #expect(!store.state.visitLog.isVisited(game))
     }
 
     @Test func 길찾기_카메라의_목록에서_고르면_방문_기록_없이_출발_부스를_전달한다() async {

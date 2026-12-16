@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 /// 방문 기록: 게임 번호 → 처음 방문(인식)한 시각.
-/// 간판을 확정하거나 후보를 고를 때만 남고, 앱을 다시 켜도 유지된다(`@Shared(.visitLog)`).
+/// 상세의 「방문했어요」나 길찾기의 도착 버튼으로 남기고, 앱을 다시 켜도 유지된다(`@Shared(.visitLog)`).
 nonisolated struct VisitLog: Equatable, Sendable {
     /// 게임 번호 → 처음 방문한 시각.
     private(set) var visits: [Int: Date] = [:]
@@ -36,6 +36,12 @@ nonisolated struct VisitLog: Equatable, Sendable {
         guard visits[game.no] == nil else { return false }
         visits[game.no] = date
         return true
+    }
+
+    /// 방문 기록을 지운다. 방문한 부스였으면 true.
+    @discardableResult
+    mutating func unmarkVisited(_ game: CatalogGame) -> Bool {
+        visits.removeValue(forKey: game.no) != nil
     }
 }
 

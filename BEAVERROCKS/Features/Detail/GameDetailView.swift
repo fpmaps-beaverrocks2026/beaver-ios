@@ -222,7 +222,7 @@ struct GameDetailView: View {
                 }
             }
             .buttonStyle(.capsuleSecondary)
-            .disabled(store.isVisited)
+            .accessibilityHint(store.isVisited ? "누르면 방문 기록을 취소합니다" : "")
 
             if store.selectedTab == .myReview {
                 Button {
@@ -231,8 +231,9 @@ struct GameDetailView: View {
                     Label {
                         Text(store.myReview == nil ? "내 평론 남기기" : "내 평론 수정하기")
                     } icon: {
-                        Image(systemName: "paintbrush.pointed")
-                            .rotationEffect(.degrees(90))
+                        // 만년필 펜촉이 왼쪽 아래를 향하도록 기울인다.
+                        Image(systemName: "pencil.tip")
+                            .rotationEffect(.degrees(-135))
                             .frame(width: 24, height: 24)
                     }
                 }
