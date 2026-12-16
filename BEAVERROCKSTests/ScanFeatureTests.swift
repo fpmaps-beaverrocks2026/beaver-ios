@@ -238,7 +238,7 @@ struct ScanFeatureTests {
     }
 
     @Test func 길찾기_카메라에서_여기서_출발은_방문_기록_없이_출발_부스를_전달한다() async {
-        var state = ScanFeature.State(purpose: .routeStart)
+        var state = ScanFeature.State(purpose: .routeStart(.boothDetail))
         state.phase = .scanning
         state.signs = [sign(25)]
         let store = makeStore(initialState: state)
@@ -254,7 +254,7 @@ struct ScanFeatureTests {
     }
 
     @Test func 길찾기_카메라의_목록에서_고르면_방문_기록_없이_출발_부스를_전달한다() async {
-        var state = ScanFeature.State(purpose: .routeStart)
+        var state = ScanFeature.State(purpose: .routeStart(.boothDetail))
         state.isSearchPresented = true
         let store = makeStore(initialState: state)
         let game = games[0]

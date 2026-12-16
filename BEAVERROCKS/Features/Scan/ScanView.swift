@@ -45,27 +45,33 @@ struct ScanView: View {
                 ScannerStageView(store: store)
                     .ignoresSafeArea()
 
+                if store.isSearching || recognizedGame != nil {
+                    scanFrame(in: geometry.size)
+                }
+
                 VStack(spacing: 0) {
                     header
                     Spacer(minLength: 0)
-                    if store.isSearching || recognizedGame != nil {
-                        CornerBracketFrame()
-                            .stroke(BeaverUI.ColorToken.Text.onOverlay,
-                                    style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
-                            .aspectRatio(368.0 / 336.0, contentMode: .fit)
-                            .padding(.horizontal, 17)
-                            .frame(maxHeight: geometry.size.height * 0.46)
-                            .offset(y: BeaverUI.Spacing._10)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                        Spacer(minLength: 0)
-                    }
                     footer
                 }
             }
         }
         .background(BeaverUI.ColorToken.Surface.background)
         .motion(Motion.settle, value: store.soloGame)
+    }
+
+    /// 뷰파인더 틀. 안내 문구나 부스 카드가 바뀌어도 움직이지 않도록 화면 크기만으로 자리를 정한다.
+    private func scanFrame(in size: CGSize) -> some View {
+        let frameHeight = min((size.width - 34) * 336.0 / 368.0, size.height * 0.46)
+        // Hi-Fi에서 틀 가운데는 안전 영역 높이의 43.5% 지점. 작은 화면에서는 제목 아래로 내린다.
+        let centerY = max(size.height * 0.435, 150 + frameHeight / 2)
+        return CornerBracketFrame()
+            .stroke(BeaverUI.ColorToken.Text.onOverlay,
+                    style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+            .frame(width: frameHeight * 368.0 / 336.0, height: frameHeight)
+            .position(x: size.width / 2, y: centerY)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var header: some View {
@@ -83,7 +89,8 @@ struct ScanView: View {
 
                 Spacer()
 
-                if let onPickStartManually {
+                // 간판 하나가 잡혀 부스 카드가 뜨면 Hi-Fi처럼 뒤로 가기만 남긴다.
+                if let onPickStartManually, store.soloGame == nil {
                     Button(action: onPickStartManually) {
                         MapHallChip(title: "직접 고를래요", interactive: true)
                     }
@@ -173,9 +180,13 @@ struct ScanView: View {
             }
             if store.showsSteadyHint { return "잠깐 멈춰주세요. 흔들리면 글자를 읽기 어려워요" }
         }
+        if store.purpose.isRouteStart, store.soloGame != nil, recognizedGame == nil {
+            return "구독자님, 저기로 갈까요? 부스까지 길 안내를 도와드릴게요"
+        }
+        // Hi-Fi 「길찾기_촬영」 CASE 1~3.
         switch store.purpose {
-        case .checkIn: return "부스 이름이 보이도록 간판을 화면에 맞춰주세요"
-        case .routeStart: return "부스 간판이 잘 보이게 찍으면 출발 위치를 찾을 수 있어요"
+        case .checkIn, .routeStart(.boothDetail): return "부스 이름이 보이도록 간판을 화면에 맞춰주세요"
+        case .routeStart(.mapSheet): return "구독자님, 저기로 갈까요? 부스까지 길 안내를 도와드릴게요"
         }
     }
 
