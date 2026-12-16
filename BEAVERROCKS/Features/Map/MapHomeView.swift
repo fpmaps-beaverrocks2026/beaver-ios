@@ -14,8 +14,8 @@ struct MapHomeView: View {
     @State private var facilities: [MapFacility] = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// 접힌 시트 높이 (탭 바 위로 보이는 부분).
-    private let collapsedSheetHeight: CGFloat = 286
+    /// 접힌 시트 높이 (탭 바 위로 보이는 부분). Hi-Fi(iPhone 17)에서 시트 윗변이 화면 아래 415pt에 온다.
+    private let collapsedSheetHeight: CGFloat = 332
 
     var body: some View {
         NavigationStack {
