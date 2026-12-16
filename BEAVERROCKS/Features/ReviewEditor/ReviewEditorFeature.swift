@@ -10,7 +10,7 @@ struct ReviewEditorFeature {
     struct State: Equatable {
         let game: CatalogGame
         private(set) var existingReview: Review? = nil
-        var stars = 5
+        var stars = 0
         var text = ""
         var authorName = ""
         var showsCommunityRules = false
@@ -27,7 +27,7 @@ struct ReviewEditorFeature {
             let existing = existingReview ?? reviews[id: game.no]
             self.existingReview = existing
             if let existing {
-                stars = max(1, existing.stars)
+                stars = existing.stars
                 text = existing.text
                 authorName = existing.authorName ?? ""
                 monitorConsent = existing.monitorConsent == true

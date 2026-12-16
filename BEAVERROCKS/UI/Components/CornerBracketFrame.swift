@@ -4,26 +4,28 @@ import SwiftUI
 struct CornerBracketFrame: Shape {
     /// 모서리 선 한쪽 길이.
     var length: CGFloat = 60
+    var verticalLength: CGFloat?
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        let l = min(length, rect.width / 2, rect.height / 2)
+        let horizontal = min(length, rect.width / 2)
+        let vertical = min(verticalLength ?? length, rect.height / 2)
         // 왼쪽 위
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + l))
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY + vertical))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX + l, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX + horizontal, y: rect.minY))
         // 오른쪽 위
-        path.move(to: CGPoint(x: rect.maxX - l, y: rect.minY))
+        path.move(to: CGPoint(x: rect.maxX - horizontal, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + l))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + vertical))
         // 오른쪽 아래
-        path.move(to: CGPoint(x: rect.maxX, y: rect.maxY - l))
+        path.move(to: CGPoint(x: rect.maxX, y: rect.maxY - vertical))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.maxX - l, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX - horizontal, y: rect.maxY))
         // 왼쪽 아래
-        path.move(to: CGPoint(x: rect.minX + l, y: rect.maxY))
+        path.move(to: CGPoint(x: rect.minX + horizontal, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - l))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - vertical))
         return path
     }
 }

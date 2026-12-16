@@ -10,11 +10,8 @@ struct ReviewFeedCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: isFeatured ? BeaverUI.Spacing._8 : BeaverUI.Spacing._4) {
             HStack(spacing: 2) {
-                Image(systemName: "star.fill")
-                    .font(.system(size: 21))
-                    .foregroundStyle(BeaverUI.ColorToken.Rating.reviewGradient)
+                RatingStarGlyph(isFilled: true, filledStyle: AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient))
                     .frame(width: 23.3, height: 23.3)
-                    .accessibilityHidden(true)
                 Text(published.review.stars.formatted())
                     .beaverTypography(.body1)
                     .foregroundStyle(isFeatured
@@ -48,6 +45,9 @@ struct ReviewFeedCardView: View {
                     .init(color: background.opacity(0.1), location: 0),
                     .init(color: background, location: isFeatured ? 1 : 0.81667),
                 ], startPoint: .top, endPoint: .bottom)
+            }
+            .overlay {
+                if game != nil { BoothArtScrim() }
             }
         }
         .clipShape(.rect(cornerRadius: BeaverUI.Radius.bookSearch))

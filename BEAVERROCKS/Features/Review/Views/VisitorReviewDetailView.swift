@@ -80,12 +80,7 @@ struct VisitorReviewDetailView: View {
         } label: {
             GameArtBackgroundView(art: game.art)
                 .frame(height: 120)
-                .overlay {
-                    LinearGradient(stops: [
-                        .init(color: .black.opacity(0.7), location: 0),
-                        .init(color: .black.opacity(0.3), location: 0.42308),
-                    ], startPoint: .leading, endPoint: .trailing)
-                }
+                .overlay { BoothArtScrim() }
                 .overlay(alignment: .bottom) {
                     HStack(alignment: .bottom, spacing: BeaverUI.Spacing._8) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -123,21 +118,12 @@ struct VisitorReviewDetailView: View {
     }
 
     private func rating(_ stars: Int) -> some View {
-        HStack(spacing: 0) {
-            ForEach(0..<StarRatingView.maximum, id: \.self) { index in
-                Image(systemName: "star.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(index < stars
-                        ? AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient)
-                        : AnyShapeStyle(BeaverUI.ColorToken.Rating.empty))
-                    .frame(maxWidth: .infinity)
-            }
+        let filledStyle = AnyShapeStyle(BeaverUI.ColorToken.Rating.reviewGradient)
+        return ViewThatFits(in: .horizontal) {
+            StarRatingView(stars: stars, size: 64.89, spacing: -6.92, showsLabel: false, filledStyle: filledStyle)
+            StarRatingView(stars: stars, size: 52, spacing: -4, showsLabel: false, filledStyle: filledStyle)
         }
-        .frame(maxWidth: 297)
-        .frame(height: 65)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("별 5개 중 \(stars)개")
+        .frame(height: 65, alignment: .topLeading)
     }
 
     private func comment(_ review: Review, boothTitle: String) -> some View {
@@ -165,22 +151,16 @@ struct VisitorReviewDetailView: View {
         return Button {
             store.send(.writeReviewTapped(game))
         } label: {
-            HStack(spacing: BeaverUI.Spacing._8) {
+            Label {
+                Text(isEditing ? "내 평론 수정하기" : "나도 평론 남기기")
+            } icon: {
                 Image(systemName: "pencil.tip")
-                    .font(.system(size: 22))
                     .rotationEffect(.degrees(-45))
                     .frame(width: 24, height: 24)
                     .accessibilityHidden(true)
-                Text(isEditing ? "내 평론 수정하기" : "나도 평론 남기기")
-                    .beaverTypography(.body2)
             }
-            .foregroundStyle(BeaverUI.ColorToken.Text.contentPrimary)
-            .padding(.horizontal, BeaverUI.Spacing._12)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(BeaverUI.ColorToken.Button.writeReviewGradient, in: .capsule)
-            .contentShape(.capsule)
         }
-        .buttonStyle(PressScaleButtonStyle(pressedScale: 0.98))
+        .buttonStyle(.capsulePrimary)
         .disabled(list.isDeletingReview)
     }
 

@@ -11,7 +11,7 @@ import UIKit
 /// - 높이를 바꾸지 않고 위치(offset)만 옮겨서, 끄는 동안 안쪽 목록을 다시 배치하지 않는다.
 ///
 /// 시트는 화면 양옆과 아래에 16pt 여백을 두고 탭 바 뒤까지 이어진다.
-/// 펼쳤을 때 내용 끝은 탭 바 위에서 멈춘다. 아래 모서리는 화면 모서리와 같은 중심을 갖도록(concentric) 둥글게 자르고,
+/// 스크롤할 수 있는 높이에서는 내용 끝이 탭 바 위에서 멈춘다. 아래 모서리는 화면 모서리와 같은 중심을 갖도록(concentric) 둥글게 자르고,
 /// 시트를 끌어도 화면에 고정된 채로 둔다.
 struct MapBottomSheet<Content: View>: View {
     /// 접혔을 때 보이는 높이 (탭 바 높이 제외).
@@ -20,9 +20,8 @@ struct MapBottomSheet<Content: View>: View {
     let expandedHeight: CGFloat
     /// 탭 바 · 홈 인디케이터에 가리는 높이.
     let bottomInset: CGFloat
-    /// 펼친 상태에서도 시트 아무 곳이나 끌어 접을 수 있는지.
-    /// 안쪽에 세로 스크롤 목록이 있으면 false로 두어 목록 스크롤과 겹치지 않게 한다 (손잡이로만 접는다).
-    var allowsContentDrag = true
+    /// 접힌 상태에서도 목록을 스크롤하는지. 이때 시트는 손잡이로만 움직인다.
+    let scrollsContentWhenCollapsed: Bool
     @Binding var isExpanded: Bool
     @ViewBuilder var content: Content
 
@@ -59,28 +58,22 @@ struct MapBottomSheet<Content: View>: View {
     }
 
     /// 시트 전체에서 끌 수 있는지. 아니면 손잡이로만 끈다.
-    private var dragsWholeSheet: Bool { allowsContentDrag || !isExpanded }
+    private var dragsWholeSheet: Bool { !isExpanded && !scrollsContentWhenCollapsed }
 
     var body: some View {
         let overscroll = Self.rubberBandLimit
+        let hiddenContentHeight = scrollsContentWhenCollapsed ? expandedHeight - restingHeight : 0
         VStack(spacing: 0) {
             handle
             content
                 .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
-                // 펼쳤을 때 내용 끝이 탭 바 위에서 멈추게 한다.
-                .padding(.bottom, coveredHeight + overscroll)
+                // 현재 높이에서 탭 바 위까지 스크롤이 닿도록 내용 높이를 맞춘다.
+                .padding(.bottom, coveredHeight + overscroll + hiddenContentHeight)
         }
         // 위로 고무줄처럼 늘어나도 바닥이 드러나지 않게 아래로 여유를 둔다.
         .frame(height: expandedHeight + coveredHeight + overscroll, alignment: .top)
-        .background {
-            // Hi-Fi: #242424 80% 위로 아래 지도가 흐리게 비친다.
-            let shape = UnevenRoundedRectangle(topLeadingRadius: Self.cornerRadius,
-                                               topTrailingRadius: Self.cornerRadius)
-            shape.fill(.ultraThinMaterial)
-                .overlay { shape.fill(BeaverUI.ColorToken.Surface.sheet) }
-                .environment(\.colorScheme, .dark)
-        }
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: Self.cornerRadius, topTrailingRadius: Self.cornerRadius))
+        .glassEffect(.mapSheet, in: UnevenRoundedRectangle(topLeadingRadius: Self.cornerRadius,
+                                                           topTrailingRadius: Self.cornerRadius))
         .modifier(PresentedOffset(y: overscroll + expandedHeight - visibleHeight, presented: presentedOffset))
         // 시트를 옮겨도 아래 모서리는 화면에서 16 띄운 자리에 고정해 둥글게 자른다.
         .frame(height: expandedHeight + coveredHeight + overscroll, alignment: .top)
@@ -229,5 +222,11 @@ private struct PresentedOffset: ViewModifier, Animatable {
     func body(content: Content) -> some View {
         presented.value = y
         return content.offset(y: y)
+    }
+}
+
+extension Glass {
+    static var mapSheet: Glass {
+        .regular.tint(BeaverUI.ColorToken.Surface.sheet.opacity(0.42))
     }
 }

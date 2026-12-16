@@ -9,6 +9,26 @@ struct RouteView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        Group {
+            if let scanStore = store.scope(state: \.locate, action: \.locate.presented) {
+                ScanView(store: scanStore,
+                         onPickStartManually: { store.send(.pickStartManuallyButtonTapped) })
+                    .sheet(isPresented: $store.isStartPickerPresented) {
+                        GameSearchView(games: Catalog.bundled.games,
+                                       isVisited: { store.visitLog.isVisited($0) },
+                                       onSelect: { store.send(.startPicked($0)) })
+                    }
+            } else {
+                directions
+                    .analyticsScreen(store.phase == .locating ? nil : .route)
+            }
+        }
+        .background(BeaverUI.ColorToken.Surface.background)
+        .motion(Motion.swap, value: store.locate == nil)
+        .sensoryFeedback(.success, trigger: store.start?.no) { old, new in old == nil && new != nil }
+    }
+
+    private var directions: some View {
         GeometryReader { geometry in
             let insets = geometry.safeAreaInsets
             SetecIndoorMapView(
@@ -17,6 +37,7 @@ struct RouteView: View {
                 zoomRequest: zoomRequest,
                 booths: EventBooth.mapBooths,
                 exhibitionHall: startHall ?? destinationHall,
+                orientationHall: .first,
                 route: mapRoute
             )
             .overlay(alignment: .top) {
@@ -43,18 +64,7 @@ struct RouteView: View {
             }
             .ignoresSafeArea(.container, edges: .vertical)
         }
-        .background(BeaverUI.ColorToken.Surface.background)
         .motion(Motion.swap, value: store.phase)
-        .analyticsScreen(store.phase != .locating && store.locate == nil ? .route : nil)
-        .fullScreenCover(item: $store.scope(state: \.locate, action: \.locate)) { scanStore in
-            ScanView(store: scanStore, onPickStartManually: { store.send(.pickStartManuallyButtonTapped) })
-                .sheet(isPresented: $store.isStartPickerPresented) {
-                    GameSearchView(games: Catalog.bundled.games,
-                                   isVisited: { store.visitLog.isVisited($0) },
-                                   onSelect: { store.send(.startPicked($0)) })
-                }
-        }
-        .sensoryFeedback(.success, trigger: store.start?.no) { old, new in old == nil && new != nil }
     }
 
     private var startHall: SetecExhibitionHall? { store.start?.eventBooth?.hall }
@@ -170,16 +180,17 @@ struct RouteView: View {
                 Button {
                     store.send(.arrivedButtonTapped)
                 } label: {
-                    HStack(spacing: BeaverUI.Spacing._8) {
+                    Label {
+                        Text("부스에 도착했어요!")
+                    } icon: {
                         Image(systemName: "figure.walk")
                             .resizable()
                             .scaledToFit()
                             .frame(width: 14, height: 22)
                             .accessibilityHidden(true)
-                        Text("부스에 도착했어요!")
                     }
                 }
-                .buttonStyle(RoutePrimaryButtonStyle())
+                .buttonStyle(.capsulePrimary)
                 BeaverUI.UnderlinedButton("홈으로 돌아가기") { store.send(.closeButtonTapped) }
                     .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay, BeaverUI.ColorPrimitive.Grayscale._300)
                     .padding(.top, BeaverUI.Spacing._4)
@@ -190,7 +201,7 @@ struct RouteView: View {
             VStack(spacing: BeaverUI.Spacing._16) {
                 recommendationCards
                 Button("홈으로 돌아가기") { store.send(.closeButtonTapped) }
-                    .buttonStyle(RoutePrimaryButtonStyle())
+                    .buttonStyle(.capsulePrimary)
                     .padding(.horizontal, BeaverUI.Spacing._16)
             }
         case .locating:
@@ -221,20 +232,5 @@ struct RouteView: View {
         .scrollTargetBehavior(.viewAligned)
         .frame(height: 120)
         .transition(.swapFade)
-    }
-}
-
-private struct RoutePrimaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .beaverTypography(.body2)
-            .foregroundStyle(BeaverUI.ColorToken.Text.onOverlay)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.horizontal, BeaverUI.Spacing._12)
-            .frame(maxWidth: .infinity, minHeight: CapsuleActionButtonStyle.height)
-            .background(BeaverUI.ColorToken.Button.routePrimaryGradient, in: .capsule)
-            .contentShape(.capsule)
-            .modifier(PressableModifier(isPressed: configuration.isPressed, pressedScale: 0.97))
     }
 }

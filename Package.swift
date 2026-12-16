@@ -12,6 +12,7 @@ let package = Package(
     targets: [
         .target(
             name: "IndoorMapComponents",
+            dependencies: ["BeaverDesignSystem"],
             resources: [
                 .copy("Resources/SETEC.bundle"),
                 .process("Resources/PrivacyInfo.xcprivacy"),
