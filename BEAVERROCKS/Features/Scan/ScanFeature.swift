@@ -27,8 +27,14 @@ struct ScanFeature {
     }
 
     nonisolated enum Purpose: Equatable, Sendable {
+        /// 카메라 탭에서 지금 위치(부스)를 확인한다.
         case checkIn
-        case routeStart
+        /// 길찾기의 출발 위치를 찍는다. 어디서 길찾기를 시작했는지에 따라 안내 문구가 다르다.
+        case routeStart(RouteFeature.Entry)
+
+        var isRouteStart: Bool {
+            if case .routeStart = self { true } else { false }
+        }
     }
 
     @ObservableState
@@ -229,7 +235,7 @@ struct ScanFeature {
             case let .searchResultSelected(game):
                 state.isSearchPresented = false
                 state.didFindBooth = true
-                if state.purpose == .routeStart { return .send(.delegate(.startPickedFromList(game))) }
+                if state.purpose.isRouteStart { return .send(.delegate(.startPickedFromList(game))) }
                 state.detail = GameDetailFeature.State(game: game)
                 analytics.log(.boothView(game, source: .list))
                 return .none
@@ -268,7 +274,7 @@ struct ScanFeature {
         let now = now
         state.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
 
-        if state.purpose == .routeStart { return .send(.delegate(.startLocated(game))) }
+        if state.purpose.isRouteStart { return .send(.delegate(.startLocated(game))) }
 
         var detail = GameDetailFeature.State(game: game, matchPercent: state.matchPercents[game.no])
         detail.selectedTab = .myReview
