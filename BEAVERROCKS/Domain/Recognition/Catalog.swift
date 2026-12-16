@@ -27,7 +27,7 @@ nonisolated struct Catalog: Codable, Sendable {
     let eventName: String
     /// 판정 기준.
     let matching: Matching
-    /// 행사 게임 105개.
+    /// 배치도에 부스가 있는 행사 게임 100개.
     let games: [CatalogGame]
 
     /// JSON 파일에서 카탈로그를 읽는다.
@@ -50,7 +50,7 @@ nonisolated struct Catalog: Codable, Sendable {
 
 /// 행사 게임(부스) 하나. 번호가 곧 부스 번호다.
 nonisolated struct CatalogGame: Codable, Sendable, Identifiable, Hashable {
-    /// 부스 번호 (1~105).
+    /// 게임 번호 (1~106, 배치도에 없는 번호는 비어 있다).
     let no: Int
     /// 한국어 제목.
     let titleKo: String

@@ -106,11 +106,11 @@ struct MapHomeFeatureTests {
 
     @Test func 배치도의_코드와_지도_공간을_중복_없이_카탈로그에_연결한다() {
         let booths = EventBooth.bundled
-        #expect(booths.filter { $0.hall == .first }.count == 76)
+        #expect(booths.filter { $0.hall == .first }.count == 75)
         #expect(booths.filter { $0.hall == .second }.count == 46)
         #expect(Set(booths.map(\.code)).count == booths.count)
         #expect(Set(booths.map(\.unitID)).count == booths.count)
-        #expect(booths.compactMap(\.game).count == 99)
+        #expect(booths.compactMap(\.game).count == 100)
         #expect(BoothSearch.games(matching: "B001", in: Catalog.bundled.games).first == game)
         #expect(BoothSearch.games(matching: "Y1", in: Catalog.bundled.games).first?.titleKo == "Castle Away")
     }

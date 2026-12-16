@@ -5,10 +5,12 @@ import Testing
 /// `Catalog`: 번들 카탈로그 읽기와 지도 자리(unitId) 유무.
 @Suite("카탈로그")
 struct CatalogTests {
-    @Test func 번들_카탈로그는_105개_부스를_번호순으로_담는다() {
+    @Test func 번들_카탈로그는_배치도의_게임_100개를_번호순으로_담는다() {
         let games = Catalog.bundled.games
-        #expect(games.count == 105)
-        #expect(games.map(\.no) == Array(1...105))
+        #expect(games.count == 100)
+        #expect(games.map(\.no) == games.map(\.no).sorted())
+        #expect(Set(games.map(\.no)).count == games.count)
+        #expect(games.allSatisfy { $0.eventBooth != nil })
         #expect(games[0].booth == "01")
     }
 

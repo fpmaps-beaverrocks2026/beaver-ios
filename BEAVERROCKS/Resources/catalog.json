@@ -1731,105 +1731,10 @@
    "aliases": []
   },
   {
-   "no": 92,
-   "titleKo": "Codex Eternal Eclipse",
-   "titleEn": "Codex Eternal Eclipse",
-   "teamKo": "MOGU",
-   "teamEn": "MOGU",
-   "country": "멕시코",
-   "platform": "PC",
-   "genres": [
-    "턴제 RPG"
-   ],
-   "coreKo": "메소아메리카 신화와 현대의 폐허를 배경으로 한 스토리 중심 RPG. 반사 신경을 활용하는 턴제 전투를 즐길 수 있습니다.",
-   "descKo": "타이밍이 중요하고 카르마가 운명을 바꾸는, 풍부한 스토리의 턴제 RPG입니다. 네 명의 낯선 이들이 반사 신경을 활용한 전투와 플랫포머 스타일의 탐험을 통해 무너져가는 세계의 가장 오래된 비밀을 밝혀냅니다. 멕시코 문화와 전설에서 영감을 받은 픽셀 아트로 그려진 이 이야기는 때로는 유쾌하고, 때로는 가슴을 아리게 합니다. 사랑스러운 시선으로 바라본 한 편의 비극을 만나보세요.",
-   "youtubeId": "N0uRGOdMHqU",
-   "childFriendly": false,
-   "art": "art-092.jpg",
-   "aliases": []
-  },
-  {
-   "no": 93,
-   "titleKo": "DEEPWARD",
-   "titleEn": "DEEPWARD",
-   "teamKo": "EchoFall Games",
-   "teamEn": "EchoFall Games",
-   "country": "체코",
-   "platform": "PC",
-   "genres": [
-    "FPS",
-    "로그라이트"
-   ],
-   "coreKo": "각기 다른 무기, 능력, 전투 스타일을 가진 세 명의 영웅을 실시간으로 전환하며 플레이할 수 있습니다.",
-   "descKo": "DEEPWARD는 1인칭 호러 슈팅 게임입니다. 각기 다른 무기와 능력을 지닌 세 영웅을 전환하며 공포스러운 적들과 맞서고, 정신을 유지한 채 숨겨진 진실을 밝혀나가세요.",
-   "youtubeId": "_styY3a-yV0",
-   "childFriendly": false,
-   "art": "art-093.jpg",
-   "aliases": []
-  },
-  {
-   "no": 94,
-   "titleKo": "Inkblood",
-   "titleEn": "Inkblood",
-   "teamKo": "Hey Bird!",
-   "teamEn": "Hey Bird!",
-   "country": "체코",
-   "platform": "PC",
-   "genres": [
-    "추리",
-    "미스터리"
-   ],
-   "coreKo": "아늑한 분위기의 공포·민속 추리 게임",
-   "descKo": "Inkblood는 오컬트 분위기의 추리 게임입니다. 사건을 조사하고 범인을 추적하며, 과거를 볼 수 있는 렌즈를 활용해 단서를 찾고 퍼즐을 해결하세요.",
-   "youtubeId": "ke5XLCqg-9k",
-   "childFriendly": false,
-   "art": "art-094.jpg",
-   "aliases": []
-  },
-  {
-   "no": 95,
-   "titleKo": "Pain Pain Go Away!",
-   "titleEn": "Pain Pain Go Away!",
-   "teamKo": "Lorebard",
-   "teamEn": "Lorebard",
-   "country": "일본",
-   "platform": "PC",
-   "genres": [
-    "액션",
-    "어드벤처"
-   ],
-   "coreKo": "소녀들의 트라우마를 타이핑으로 지워나가는 심리 타이핑형 ADV",
-   "descKo": "가출한 소녀들을 괴롭히는 ‘트라우마 단어’를 직접 타이핑해 지워 나가는, 독특한 타이핑 어드벤처 게임입니다. 단순한 속도뿐만 아니라 정확성, 그리고 때로는 추리력까지 요구되며 이야기가 전개됩니다.",
-   "youtubeId": "aL1T3gvT7SA",
-   "childFriendly": true,
-   "art": "art-095.jpg",
-   "aliases": []
-  },
-  {
-   "no": 96,
-   "titleKo": "The Golden Caravan",
-   "titleEn": "The Golden Caravan",
-   "teamKo": "Bigfoot Gaming",
-   "teamEn": "Bigfoot Gaming",
-   "country": "스페인",
-   "platform": "PC",
-   "genres": [
-    "로그라이크",
-    "카드 게임",
-    "전략"
-   ],
-   "coreKo": "느와르 범죄 세계를 배경으로 한 전략적 포커 기반 로그라이크 게임",
-   "descKo": "1930년대 범죄 세계를 배경으로, 포커와 전략, 스토리가 결합된 느와르 로그라이크 게임입니다.",
-   "youtubeId": "uGu5ztZ11M0",
-   "childFriendly": false,
-   "art": "art-096.jpg",
-   "aliases": []
-  },
-  {
    "no": 97,
-   "titleKo": "未授权记忆",
+   "titleKo": "The Humanity Check",
    "titleEn": "The Humanity Check",
-   "teamKo": "土狗游戏",
+   "teamKo": "Tugou Games",
    "teamEn": "Tugou Games",
    "country": "중국",
    "platform": "PC",
@@ -1842,11 +1747,13 @@
    "youtubeId": "rsJrSqhfZ6k",
    "childFriendly": false,
    "art": "art-097.jpg",
-   "aliases": []
+   "aliases": [
+    "未授权记忆"
+   ]
   },
   {
    "no": 98,
-   "titleKo": "八仙：天命杀局",
+   "titleKo": "Trick Eight",
    "titleEn": "Trick Eight",
    "teamKo": "White Babel Games",
    "teamEn": "White Babel Games",
@@ -1861,7 +1768,9 @@
    "youtubeId": "f0TV9D8K4eg",
    "childFriendly": false,
    "art": "art-098.jpg",
-   "aliases": []
+   "aliases": [
+    "八仙：天命杀局"
+   ]
   },
   {
    "no": 99,
@@ -1883,29 +1792,10 @@
    "aliases": []
   },
   {
-   "no": 100,
-   "titleKo": "Dice Gambit",
-   "titleEn": "Dice Gambit",
-   "teamKo": "Chromatic Ink",
-   "teamEn": "Chromatic Ink",
-   "country": "스웨덴",
-   "platform": "PC",
-   "genres": [
-    "전략",
-    "로그라이크"
-   ],
-   "coreKo": "자신만의 팀과 가족을 전략적으로 성장시키고 운영하세요.",
-   "descKo": "색채 괴물들이 도시를 위협하는 세상에서, 빚에 시달리면서도 완전히 커스터마이징 가능한 심문관 가문을 이끌어 보세요. 고유 능력을 해금하고, 개성 넘치는 귀족들과 교류하며, 도시에 숨겨진 비밀을 밝혀내고, 가끔은 아이스크림을 배달하기도 합니다.",
-   "youtubeId": "fPa1x5dRYNY",
-   "childFriendly": true,
-   "art": "art-100.jpg",
-   "aliases": []
-  },
-  {
    "no": 101,
    "titleKo": "Erase -missing link-",
    "titleEn": "Erase -missing link-",
-   "teamKo": "永久パピルス",
+   "teamKo": "PermanentPapyrus",
    "teamEn": "PermanentPapyrus",
    "country": "일본",
    "platform": "PC",
@@ -1943,7 +1833,7 @@
    "no": 103,
    "titleKo": "OMEGA PHENEX COMMENCED PROJECT SIX",
    "titleEn": "OMEGA PHENEX COMMENCED PROJECT SIX",
-   "teamKo": "するめゲーム工房",
+   "teamKo": "Surume Game Koubou",
    "teamEn": "Surume Game Koubou",
    "country": "일본",
    "platform": "PC",
@@ -1992,6 +1882,22 @@
    "youtubeId": "N0S341NPkfA",
    "childFriendly": true,
    "art": "art-105.jpg",
+   "aliases": []
+  },
+  {
+   "no": 106,
+   "titleKo": "체스 인 헬",
+   "titleEn": "체스 인 헬",
+   "teamKo": "도토리도굴단",
+   "teamEn": "도토리도굴단",
+   "country": "",
+   "platform": "",
+   "genres": [],
+   "coreKo": "",
+   "descKo": "",
+   "youtubeId": null,
+   "childFriendly": false,
+   "art": "",
    "aliases": []
   }
  ]
