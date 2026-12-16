@@ -200,6 +200,7 @@ struct MapHomeFeature {
                 return .none
 
             case let .boothCardTapped(game):
+                if state.selectedMapBooth != nil, state.detail?.game == game { return .none }
                 openBooth(game, source: state.selectedMapBooth == nil ? .list : .map, in: &state)
                 return .none
 

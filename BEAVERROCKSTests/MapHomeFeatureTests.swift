@@ -40,7 +40,10 @@ struct MapHomeFeatureTests {
 
     @Test func 지도에서_부스를_누르면_강조하고_시트에서_게임_상세를_연다() async throws {
         let booth = try #require(EventBooth.byCode["B001"])
-        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() }
+        let recorder = AnalyticsRecorder()
+        let store = TestStore(initialState: MapHomeFeature.State()) { MapHomeFeature() } withDependencies: {
+            $0.analytics = recorder.client
+        }
         await store.send(.mapBoothTapped("B001")) {
             $0.selectedMapBooth = booth
         }
@@ -50,11 +53,25 @@ struct MapHomeFeatureTests {
         await store.send(.boothCardTapped(game)) {
             $0.detail = GameDetailFeature.State(game: game)
         }
+        await store.send(.boothCardTapped(game))
+        #expect(recorder.events == [.boothView(game, source: .map)])
         await store.send(.mapBoothSheetClosed) {
             $0.selectedMapBooth = nil
         }
         #expect(store.state.focusedUnitID == nil)
         #expect(!store.state.visitLog.isVisited(game))
+    }
+
+    @Test(arguments: [
+        (CGSize(width: 0, height: -50), true),
+        (CGSize(width: -40, height: -50), true),
+        (CGSize(width: 41, height: -50), false),
+        (CGSize(width: 0, height: -49), false),
+        (CGSize(width: 0, height: 80), false),
+        (CGSize(width: 100, height: 0), false),
+    ])
+    func 부스_시트는_충분히_위로_이동한_드래그만_상세로_처리한다(translation: CGSize, opensDetail: Bool) {
+        #expect(MapBoothSelectionSheet.isDetailSwipe(translation) == opensDetail)
     }
 
     @Test func 지도_빈_곳을_누르면_선택_시트를_닫고_편의시설_탭으로_돌아간다() async throws {

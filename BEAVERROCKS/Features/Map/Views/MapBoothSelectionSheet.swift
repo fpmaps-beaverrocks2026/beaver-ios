@@ -67,6 +67,20 @@ struct MapBoothSelectionSheet: View {
             let shape = RoundedRectangle(cornerRadius: 28)
             shape.fill(.ultraThinMaterial).overlay { shape.fill(BeaverUI.ColorToken.Surface.sheet) }
         }
+        .contentShape(.rect(cornerRadius: 28))
+        .simultaneousGesture(
+            DragGesture().onEnded { value in
+                if let game, Self.isDetailSwipe(value.translation) {
+                    openGame(game)
+                }
+            },
+            isEnabled: game != nil
+        )
         .accessibilityIdentifier("map-booth-selection-sheet")
+    }
+
+    nonisolated static func isDetailSwipe(_ translation: CGSize) -> Bool {
+        let upwardDistance = -translation.height
+        return upwardDistance >= 50 && upwardDistance >= abs(translation.width) * 1.25
     }
 }

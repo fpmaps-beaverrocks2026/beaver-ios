@@ -96,12 +96,33 @@ final class IndoorMapBoothAnnotationView: MKAnnotationView {
         let b = mapView.convert(edge.coordinate, toPointTo: mapView)
         let width = hypot(a.x - b.x, a.y - b.y)
         guard width.isFinite else { return }
+        let size = resize(toWidth: width, selected: selected)
+        label.isHidden = !selected && size < 6
+    }
+
+    func applyLabel(_ text: String?, projectedWidth: CGFloat, selected: Bool) {
+        if label.text != text { label.text = text }
+        label.isHidden = text == nil || (!selected && projectedWidth < 6)
+        if !label.isHidden || selected {
+            _ = resize(toWidth: (projectedWidth * 2).rounded() / 2, selected: selected)
+        } else {
+            // 숨긴 번호의 접근성 프레임은 실제 부스 크기를 따라간다.
+            let size = min(25, (projectedWidth * 2).rounded() / 2)
+            if bounds.width != size { bounds.size = CGSize(width: size, height: size) }
+        }
+    }
+
+    @discardableResult
+    private func resize(toWidth width: CGFloat, selected: Bool) -> CGFloat {
         let size = selected ? min(30, max(16, width * 1.04)) : min(25, width)
-        bounds.size = CGSize(width: size, height: size)
+        if bounds.width != size { bounds.size = CGSize(width: size, height: size) }
         layer.cornerRadius = size / 2
         label.frame = bounds
-        label.font = .monospacedDigitSystemFont(ofSize: min(15, max(5, size * 0.65)), weight: .semibold)
-        label.isHidden = !selected && size < 6
+        let fontSize = min(15, max(5, size * 0.65))
+        if label.font.pointSize != fontSize {
+            label.font = .monospacedDigitSystemFont(ofSize: fontSize, weight: .semibold)
+        }
+        return size
     }
 
     override func accessibilityActivate() -> Bool {

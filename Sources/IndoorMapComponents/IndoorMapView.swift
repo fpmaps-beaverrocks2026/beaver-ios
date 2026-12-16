@@ -70,6 +70,7 @@ public struct IndoorMapView: View {
     private let focusTrigger: Int
     private let zoomRequest: IndoorMapZoomRequest
     private let booths: [IndoorMapBooth]
+    private let adaptsBoothLabelsToZoom: Bool
     private let viewportUnitID: UUID?
     private let heading: Double?
     private let viewportZoomScale: Double
@@ -119,6 +120,7 @@ public struct IndoorMapView: View {
     /// 찜 표시를 눌렀을 때 할 일과 화면 아래 창처럼 지도를 가리는 부분의 여백도 정할 수 있습니다.
     /// `highlightedUnitID`에는 강조할 공간(IMDF unit)의 id를 넣습니다. 지도에 없는 id면 강조하지 않습니다.
     /// `placePins`가 바뀌면 현재 층의 핀이 한 화면에 들어오도록 맞춥니다.
+    /// `adaptsBoothLabelsToZoom`을 켜면 축척에 따라 번호 범위와 개별 번호를 표시합니다.
     /// 부스 도형 밖을 한 번 누르면 `onTapEmptySpace`를 호출합니다.
     public init(
         map: IndoorMap,
@@ -131,6 +133,7 @@ public struct IndoorMapView: View {
         focusTrigger: Int = 0,
         zoomRequest: IndoorMapZoomRequest = .none,
         booths: [IndoorMapBooth] = [],
+        adaptsBoothLabelsToZoom: Bool = false,
         viewportUnitID: UUID? = nil,
         heading: Double? = nil,
         viewportZoomScale: Double = 1,
@@ -150,6 +153,7 @@ public struct IndoorMapView: View {
         self.focusTrigger = focusTrigger
         self.zoomRequest = zoomRequest
         self.booths = booths
+        self.adaptsBoothLabelsToZoom = adaptsBoothLabelsToZoom
         self.viewportUnitID = viewportUnitID
         self.heading = heading
         self.viewportZoomScale = viewportZoomScale
@@ -177,7 +181,8 @@ public struct IndoorMapView: View {
         }
         MapSurface(map: map, floor: floor, markers: visibleMarkers, highlightedUnit: highlightedUnit,
                    focusTrigger: focusTrigger, zoomRequest: zoomRequest, viewportInsets: viewportInsets,
-                   booths: booths, viewportUnit: viewportUnit, heading: heading, viewportZoomScale: viewportZoomScale,
+                   booths: booths, adaptsBoothLabelsToZoom: adaptsBoothLabelsToZoom, viewportUnit: viewportUnit,
+                   heading: heading, viewportZoomScale: viewportZoomScale,
                    route: route, placePins: placePins, onSelectBooth: onSelectBooth,
                    onTapEmptySpace: onTapEmptySpace, onSelectFavorite: onSelectFavorite)
     }
@@ -193,6 +198,7 @@ private struct MapSurface: UIViewRepresentable {
     let zoomRequest: IndoorMapZoomRequest
     let viewportInsets: UIEdgeInsets
     let booths: [IndoorMapBooth]
+    let adaptsBoothLabelsToZoom: Bool
     let viewportUnit: IndoorMapElement?
     let heading: Double?
     let viewportZoomScale: Double
@@ -215,7 +221,7 @@ private struct MapSurface: UIViewRepresentable {
         let view = LayoutMapView()
         view.delegate = context.coordinator
         context.coordinator.installBoothGesture(in: view)
-        view.onLayout = { [weak coordinator = context.coordinator] view in coordinator?.fitCamera(in: view) }
+        view.onLayout = { [weak coordinator = context.coordinator] view in coordinator?.layout(in: view) }
         view.overrideUserInterfaceStyle = .dark
         let configuration = MKStandardMapConfiguration(elevationStyle: .flat)
         configuration.pointOfInterestFilter = .excludingAll
@@ -257,6 +263,9 @@ private struct MapSurface: UIViewRepresentable {
         private var placePinAnnotations: [IndoorMapPlacePinAnnotation] = []
         private var renderedBooths: [IndoorMapBooth] = []
         private var boothAnnotations: [IndoorMapBoothAnnotation] = []
+        private var boothLabelLayout: IndoorMapBoothLabelLayout?
+        private var boothLabelScale = 0.0
+        private var lastLayoutSize = CGSize.zero
         private var backgroundTiles: IndoorMapBackgroundTiles?
         private var renderedZoomRequestID = IndoorMapZoomRequest.none.id
         private var animatesPendingCamera = false
@@ -285,10 +294,18 @@ private struct MapSurface: UIViewRepresentable {
             let boothsChanged = renderedBooths != surface.booths
             let routeChanged = renderedRoute != surface.route
             let placePinsChanged = mapChanged || floorChanged || renderedPlacePins != surface.placePins
-            if mapChanged || floorChanged || boothsChanged {
-                updateBooths(surface, in: view)
+            let boothGeometryChanged = mapChanged || floorChanged || boothsChanged
+            let labelModeChanged = surface.adaptsBoothLabelsToZoom != (boothLabelLayout != nil)
+            if boothGeometryChanged { updateBooths(surface, in: view) }
+            if labelModeChanged || (surface.adaptsBoothLabelsToZoom && boothGeometryChanged) {
+                let oldGroups = boothLabelLayout?.groups ?? []
+                boothLabelLayout = surface.adaptsBoothLabelsToZoom ? .init(booths: boothAnnotations) : nil
+                updateBoothLabelScale(in: view)
+                view.removeAnnotations(oldGroups)
+                view.addAnnotations(boothLabelLayout?.groups ?? [])
+                refreshBoothLabels(in: view, configure: labelModeChanged)
             }
-            let redraw = mapChanged || floorChanged || highlightChanged || boothsChanged
+            let redraw = boothGeometryChanged || highlightChanged
             if redraw { render(surface, in: view) }
             if redraw || routeChanged { updateRoute(surface, in: view) }
             let placePinGeometry = placePinsChanged ? updatePlacePins(surface, in: view) : nil
@@ -526,8 +543,15 @@ private struct MapSurface: UIViewRepresentable {
             pendingPlacePinFit = fitsPlacePins
         }
 
+        func layout(in view: MKMapView) {
+            let resized = lastLayoutSize != view.bounds.size
+            lastLayoutSize = view.bounds.size
+            fitCamera(in: view)
+            if resized, boothLabelLayout != nil { mapViewDidChangeVisibleRegion(view) }
+        }
+
         /// 가려지는 부분을 피해 층이나 강조한 공간, 경로, 장소 핀이 화면에 들어오게 맞춥니다.
-        func fitCamera(in view: MKMapView) {
+        private func fitCamera(in view: MKMapView) {
             guard let geometry = pendingCameraGeometry, !view.bounds.isEmpty else { return }
             let pinTopPadding = pendingPlacePinFit ? IndoorMapPlacePinView.pinHeight : 0
             let pinSidePadding: CGFloat = if pendingPlacePinFit {
@@ -590,6 +614,13 @@ private struct MapSurface: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+            if let group = annotation as? IndoorMapBoothGroupAnnotation {
+                let reuseID = IndoorMapBoothGroupAnnotationView.reuseID
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapBoothGroupAnnotationView
+                    ?? IndoorMapBoothGroupAnnotationView(annotation: group, reuseIdentifier: reuseID)
+                view.configure(group)
+                return view
+            }
             if let pin = annotation as? IndoorMapRoutePin {
                 let reuseID = IndoorMapRoutePinView.reuseID
                 let view = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID) as? IndoorMapRoutePinView
@@ -623,7 +654,25 @@ private struct MapSurface: UIViewRepresentable {
         }
 
         func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
+            updateBoothLabelScale(in: mapView)
             refreshBoothLabels(in: mapView, configure: false)
+        }
+
+        func mapView(_ mapView: MKMapView, didAdd views: [MKAnnotationView]) {
+            if views.contains(where: { $0 is IndoorMapBoothGroupAnnotationView }) {
+                refreshGroupLabels(in: mapView)
+            }
+        }
+
+        private func updateBoothLabelScale(in mapView: MKMapView) {
+            guard boothLabelLayout != nil, !mapView.bounds.isEmpty else { return }
+            let center = CGPoint(x: mapView.bounds.midX, y: mapView.bounds.midY)
+            let sample = min(40, mapView.bounds.width / 4)
+            let a = MKMapPoint(mapView.convert(center, toCoordinateFrom: mapView))
+            let b = MKMapPoint(mapView.convert(CGPoint(x: center.x + sample, y: center.y), toCoordinateFrom: mapView))
+            let width = hypot(a.x - b.x, a.y - b.y)
+            guard width.isFinite, width > 0 else { return }
+            boothLabelScale = sample / width
         }
 
         private func configureBooth(_ view: IndoorMapBoothAnnotationView, annotation: IndoorMapBoothAnnotation,
@@ -633,16 +682,73 @@ private struct MapSurface: UIViewRepresentable {
                 self?.onSelectBooth?(annotation.booth)
             }
             view.configure(annotation, selected: selected, activate: activate)
-            view.resize(in: mapView, selected: selected)
+            resizeBooth(view, annotation: annotation, in: mapView)
+        }
+
+        private func resizeBooth(_ view: IndoorMapBoothAnnotationView, annotation: IndoorMapBoothAnnotation,
+                                 in mapView: MKMapView) {
+            let selected = annotation.booth.unitID == renderedHighlightID
+            if let layout = boothLabelLayout {
+                let level = layout.level(at: boothLabelScale)
+                view.applyLabel(level.label(for: annotation.booth, selected: selected),
+                                projectedWidth: annotation.widthInMapPoints * boothLabelScale, selected: selected)
+            } else {
+                view.resize(in: mapView, selected: selected)
+            }
         }
 
         private func refreshBoothLabels(in view: MKMapView, configure: Bool) {
-            for annotation in boothAnnotations {
+            let visibleBooths = if boothLabelLayout != nil, !configure {
+                view.annotations(in: view.visibleMapRect).compactMap { $0.base as? IndoorMapBoothAnnotation }
+            } else {
+                boothAnnotations
+            }
+            for annotation in visibleBooths {
                 guard let label = view.view(for: annotation) as? IndoorMapBoothAnnotationView else { continue }
                 if configure {
                     configureBooth(label, annotation: annotation, in: view)
                 } else {
-                    label.resize(in: view, selected: annotation.booth.unitID == renderedHighlightID)
+                    resizeBooth(label, annotation: annotation, in: view)
+                }
+            }
+            refreshGroupLabels(in: view)
+        }
+
+        private func refreshGroupLabels(in mapView: MKMapView) {
+            guard let layout = boothLabelLayout else { return }
+            let level = layout.level(at: boothLabelScale)
+            var occupied: [CGRect] = []
+            if let selected = boothAnnotations.first(where: { $0.booth.unitID == renderedHighlightID }),
+               let view = mapView.view(for: selected) {
+                occupied.append(view.convert(view.bounds, to: mapView).insetBy(dx: -2, dy: -2))
+            }
+            for group in layout.groups {
+                guard let view = mapView.view(for: group) as? IndoorMapBoothGroupAnnotationView else { continue }
+                guard level.showsGroup(group.zone) else {
+                    view.setLabelVisible(false)
+                    continue
+                }
+                let anchor = mapView.convert(group.coordinate, toPointTo: mapView)
+                let frame = view.bounds.offsetBy(dx: anchor.x - view.bounds.midX, dy: anchor.y - view.bounds.midY)
+                guard mapView.bounds.intersects(frame) else {
+                    view.setLabelVisible(false)
+                    continue
+                }
+                let offset = if occupied.contains(where: { $0.intersects(frame) }) {
+                    group.alternatives.lazy.map { coordinate in
+                        let point = mapView.convert(coordinate, toPointTo: mapView)
+                        return CGPoint(x: point.x - anchor.x, y: point.y - anchor.y)
+                    }.first { offset in
+                        let alternative = frame.offsetBy(dx: offset.x, dy: offset.y)
+                        return mapView.bounds.contains(alternative) && !occupied.contains { $0.intersects(alternative) }
+                    }
+                } else {
+                    Optional(CGPoint.zero)
+                }
+                view.setLabelVisible(offset != nil)
+                if let offset {
+                    if view.centerOffset != offset { view.centerOffset = offset }
+                    occupied.append(frame.offsetBy(dx: offset.x, dy: offset.y))
                 }
             }
         }

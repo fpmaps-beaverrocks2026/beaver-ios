@@ -2,7 +2,7 @@ import BeaverDesignSystem
 import SwiftUI
 
 /// 게임 대표 이미지를 배경으로 깐 부스 카드 (제목 · 운영 상태 · 부스 정보, 오른쪽 아래 동작 버튼).
-/// 부스 상세 위쪽, 스캔 결과, 지도 시트의 부스 목록에서 같은 모양으로 쓴다.
+/// 부스 상세 위쪽, 스캔 결과, 길안내, 지도 시트의 부스 목록에서 같은 틀로 쓴다.
 struct BoothBannerCard<Accessory: View>: View {
     /// 보여줄 부스(게임).
     let game: CatalogGame
@@ -72,36 +72,56 @@ struct BoothBannerCard<Accessory: View>: View {
                     BoothBannerMetrics.imageScrim
                 }
             }
-            .overlay(alignment: style == .hero ? .bottomLeading : .topLeading) {
+            .overlay(alignment: style == .card ? .topLeading : .bottomLeading) {
                 VStack(alignment: .leading, spacing: style == .hero ? 6 : 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: style == .hero ? 6 : 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: titleSpacing) {
                         Text(game.titleKo)
-                            .beaverTypography(style == .hero ? .title1.weight(.bold) : .title2)
+                            .beaverTypography(style == .hero ? .title1.weight(.bold) : .bookTitle)
                             .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.primary : BeaverUI.ColorToken.Text.onOverlay)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
+                            // 옆 글자(제작사 등)가 길면 그쪽을 먼저 줄인다.
+                            .layoutPriority(1)
                         if let status {
                             Text(status)
-                                .beaverTypography(.caption1.weight(.regular))
+                                .lineLimit(1)
+                                .beaverTypography(style == .hero ? .caption1.weight(.regular) : .caption2)
                                 .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.secondary : BeaverUI.ColorToken.Text.onOverlaySecondary)
                         }
                     }
                     Text(style == .hero ? game.bannerSubtitle : game.cardLocationSummary)
-                        .beaverTypography(.caption1.weight(.regular))
+                        .beaverTypography(style == .hero ? .caption1.weight(.regular) : .caption2)
                         .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.secondary : BeaverUI.ColorToken.Text.onOverlaySecondary)
                         .lineLimit(1)
+                    if style == .list {
+                        Text(game.oneLineDescription)
+                            .beaverTypography(.caption2)
+                            .foregroundStyle(BeaverUI.ColorToken.Text.onOverlaySecondary)
+                            .lineLimit(1)
+                    }
                 }
-                .padding(BeaverUI.Spacing._16)
+                .padding(style == .hero ? BeaverUI.Spacing._16 : BoothBannerMetrics.cardTextInset)
                 .accessibilityElement(children: .combine)
             }
             .clipShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
             .contentShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
     }
 
+    /// 제목과 옆 글자(운영 상태 · 제작사) 사이.
+    private var titleSpacing: CGFloat {
+        switch style {
+        case .card: 2
+        case .list: BeaverUI.Spacing._4
+        case .hero: 6
+        }
+    }
+
     /// 글자 배치.
     enum Style {
-        /// 목록 · 스캔 결과 카드: 제목 20, 위쪽 정렬.
+        /// 스캔 결과 · 길안내 카드: 제목 18 · 둘째 줄 12, 안쪽 여백 14, 위쪽 정렬.
         case card
+        /// 지도 시트 세로 목록: `.card`와 같은 글자에 한 줄 설명을 더하고, 아래쪽 정렬.
+        case list
         /// 부스 상세 맨 위: 제목 24, 아래쪽 정렬.
         case hero
     }
@@ -111,6 +131,8 @@ struct BoothBannerCard<Accessory: View>: View {
 enum BoothBannerMetrics {
     /// 카드 모서리 (Hi-Fi 20).
     static let cornerRadius: CGFloat = 20
+    /// 목록 카드 글자의 안쪽 여백 (Hi-Fi 14).
+    static let cardTextInset: CGFloat = 14
 
     static let imageScrim = LinearGradient(
         stops: [.init(color: .black.opacity(0.7), location: 0),
@@ -130,6 +152,11 @@ extension CatalogGame {
     var bannerSubtitle: String {
         ([eventBooth?.hallName].compactMap { $0 } + ["부스 \(displayBooth)"] + genres.prefix(1))
             .joined(separator: " · ")
+    }
+
+    /// 부스 설명을 한 줄로 이은 것. 넘치면 화면에서 말줄임한다.
+    var oneLineDescription: String {
+        descKo.split(whereSeparator: \.isNewline).joined(separator: " ")
     }
 
     var cardLocationSummary: String {
