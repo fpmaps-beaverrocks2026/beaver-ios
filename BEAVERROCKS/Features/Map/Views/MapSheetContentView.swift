@@ -11,6 +11,8 @@ struct MapSheetContentView: View {
     /// 시트를 펼쳤는지. 접힌 동안에는 세로 목록이 스크롤되지 않고 시트가 끌린다.
     let isExpanded: Bool
     let availableFacilities: [MapFacility]
+    /// 부스 카드 목록에 쓸 수 있는 세로 공간. 펼친 시트 높이 기준이다.
+    @State private var gridAreaHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -46,10 +48,13 @@ struct MapSheetContentView: View {
             }
             .padding(.horizontal, BeaverUI.Spacing._16)
 
-            // 카드 두 줄을 가로로 넘겨 본다. 필터 · 정렬이 바뀌면 처음부터 다시 보여준다.
+            // 카드 여러 줄을 가로로 넘겨 본다. 필터 · 정렬이 바뀌면 처음부터 다시 보여준다.
+            // 시트는 높이를 바꾸지 않고 위치만 옮기므로, 펼친 높이에 들어가는 만큼 줄을 깔아 두면
+            // 접혔을 때는 위 두 줄만 보이고 끌어올리면 아래 줄이 이어서 드러난다.
+            let rowCount = Self.rowCount(fitting: gridAreaHeight)
             ScrollView(.horizontal) {
-                LazyHGrid(rows: [GridItem(.fixed(Self.cardHeight), spacing: BeaverUI.Spacing._12),
-                                 GridItem(.fixed(Self.cardHeight))],
+                LazyHGrid(rows: Array(repeating: GridItem(.fixed(Self.cardHeight), spacing: Self.rowSpacing),
+                                      count: rowCount),
                           spacing: BeaverUI.Spacing._8) {
                     ForEach(games) { game in
                         BoothBannerCard(game: game, height: Self.cardHeight) {
@@ -64,8 +69,11 @@ struct MapSheetContentView: View {
             }
             .scrollIndicators(.hidden)
             .scrollTargetBehavior(.viewAligned)
-            // 가로 스크롤은 세로로 늘어나므로 카드 두 줄 높이로 고정한다.
-            .frame(height: Self.cardHeight * 2 + BeaverUI.Spacing._12)
+            // 가로 스크롤은 세로로 늘어나므로 카드 줄 높이로 고정한다.
+            .frame(height: Self.gridHeight(rows: rowCount))
+            // 남은 세로 공간을 재서 몇 줄이 들어가는지 정한다.
+            .frame(maxHeight: .infinity, alignment: .top)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { gridAreaHeight = $0 }
             .padding(.top, BeaverUI.Spacing._4)
             .id(ListIdentity(filter: store.boothFilter, sort: store.boothSort))
             .transition(listChange)
@@ -83,6 +91,17 @@ struct MapSheetContentView: View {
     /// Hi-Fi 부스 카드 크기 (278 × 120).
     private static let cardWidth: CGFloat = 278
     private static let cardHeight: CGFloat = 120
+    /// 카드 줄 사이 간격.
+    private static let rowSpacing: CGFloat = BeaverUI.Spacing._12
+
+    /// 주어진 높이에 온전히 들어가는 카드 줄 수. 최소 두 줄.
+    private static func rowCount(fitting height: CGFloat) -> Int {
+        max(2, Int((height + rowSpacing) / (cardHeight + rowSpacing)))
+    }
+
+    private static func gridHeight(rows: Int) -> CGFloat {
+        CGFloat(rows) * cardHeight + CGFloat(rows - 1) * rowSpacing
+    }
 
     /// 칩 앞 원형 정렬 버튼 (Hi-Fi의 필터 아이콘).
     private var sortMenu: some View {
