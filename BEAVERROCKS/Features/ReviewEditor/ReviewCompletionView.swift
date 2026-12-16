@@ -154,26 +154,32 @@ struct ReviewCompletionView: View {
             let upper = CGRect(x: -242 * scale, y: -diameter / 2, width: diameter, height: diameter)
             let lower = CGRect(x: 160 * scale, y: size.height * 335 / 874, width: diameter, height: diameter)
             let time = date?.timeIntervalSinceReferenceDate
-            let upperPhase = time.map { $0.truncatingRemainder(dividingBy: 14) * 2 * .pi / 14 }
-            let lowerPhase = time.map { -$0.truncatingRemainder(dividingBy: 21) * 2 * .pi / 21 }
+            let upperPeriod = 7.0
+            let lowerPeriod = 10.5
+            let upperPhase = time.map { $0.truncatingRemainder(dividingBy: upperPeriod) * 2 * .pi / upperPeriod }
+            let lowerPhase = time.map { .pi / 2 - $0.truncatingRemainder(dividingBy: lowerPeriod) * 2 * .pi / lowerPeriod }
 
-            drawCircle(in: upper, phase: upperPhase, travel: CGSize(width: 20 * scale, height: 15 * scale), context: context)
-            drawCircle(in: lower, phase: lowerPhase, travel: CGSize(width: 24 * scale, height: 17 * scale), context: context)
+            drawCircle(in: upper, phase: upperPhase, travel: CGSize(width: 46 * scale, height: 34 * scale), context: context)
+            drawCircle(in: lower, phase: lowerPhase, travel: CGSize(width: 54 * scale, height: 40 * scale), context: context)
         }
     }
 
     private func drawCircle(in bounds: CGRect, phase: Double?, travel: CGSize, context: GraphicsContext) {
         let horizontal = phase.map(cos) ?? 0
         let vertical = phase.map(sin) ?? 0
-        let sizeChange = bounds.width * 0.018 * vertical
+        let pulse = phase.map { sin($0 + .pi / 3) } ?? 0
+        let sizeChange = bounds.width * 0.05 * pulse
         let circle = bounds.insetBy(dx: -sizeChange / 2, dy: -sizeChange / 2)
             .offsetBy(dx: travel.width * horizontal, dy: travel.height * vertical)
         let opacity = 1 + 0.08 * horizontal
         let colors = Gradient(colors: [BeaverUI.ColorToken.primaryDark.opacity(0.06 * opacity),
                                        BeaverUI.ColorToken.primaryDark.opacity(0.22 * opacity)])
+        let radius = circle.width / 2
+        let gradientOffset = CGPoint(x: radius, y: -radius)
+            .applying(CGAffineTransform(rotationAngle: vertical * .pi / 12))
         context.fill(Path(ellipseIn: circle), with: .linearGradient(
-            colors, startPoint: CGPoint(x: circle.maxX, y: circle.minY),
-            endPoint: CGPoint(x: circle.minX, y: circle.maxY)
+            colors, startPoint: CGPoint(x: circle.midX + gradientOffset.x, y: circle.midY + gradientOffset.y),
+            endPoint: CGPoint(x: circle.midX - gradientOffset.x, y: circle.midY - gradientOffset.y)
         ))
     }
 }
