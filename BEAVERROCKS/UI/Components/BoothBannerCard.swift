@@ -76,22 +76,22 @@ struct BoothBannerCard<Accessory: View>: View {
                 VStack(alignment: .leading, spacing: style == .hero ? 6 : 2) {
                     HStack(alignment: .firstTextBaseline, spacing: style == .hero ? 6 : 2) {
                         Text(game.titleKo)
-                            .beaverTypography(style == .hero ? .title1.weight(.bold) : .title2)
+                            .beaverTypography(style == .hero ? .title1.weight(.bold) : .bookTitle)
                             .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.primary : BeaverUI.ColorToken.Text.onOverlay)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         if let status {
                             Text(status)
-                                .beaverTypography(.caption1.weight(.regular))
+                                .beaverTypography(style == .hero ? .caption1.weight(.regular) : .caption2)
                                 .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.secondary : BeaverUI.ColorToken.Text.onOverlaySecondary)
                         }
                     }
                     Text(style == .hero ? game.bannerSubtitle : game.cardLocationSummary)
-                        .beaverTypography(.caption1.weight(.regular))
+                        .beaverTypography(style == .hero ? .caption1.weight(.regular) : .caption2)
                         .foregroundStyle(style == .hero ? BeaverUI.ColorToken.Text.secondary : BeaverUI.ColorToken.Text.onOverlaySecondary)
                         .lineLimit(1)
                 }
-                .padding(BeaverUI.Spacing._16)
+                .padding(style == .hero ? BeaverUI.Spacing._16 : BoothBannerMetrics.cardTextInset)
                 .accessibilityElement(children: .combine)
             }
             .clipShape(.rect(cornerRadius: BoothBannerMetrics.cornerRadius))
@@ -100,7 +100,7 @@ struct BoothBannerCard<Accessory: View>: View {
 
     /// 글자 배치.
     enum Style {
-        /// 목록 · 스캔 결과 카드: 제목 20, 위쪽 정렬.
+        /// 목록 · 스캔 결과 카드: 제목 18 · 둘째 줄 12, 안쪽 여백 14, 위쪽 정렬.
         case card
         /// 부스 상세 맨 위: 제목 24, 아래쪽 정렬.
         case hero
@@ -111,6 +111,8 @@ struct BoothBannerCard<Accessory: View>: View {
 enum BoothBannerMetrics {
     /// 카드 모서리 (Hi-Fi 20).
     static let cornerRadius: CGFloat = 20
+    /// 목록 카드 글자의 안쪽 여백 (Hi-Fi 14).
+    static let cardTextInset: CGFloat = 14
 
     static let imageScrim = LinearGradient(
         stops: [.init(color: .black.opacity(0.7), location: 0),
