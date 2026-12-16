@@ -25,6 +25,7 @@ public struct SetecIndoorMapView: View {
     private let focusTrigger: Int
     private let zoomRequest: IndoorMapZoomRequest
     private let booths: [IndoorMapBooth]
+    private let adaptsBoothLabelsToZoom: Bool
     private let exhibitionHall: SetecExhibitionHall?
     private let hallZoomScale: Double
     private let route: IndoorMapRoute?
@@ -37,9 +38,11 @@ public struct SetecIndoorMapView: View {
     /// `highlightedUnitID`를 넘기면 그 공간을 강조하고 그곳으로 지도를 옮깁니다.
     /// 같은 공간을 다시 가운데로 맞추려면 `focusTrigger` 값을 바꿉니다.
     /// 확대 · 축소 버튼을 따로 두려면 누를 때마다 새 `zoomRequest`를 넘깁니다.
+    /// `adaptsBoothLabelsToZoom`을 켜면 축척에 따라 번호 범위와 개별 번호를 표시합니다.
     /// 부스 도형 밖을 한 번 누르면 `onTapEmptySpace`를 호출합니다.
     public init(viewportInsets: UIEdgeInsets = .zero, highlightedUnitID: UUID? = nil, focusTrigger: Int = 0,
                 zoomRequest: IndoorMapZoomRequest = .none, booths: [IndoorMapBooth] = [],
+                adaptsBoothLabelsToZoom: Bool = false,
                 exhibitionHall: SetecExhibitionHall? = nil, hallZoomScale: Double = 1,
                 route: IndoorMapRoute? = nil, placePins: [IndoorMapPlacePin] = [],
                 onMapLoaded: ((IndoorMap) -> Void)? = nil, onSelectBooth: ((IndoorMapBooth) -> Void)? = nil,
@@ -49,6 +52,7 @@ public struct SetecIndoorMapView: View {
         self.focusTrigger = focusTrigger
         self.zoomRequest = zoomRequest
         self.booths = booths
+        self.adaptsBoothLabelsToZoom = adaptsBoothLabelsToZoom
         self.exhibitionHall = exhibitionHall
         self.hallZoomScale = hallZoomScale
         self.route = route
@@ -72,6 +76,7 @@ public struct SetecIndoorMapView: View {
                     focusTrigger: focusTrigger,
                     zoomRequest: zoomRequest,
                     booths: booths,
+                    adaptsBoothLabelsToZoom: adaptsBoothLabelsToZoom,
                     viewportUnitID: exhibitionHall?.unitID,
                     heading: exhibitionHall?.heading,
                     viewportZoomScale: hallZoomScale,
