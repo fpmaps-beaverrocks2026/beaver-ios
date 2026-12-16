@@ -14,11 +14,11 @@ struct RouteFeatureTests {
         let start = try #require(games.first { $0.eventBooth?.hall == .first })
         let destination = try #require(games.last { $0.eventBooth?.hall == .second })
         let route = BoothRoutingClient.liveValue.route(start, destination)
-        let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() } withDependencies: {
+        let store = TestStore(initialState: RouteFeature.State(destination: destination, entry: .boothDetail)) { RouteFeature() } withDependencies: {
             $0.boothRoutingClient = .liveValue
         }
         #expect(store.state.phase == .locating)
-        #expect(store.state.locate?.purpose == .routeStart)
+        #expect(store.state.locate?.purpose == .routeStart(.boothDetail))
 
         await store.send(\.locate.delegate.startLocated, start) {
             $0.locate = nil
@@ -42,7 +42,7 @@ struct RouteFeatureTests {
         #expect(linkedCoordinates.isDisjoint(with: path.points.dropFirst().dropLast()))
 
         await store.send(.relocateButtonTapped) {
-            $0.locate = ScanFeature.State(purpose: .routeStart)
+            $0.locate = ScanFeature.State(purpose: .routeStart(.boothDetail))
         }
         let nearby = Array(BoothRoutingClient.liveValue.nearbyBooths(destination).prefix(10))
         await store.send(.startPicked(destination)) {
@@ -62,7 +62,7 @@ struct RouteFeatureTests {
         // IMDF에는 있고 통로 그래프에는 링크가 없는 공간.
         start.unitId = "9277c3ca-42d9-4c93-8b4e-7d6d65063dbe"
         let destination = try #require(games.booth(13))
-        let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() } withDependencies: {
+        let store = TestStore(initialState: RouteFeature.State(destination: destination, entry: .boothDetail)) { RouteFeature() } withDependencies: {
             $0.boothRoutingClient = .liveValue
         }
         await store.send(.startPicked(start)) {
@@ -87,7 +87,7 @@ struct RouteFeatureTests {
          "country": "", "platform": "", "genres": [], "coreKo": "", "descKo": "",
          "youtubeId": null, "childFriendly": false, "art": "", "aliases": []}
         """.utf8))
-        let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() } withDependencies: {
+        let store = TestStore(initialState: RouteFeature.State(destination: destination, entry: .boothDetail)) { RouteFeature() } withDependencies: {
             $0.boothRoutingClient = .liveValue
         }
         await store.send(.startPicked(start)) {
@@ -105,7 +105,7 @@ struct RouteFeatureTests {
 
     @Test func 출발이_도착과_같으면_근처_부스를_추천하고_고른_부스로_안내한다() async throws {
         let destination = games[10]
-        let store = TestStore(initialState: RouteFeature.State(destination: destination)) { RouteFeature() }
+        let store = TestStore(initialState: RouteFeature.State(destination: destination, entry: .boothDetail)) { RouteFeature() }
         await store.send(.pickStartManuallyButtonTapped) {
             $0.isStartPickerPresented = true
         }
@@ -129,7 +129,7 @@ struct RouteFeatureTests {
     }
 
     @Test func 출발을_정하지_않고_카메라를_닫으면_길안내도_닫는다() async {
-        let store = TestStore(initialState: RouteFeature.State(destination: games[0])) { RouteFeature() }
+        let store = TestStore(initialState: RouteFeature.State(destination: games[0], entry: .boothDetail)) { RouteFeature() }
         await store.send(.locate(.dismiss)) {
             $0.locate = nil
         }
@@ -138,7 +138,7 @@ struct RouteFeatureTests {
 
     @Test func 같은_전시관에서_반시계_흐름_비용이_낮은_부스를_최대_10개_추천한다() async throws {
         let start = try #require(games.booth(9))
-        let store = TestStore(initialState: RouteFeature.State(destination: start)) { RouteFeature() } withDependencies: {
+        let store = TestStore(initialState: RouteFeature.State(destination: start, entry: .boothDetail)) { RouteFeature() } withDependencies: {
             $0.boothRoutingClient = .liveValue
         }
         store.exhaustivity = .off
@@ -156,7 +156,7 @@ struct RouteFeatureTests {
         let start = try #require(games.booth(7))
         let ranked = try [79, 102, 8, 103].map { try #require(games.booth($0)) }
         let (visited, fresh) = ([ranked[0], ranked[2]], [ranked[1], ranked[3]])
-        let state = RouteFeature.State(destination: start)
+        let state = RouteFeature.State(destination: start, entry: .boothDetail)
         state.$visitLog.withLock { log in
             for game in visited { _ = log.markVisited(game, at: Date(timeIntervalSince1970: 0)) }
         }
@@ -177,7 +177,7 @@ struct RouteFeatureTests {
         start.unitId = "00000000-0000-0000-0000-000000000001"
         let expected = try [8, 12, 13, 14, 15, 16, 18, 19, 20, 21].map { try #require(games.booth($0)) }
         #expect(Array(BoothRoutingClient.testValue.nearbyBooths(start).prefix(10)) == expected)
-        let store = TestStore(initialState: RouteFeature.State(destination: start)) { RouteFeature() } withDependencies: {
+        let store = TestStore(initialState: RouteFeature.State(destination: start, entry: .boothDetail)) { RouteFeature() } withDependencies: {
             $0.boothRoutingClient = .liveValue
         }
         await store.send(.startPicked(start)) {

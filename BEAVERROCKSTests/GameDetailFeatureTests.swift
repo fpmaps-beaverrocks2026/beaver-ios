@@ -125,7 +125,7 @@ struct GameDetailFeatureTests {
         #expect(dismissed)
     }
 
-    @Test func 방문했어요를_누르면_처음_한_번만_방문을_기록한다() async {
+    @Test func 방문_버튼은_누를_때마다_방문_기록을_켜고_끈다() async {
         let now = Date(timeIntervalSinceReferenceDate: 1_000)
         let store = TestStore(initialState: GameDetailFeature.State(game: game)) {
             GameDetailFeature()
@@ -135,9 +135,11 @@ struct GameDetailFeatureTests {
         await store.send(.visitedButtonTapped) {
             $0.$visitLog.withLock { _ = $0.markVisited(game, at: now) }
         }
-        #expect(store.state.isVisited)
-        await store.send(.visitedButtonTapped)
         #expect(store.state.visitLog.visitDate(of: game) == now)
+        await store.send(.visitedButtonTapped) {
+            $0.$visitLog.withLock { _ = $0.unmarkVisited(game) }
+        }
+        #expect(!store.state.isVisited)
     }
 
     @Test func 소개_영상은_앱_안에서_재생한다() async throws {

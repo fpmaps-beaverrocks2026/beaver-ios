@@ -11,6 +11,14 @@ import IndoorMapComponents
 /// - 「부스에 도착했어요!」를 누르면 방문으로 기록하고, 부모가 그 부스 상세(내 평론)를 연다.
 @Reducer
 struct RouteFeature {
+    /// 길찾기를 시작한 곳. 출발 위치를 찍는 카메라의 안내 문구가 달라진다.
+    nonisolated enum Entry: Equatable, Sendable {
+        /// 부스 상세의 길찾기.
+        case boothDetail
+        /// 지도 바텀시트의 「이 부스 찾아가기」.
+        case mapSheet
+    }
+
     /// 화면 단계.
     nonisolated enum Phase: Equatable, Sendable {
         /// 출발 위치를 정하는 중 (카메라 또는 목록).
@@ -28,6 +36,9 @@ struct RouteFeature {
         var startType = AnalyticsEvent.RouteStart.other
         /// 도착 부스. 추천에서 고르기 전이면 nil.
         var destination: CatalogGame?
+        /// 길찾기를 시작한 곳. 출발 위치를 다시 찍을 때도 같은 안내를 쓴다.
+        /// 출발 부스로 시작했으면 기본 안내(부스 상세와 같은 문구)를 쓴다.
+        var entry = Entry.boothDetail
         /// 출발과 도착이 모두 정해졌을 때의 탐색 결과.
         var routing: BoothRoutingResult?
         /// 흐름 비용 순으로 정렬한 근처 부스. 방문한 부스는 뒤에 둔다.
@@ -40,9 +51,10 @@ struct RouteFeature {
         @Shared(.visitLog) var visitLog
 
         /// 도착할 부스로 시작한다. 출발 위치를 찍는 카메라부터 연다.
-        init(destination: CatalogGame) {
+        init(destination: CatalogGame, entry: Entry) {
             self.destination = destination
-            self.locate = ScanFeature.State(purpose: .routeStart)
+            self.entry = entry
+            self.locate = ScanFeature.State(purpose: .routeStart(entry))
         }
 
         /// 출발 부스로 시작한다. 가까운 부스를 추천한다.
@@ -143,7 +155,7 @@ struct RouteFeature {
                 return .none
 
             case .relocateButtonTapped:
-                state.locate = ScanFeature.State(purpose: .routeStart)
+                state.locate = ScanFeature.State(purpose: .routeStart(state.entry))
                 return .none
 
             case let .recommendationTapped(game):
