@@ -62,23 +62,12 @@ struct ReviewTabView: View {
     }
 
     private var header: some View {
-        HStack(spacing: BeaverUI.Spacing._4) {
-            Text("모든 방문자 평론")
-                .beaverTypography(.largeTitle)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            Button(action: onScan) {
-                Label("간판 찍으러 가기", systemImage: "camera")
-                    .labelStyle(.iconOnly)
-                    .font(.system(size: 18))
-                    .foregroundStyle(BeaverUI.ColorToken.Text.secondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(PressScaleButtonStyle())
-        }
-        .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
-        .padding(.bottom, BeaverUI.Spacing._4)
+        Text("모든 방문자 평론")
+            .beaverTypography(.largeTitle)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .foregroundStyle(BeaverUI.ColorToken.neutralPrimary)
+            .padding(.bottom, BeaverUI.Spacing._4)
     }
 
     private func featured(_ published: PublishedReview) -> some View {
