@@ -45,27 +45,33 @@ struct ScanView: View {
                 ScannerStageView(store: store)
                     .ignoresSafeArea()
 
+                if store.isSearching || recognizedGame != nil {
+                    scanFrame(in: geometry.size)
+                }
+
                 VStack(spacing: 0) {
                     header
                     Spacer(minLength: 0)
-                    if store.isSearching || recognizedGame != nil {
-                        CornerBracketFrame()
-                            .stroke(BeaverUI.ColorToken.Text.onOverlay,
-                                    style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
-                            .aspectRatio(368.0 / 336.0, contentMode: .fit)
-                            .padding(.horizontal, 17)
-                            .frame(maxHeight: geometry.size.height * 0.46)
-                            .offset(y: BeaverUI.Spacing._10)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                        Spacer(minLength: 0)
-                    }
                     footer
                 }
             }
         }
         .background(BeaverUI.ColorToken.Surface.background)
         .motion(Motion.settle, value: store.soloGame)
+    }
+
+    /// 뷰파인더 틀. 안내 문구나 부스 카드가 바뀌어도 움직이지 않도록 화면 크기만으로 자리를 정한다.
+    private func scanFrame(in size: CGSize) -> some View {
+        let frameHeight = min((size.width - 34) * 336.0 / 368.0, size.height * 0.46)
+        // Hi-Fi에서 틀 가운데는 안전 영역 높이의 43.5% 지점. 작은 화면에서는 제목 아래로 내린다.
+        let centerY = max(size.height * 0.435, 150 + frameHeight / 2)
+        return CornerBracketFrame()
+            .stroke(BeaverUI.ColorToken.Text.onOverlay,
+                    style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+            .frame(width: frameHeight * 368.0 / 336.0, height: frameHeight)
+            .position(x: size.width / 2, y: centerY)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var header: some View {
