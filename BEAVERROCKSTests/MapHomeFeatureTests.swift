@@ -179,10 +179,10 @@ struct MapHomeFeatureTests {
             $0.focusedGame = destination
             $0.selectedHall = .second
             $0.focusRevision = 1
-            $0.route = RouteFeature.State(destination: destination)
+            $0.route = RouteFeature.State(destination: destination, entry: .boothDetail)
         }
         #expect(store.state.route?.phase == .locating)
-        #expect(store.state.route?.locate?.purpose == .routeStart)
+        #expect(store.state.route?.locate?.purpose == .routeStart(.boothDetail))
 
         let sign = TrackedSign(game: start, box: CGRect(x: 0.1, y: 0.2, width: 0.5, height: 0.1))
         await store.send(\.route.locate.scanEvent, .frame(SignTracker.Update(signs: [sign]))) {
@@ -246,7 +246,7 @@ struct MapHomeFeatureTests {
         await store.receive(\.detail.delegate.showOnMapRequested) {
             $0.detail = nil
             $0.focusRevision = 1
-            $0.route = RouteFeature.State(destination: game)
+            $0.route = RouteFeature.State(destination: game, entry: .boothDetail)
         }
         #expect(!store.state.visitLog.isVisited(game))
     }
@@ -290,10 +290,10 @@ struct MapHomeFeatureTests {
         await store.send(.findBoothButtonTapped(destination)) {
             $0.focusedGame = destination
             $0.focusRevision = 1
-            $0.route = RouteFeature.State(destination: destination)
+            $0.route = RouteFeature.State(destination: destination, entry: .mapSheet)
         }
         #expect(store.state.route?.phase == .locating)
-        #expect(store.state.route?.locate?.purpose == .routeStart)
+        #expect(store.state.route?.locate?.purpose == .routeStart(.mapSheet))
         #expect(store.state.route?.start == nil)
 
         let sign = TrackedSign(game: game, box: CGRect(x: 0.1, y: 0.2, width: 0.5, height: 0.1))

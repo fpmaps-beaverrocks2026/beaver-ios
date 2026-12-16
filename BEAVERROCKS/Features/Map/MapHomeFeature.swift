@@ -232,11 +232,16 @@ struct MapHomeFeature {
                 return .none
 
             // 상세 또는 시트에서 부스를 고르면 출발 위치를 찍는 카메라를 연다.
-            case let .detail(.presented(.delegate(.showOnMapRequested(game)))),
-                 let .findBoothButtonTapped(game):
+            case let .detail(.presented(.delegate(.showOnMapRequested(game)))):
                 state.detail = nil
                 focus(game, in: &state)
-                state.route = RouteFeature.State(destination: game)
+                state.route = RouteFeature.State(destination: game, entry: .boothDetail)
+                return .none
+
+            case let .findBoothButtonTapped(game):
+                state.detail = nil
+                focus(game, in: &state)
+                state.route = RouteFeature.State(destination: game, entry: .mapSheet)
                 return .none
 
             case .route(.presented(.delegate(.close))):
