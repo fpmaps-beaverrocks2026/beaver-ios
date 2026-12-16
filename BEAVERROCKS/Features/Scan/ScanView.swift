@@ -83,7 +83,8 @@ struct ScanView: View {
 
                 Spacer()
 
-                if let onPickStartManually {
+                // 간판 하나가 잡혀 부스 카드가 뜨면 Hi-Fi처럼 뒤로 가기만 남긴다.
+                if let onPickStartManually, store.soloGame == nil {
                     Button(action: onPickStartManually) {
                         MapHallChip(title: "직접 고를래요", interactive: true)
                     }
@@ -172,6 +173,9 @@ struct ScanView: View {
                 return "간판이 \(store.trackedGames.count)개 보여요 · 하나만 화면에 담아주세요"
             }
             if store.showsSteadyHint { return "잠깐 멈춰주세요. 흔들리면 글자를 읽기 어려워요" }
+        }
+        if store.purpose == .routeStart, store.soloGame != nil, recognizedGame == nil {
+            return "구독자님, 저기로 갈까요? 부스까지 길 안내를 도와드릴게요"
         }
         switch store.purpose {
         case .checkIn: return "부스 이름이 보이도록 간판을 화면에 맞춰주세요"
