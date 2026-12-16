@@ -81,7 +81,12 @@ struct RouteFeatureTests {
 
     @Test func 지도에_도착_위치가_없는_게임은_경로선을_그리지_않는다() async throws {
         let start = try #require(games.booth(7))
-        let destination = try #require(games.booth(10))
+        // 배치도에 없는 게임 (카탈로그의 모든 게임에는 부스가 있다).
+        let destination = try JSONDecoder().decode(CatalogGame.self, from: Data("""
+        {"no": 999, "titleKo": "배치도 밖 게임", "titleEn": "Unplaced", "teamKo": "팀", "teamEn": "Team",
+         "country": "", "platform": "", "genres": [], "coreKo": "", "descKo": "",
+         "youtubeId": null, "childFriendly": false, "art": "", "aliases": []}
+        """.utf8))
         let store = TestStore(initialState: RouteFeature.State(destination: destination, entry: .boothDetail)) { RouteFeature() } withDependencies: {
             $0.boothRoutingClient = .liveValue
         }

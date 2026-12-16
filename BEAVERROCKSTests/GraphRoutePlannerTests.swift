@@ -98,7 +98,7 @@ struct GraphRoutePlannerTests {
         #expect(setec.graph.nodes.count == 367)
         #expect(setec.graph.edges.count == 530)
         #expect(setec.linkedNodes.count == 134)
-        #expect(setec.booths.count == 122)
+        #expect(setec.booths.count == 121)
         for booth in setec.booths {
             for other in setec.booths where other.unitID != booth.unitID {
                 try setec.checkedPlan(from: booth, to: other)
@@ -232,7 +232,7 @@ struct GraphRoutePlannerTests {
 
         func samplePairs(count: Int) throws -> [(EventBooth, EventBooth)] {
             let games = booths.filter { $0.gameID != nil }
-            try #require(games.count == 99)
+            try #require(games.count == 100)
             var seed: UInt64 = 1
             func nextIndex(upperBound: Int) -> Int {
                 seed = seed &* 6_364_136_223_846_793_005 &+ 1
