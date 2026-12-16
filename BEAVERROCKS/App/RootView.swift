@@ -26,7 +26,7 @@ struct RootView: View {
             Tab(value: AppFeature.Tab.records) {
                 MyRecordsView(store: store.scope(state: \.records, action: \.records))
             } label: {
-                Label { Text("나의 기록") } icon: { Image(uiImage: Self.recordsTabIcon) }
+                Label { Text("방문 기록") } icon: { Image(uiImage: Self.recordsTabIcon) }
             }
             Tab("카메라", systemImage: "camera.fill", value: AppFeature.Tab.scan, role: Self.cameraTabRole) {
                 ScanView(store: store.scope(state: \.scan, action: \.scan))
