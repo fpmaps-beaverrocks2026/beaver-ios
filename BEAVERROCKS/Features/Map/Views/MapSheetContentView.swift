@@ -46,27 +46,21 @@ struct MapSheetContentView: View {
             }
             .padding(.horizontal, BeaverUI.Spacing._16)
 
-            // 카드 두 줄을 가로로 넘겨 본다. 필터 · 정렬이 바뀌면 처음부터 다시 보여준다.
-            ScrollView(.horizontal) {
-                LazyHGrid(rows: [GridItem(.fixed(Self.cardHeight), spacing: BeaverUI.Spacing._12),
-                                 GridItem(.fixed(Self.cardHeight))],
-                          spacing: BeaverUI.Spacing._8) {
+            // 부스 카드를 세로로 넘겨 본다. 필터 · 정렬이 바뀌면 처음부터 다시 보여준다.
+            ScrollView {
+                LazyVStack(spacing: BeaverUI.Spacing._12) {
                     ForEach(games) { game in
-                        BoothBannerCard(game: game, height: Self.cardHeight) {
-                            BoothCardButton(kind: .findBooth) { store.send(.findBoothButtonTapped(game)) }
-                        }
-                        .onTap(hint: "부스 정보를 엽니다") { store.send(.boothCardTapped(game)) }
-                        .frame(width: Self.cardWidth)
+                        BoothBannerCard(game: game, status: game.teamKo, height: Self.cardHeight, style: .list)
+                            .onTap(hint: "부스 정보를 엽니다") { store.send(.boothCardTapped(game)) }
                     }
                 }
-                .scrollTargetLayout()
                 .padding(.horizontal, BeaverUI.Spacing._16)
+                .padding(.bottom, BeaverUI.Spacing._16)
             }
-            .scrollIndicators(.hidden)
-            .scrollTargetBehavior(.viewAligned)
-            // 가로 스크롤은 세로로 늘어나므로 카드 두 줄 높이로 고정한다.
-            .frame(height: Self.cardHeight * 2 + BeaverUI.Spacing._12)
             .padding(.top, BeaverUI.Spacing._4)
+            .scrollIndicators(.hidden)
+            // 접힌 동안에는 목록 대신 시트가 끌리게 한다.
+            .scrollDisabled(!isExpanded)
             .id(ListIdentity(filter: store.boothFilter, sort: store.boothSort))
             .transition(listChange)
         }
@@ -80,9 +74,8 @@ struct MapSheetContentView: View {
                            removal: .opacity.animation(Motion.exit))
     }
 
-    /// Hi-Fi 부스 카드 크기 (278 × 120).
-    private static let cardWidth: CGFloat = 278
-    private static let cardHeight: CGFloat = 120
+    /// Hi-Fi 목록 카드 높이 (너비는 시트 안쪽 폭에 맞춘다).
+    private static let cardHeight: CGFloat = 108
 
     /// 칩 앞 원형 정렬 버튼 (Hi-Fi의 필터 아이콘).
     private var sortMenu: some View {
