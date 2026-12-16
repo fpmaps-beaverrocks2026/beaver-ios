@@ -22,9 +22,9 @@ final class IndoorMapAreaLabel: NSObject, MKAnnotation {
     }
 
     static func labels(for areas: [(area: SetecMapArea, geometry: IndoorMapGeometry)],
-                       units: [UUID: IndoorMapGeometry], booths: [IndoorMapBoothAnnotation]) -> [IndoorMapAreaLabel] {
+                       units: [UUID: IndoorMapElement], booths: [IndoorMapBoothAnnotation]) -> [IndoorMapAreaLabel] {
         var labels = areas.map { area, shape in
-            let unit = units[area.unitID] ?? shape
+            let unit = units[area.unitID]?.geometry ?? shape
             let unitBounds = MapKitGeometry.mapRect(for: unit)
             let referenceWidth: Double? = switch area {
             case .smilegateIndieHall: edgeLengths(of: unit).min()
@@ -42,7 +42,7 @@ final class IndoorMapAreaLabel: NSObject, MKAnnotation {
             (UUID(uuidString: "6834e529-bc1c-47f1-afa3-bef2f3a6b040")!, "미니게임 라운지", 1.0)
         ]
         for (id, title, widthScale) in desksAndLounges {
-            guard let unit = units[id] else { continue }
+            guard let unit = units[id]?.geometry else { continue }
             labels.append(IndoorMapAreaLabel(title: title, text: title,
                                              bounds: MapKitGeometry.mapRect(for: unit),
                                              referenceWidth: edgeLengths(of: unit).max().map { $0 * widthScale },
@@ -52,7 +52,7 @@ final class IndoorMapAreaLabel: NSObject, MKAnnotation {
         // Figma 517:2954 로비 안의 입구 모서리. 공식 행사 지도의 위치를 유지한다.
         let lobbyID = UUID(uuidString: "00af89fc-ffba-4c95-9498-0dccefba23f3")!
         let ticketBooth = IndoorMapCoordinate(latitude: 37.49591583, longitude: 127.07183877)
-        if units[lobbyID]?.contains(ticketBooth) == true {
+        if units[lobbyID]?.geometry.contains(ticketBooth) == true {
             labels.append(IndoorMapAreaLabel(title: "티켓부스", text: "티켓부스",
                                              bounds: MapKitGeometry.mapRect(for: .point(ticketBooth)),
                                              referenceWidth: 10 * MKMapPointsPerMeterAtLatitude(ticketBooth.latitude),
@@ -68,46 +68,23 @@ final class IndoorMapAreaLabel: NSObject, MKAnnotation {
             labels.append(IndoorMapAreaLabel(title: "파트너 부스", text: "파트너 부스",
                                              bounds: bounds, referenceWidth: reference.widthInMapPoints * 3))
         }
-        labels += restroomLabels(in: units)
+        labels += restroomLabels(in: units.values)
         return labels
     }
 
-    private static func restroomLabels(in units: [UUID: IndoorMapGeometry]) -> [IndoorMapAreaLabel] {
-        // Figma 517:3256–3281을 현행 unit에 대조했다. 충돌 시 장애인 화장실을 우선한다.
-        let rooms = [
-            ("남자 장애인 화장실", ["89be8d6a-e510-47c7-ba6f-124a987d5dc3", "8322b792-1103-4128-9e1d-dd104ebf3677"]),
-            ("여자 장애인 화장실", ["6f544bb4-3f24-46a7-a3cd-7610a3973835", "350fa752-17ca-4e28-96a0-6e586ec51bb6"]),
-            ("남자 화장실", ["1933d273-2e1d-42d6-aade-2d68db340210", "787b497d-0813-47e2-b731-7b820b8af4b5",
-                         "2d101e28-0c74-4650-b989-f8d68d0a2e2a"]),
-            ("여자 화장실", ["24f0913a-1df4-4916-9f48-398910fad2a7", "a190ce1c-d1b3-4bb9-b847-a037700d1abc",
-                         "607b3555-9594-49c0-99f1-36e562b8a23e"])
-        ]
-        var labels = rooms.flatMap { title, ids in
-            ids.compactMap { id -> IndoorMapAreaLabel? in
-                let unitID = UUID(uuidString: id)!
-                guard let unit = units[unitID] else { return nil }
-                return restroomLabel(title, bounds: MapKitGeometry.mapRect(for: unit), unitID: unitID)
-            }
+    private static func restroomLabels(in units: Dictionary<UUID, IndoorMapElement>.Values) -> [IndoorMapAreaLabel] {
+        let rooms = units.compactMap { unit -> (unit: IndoorMapElement, title: String, priority: Int)? in
+            guard let category = unit.category, category.hasPrefix("restroom."), let title = unit.name else { return nil }
+            // 충돌 시 장애인 화장실 이름표를 우선한다.
+            return (unit, title, category.hasSuffix(".wheelchair") ? 0 : 1)
+        }.sorted {
+            ($0.priority, $0.title, $0.unit.sourceID.uuidString) < ($1.priority, $1.title, $1.unit.sourceID.uuidString)
         }
-
-        // 517:3258, 517:3267은 현행 unit 하나에 합쳐졌다. 이전 IMDF에서 각 방 중심과 폭을 가져온다.
-        let mergedUnitID = UUID(uuidString: "d0fa5423-eebe-4a41-9d21-41ea3fbb4d45")!
-        let mergedRooms = [
-            ("남자 화장실", IndoorMapCoordinate(latitude: 37.495485648, longitude: 127.072068025), 4.08),
-            ("여자 화장실", IndoorMapCoordinate(latitude: 37.495475381, longitude: 127.072104258), 3.99)
-        ]
-        for (title, center, width) in mergedRooms where units[mergedUnitID]?.contains(center) == true {
-            labels.append(restroomLabel(title, bounds: MapKitGeometry.mapRect(for: .point(center)),
-                                        unitID: mergedUnitID,
-                                        referenceWidth: width * MKMapPointsPerMeterAtLatitude(center.latitude)))
+        return rooms.map { unit, title, _ in
+            IndoorMapAreaLabel(title: title, text: title.replacingOccurrences(of: " 화장실", with: "\n화장실"),
+                               bounds: MapKitGeometry.mapRect(for: unit.geometry),
+                               unitID: unit.sourceID, isRestroom: true)
         }
-        return labels
-    }
-
-    private static func restroomLabel(_ title: String, bounds: MKMapRect, unitID: UUID,
-                                      referenceWidth: Double? = nil) -> IndoorMapAreaLabel {
-        IndoorMapAreaLabel(title: title, text: title.replacingOccurrences(of: " 화장실", with: "\n화장실"),
-                           bounds: bounds, referenceWidth: referenceWidth, unitID: unitID, isRestroom: true)
     }
 
     private static func edgeLengths(of geometry: IndoorMapGeometry) -> [Double] {

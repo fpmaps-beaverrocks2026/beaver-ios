@@ -138,10 +138,13 @@
       "properties" : {
         "accessibility" : null,
         "alt_name" : null,
-        "category" : null,
+        "category" : "restroom.male",
         "display_point" : null,
         "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
-        "name" : null,
+        "name" : {
+          "en" : "남자 화장실",
+          "ko" : "남자 화장실"
+        },
         "restriction" : null
       },
       "type" : "Feature"
@@ -207,10 +210,13 @@
       "properties" : {
         "accessibility" : null,
         "alt_name" : null,
-        "category" : null,
+        "category" : "restroom.female",
         "display_point" : null,
         "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
-        "name" : null,
+        "name" : {
+          "en" : "여자 화장실",
+          "ko" : "여자 화장실"
+        },
         "restriction" : null
       },
       "type" : "Feature"
@@ -6784,10 +6790,12 @@
       "properties" : {
         "accessibility" : null,
         "alt_name" : null,
-        "category" : null,
+        "category" : "restroom.male.wheelchair",
         "display_point" : null,
         "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
-        "name" : null,
+        "name" : {
+          "ko" : "남자 장애인 화장실"
+        },
         "restriction" : null
       },
       "type" : "Feature"
@@ -6849,10 +6857,12 @@
       "properties" : {
         "accessibility" : null,
         "alt_name" : null,
-        "category" : null,
+        "category" : "restroom.female.wheelchair",
         "display_point" : null,
         "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
-        "name" : null,
+        "name" : {
+          "ko" : "여자 장애인 화장실"
+        },
         "restriction" : null
       },
       "type" : "Feature"
@@ -6978,10 +6988,13 @@
       "properties" : {
         "accessibility" : null,
         "alt_name" : null,
-        "category" : null,
+        "category" : "restroom.male",
         "display_point" : null,
         "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
-        "name" : null,
+        "name" : {
+          "en" : "남자 화장실",
+          "ko" : "남자 화장실"
+        },
         "restriction" : null
       },
       "type" : "Feature"
@@ -7103,10 +7116,13 @@
       "properties" : {
         "accessibility" : null,
         "alt_name" : null,
-        "category" : null,
+        "category" : "restroom.female",
         "display_point" : null,
         "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
-        "name" : null,
+        "name" : {
+          "en" : "여자 화장실",
+          "ko" : "여자 화장실"
+        },
         "restriction" : null
       },
       "type" : "Feature"
@@ -11926,6 +11942,146 @@
         "name" : {
           "en" : "stage",
           "ko" : "무대"
+        },
+        "restriction" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "unit",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              127.07209144855821,
+              37.495495008405506
+            ],
+            [
+              127.07208179459975,
+              37.495497928747774
+            ],
+            [
+              127.07208107725575,
+              37.495496689570778
+            ],
+            [
+              127.07205694235961,
+              37.495503990426457
+            ],
+            [
+              127.07204416109195,
+              37.495477876711973
+            ],
+            [
+              127.07207910842156,
+              37.495467305072957
+            ],
+            [
+              127.07209188968922,
+              37.49549341878744
+            ],
+            [
+              127.07209082775378,
+              37.49549374002509
+            ],
+            [
+              127.07209144855821,
+              37.495495008405506
+            ]
+          ]
+        ],
+        "type" : "Polygon"
+      },
+      "id" : "1a749cdc-a162-4653-ae12-44824a39eec2",
+      "properties" : {
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : "restroom.male",
+        "display_point" : {
+          "coordinates" : [
+            127.07206826835802,
+            37.495485783368196
+          ],
+          "type" : "Point"
+        },
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : {
+          "en" : "남자 화장실",
+          "ko" : "남자 화장실"
+        },
+        "restriction" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "unit",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              127.07208167847244,
+              37.49546644196993
+            ],
+            [
+              127.07210982893912,
+              37.495457926395915
+            ],
+            [
+              127.07212034112261,
+              37.49547965696484
+            ],
+            [
+              127.07212463628099,
+              37.49547835076815
+            ],
+            [
+              127.07212683701883,
+              37.49548284714842
+            ],
+            [
+              127.07210527217356,
+              37.49548928490107
+            ],
+            [
+              127.07210592949589,
+              37.4954906278921
+            ],
+            [
+              127.07209627553745,
+              37.49549354823437
+            ],
+            [
+              127.07209555819342,
+              37.495492309057376
+            ],
+            [
+              127.07209459279758,
+              37.495492601091605
+            ],
+            [
+              127.07208167847244,
+              37.49546644196993
+            ]
+          ]
+        ],
+        "type" : "Polygon"
+      },
+      "id" : "0382a861-8637-4940-9a65-e735564d42f4",
+      "properties" : {
+        "accessibility" : null,
+        "alt_name" : null,
+        "category" : "restroom.female",
+        "display_point" : {
+          "coordinates" : [
+            127.07210265513137,
+            37.495475662871236
+          ],
+          "type" : "Point"
+        },
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : {
+          "en" : "여자 화장실",
+          "ko" : "여자 화장실"
         },
         "restriction" : null
       },
