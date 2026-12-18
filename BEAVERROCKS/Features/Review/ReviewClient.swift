@@ -73,7 +73,7 @@ extension ReviewClient: DependencyKey {
     static let liveValue = Self(
         publish: { try await FirestoreReviewService.shared.publish($0) },
         fetchPage: { try await FirestoreReviewService.shared.fetchPage(gameNo: $0, cursor: $1) },
-        fetchCount: { await FirestoreReviewService.shared.fetchCount() },
+        fetchCount: { try await FirestoreReviewService.shared.fetchCount() },
         report: { try await FirestoreReviewService.shared.report($0) },
         copyReport: { await FirestoreReviewService.shared.copyReport($0) },
         deleteReview: { try await FirestoreReviewService.shared.deleteReview($0) },

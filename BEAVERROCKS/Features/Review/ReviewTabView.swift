@@ -107,7 +107,7 @@ struct ReviewTabView: View {
         return VStack(alignment: .leading, spacing: BeaverUI.Spacing._24) {
             if list.didLoad {
                 VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
-                    sectionTitle("전체 평론 \(list.displayedCount)개")
+                    sectionTitle("전체 평론 \(list.displayedCountText)개")
                     SegmentedToggle(options: ReviewTabFeature.Sort.allCases, title: \.title,
                                     selection: $store.sort, appearance: .system)
                         .accessibilityLabel("평론 정렬")

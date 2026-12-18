@@ -51,6 +51,11 @@ struct ReviewListFeature {
 
         // 서버 집계에는 차단한 작성자도 포함된다. 집계가 없으면 보이는 평론만 센다.
         var displayedCount: Int { totalCount ?? visibleReviews.count }
+        /// 개수 표시. 집계를 못 받았는데 더 읽을 페이지가 남았으면 읽은 수 뒤에 +를 붙인다.
+        var displayedCountText: String {
+            if let totalCount { return "\(totalCount)" }
+            return nextCursor == nil ? "\(visibleReviews.count)" : "\(visibleReviews.count)+"
+        }
         var loadFailed: Bool { loadFailure != nil }
     }
 

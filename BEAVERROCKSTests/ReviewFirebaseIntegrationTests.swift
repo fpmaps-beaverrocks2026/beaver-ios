@@ -28,6 +28,9 @@ struct ReviewFirebaseIntegrationTests {
         #expect(saved.review.authorName == "*** 비버")
 
         let firstPage = try await service.fetchPage(gameNo: gameNo, cursor: nil)
+        // 전체 개수는 규칙의 list limit 안에서 count 집계로 센다.
+        let total = try #require(try await service.fetchCount())
+        #expect(total >= 1)
         let published = try #require(firstPage.reviews.first)
         let emulatorProject = ProcessInfo.processInfo.environment["REVIEW_FIREBASE_PROJECT_ID"] ?? "demo-beaverrocks-reviews"
         #expect(receipt.projectID == emulatorProject)

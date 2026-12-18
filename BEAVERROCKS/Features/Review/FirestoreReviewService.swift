@@ -12,6 +12,8 @@ final class FirestoreReviewService {
 
     private static let appName = "BeaverRocksReviews"
     private static let pageSize = 20
+    /// 전체 개수를 셀 때의 상한. firestore.rules의 list limit과 같다.
+    private static let countLimit = 1000
     private static let logger = Logger(subsystem: "org.beaverrocks.BEAVERROCKS", category: "Firebase")
 
     @Shared(.reviews) private var reviews
@@ -350,9 +352,13 @@ final class FirestoreReviewService {
         }
     }
 
-    func fetchCount() -> Int? {
-        // boothReviews의 list 규칙은 limit <= 20을 요구해 전체 count()를 허용하지 않는다.
-        nil
+    /// 전체 평론 개수. 목록을 다 읽지 않고 서버 count 집계로 센다 (1000개당 읽기 1회).
+    /// list 규칙이 limit을 요구하므로 상한을 두고 센다.
+    func fetchCount() async throws -> Int? {
+        let app = try firebaseApp()
+        let query = Firestore.firestore(app: app).collection("boothReviews").limit(to: Self.countLimit)
+        let snapshot = try await query.count.getAggregation(source: .server)
+        return snapshot.count.intValue
     }
 
     func fetchPage(gameNo: Int?, cursor: ReviewCursor?) async throws -> ReviewPage {
@@ -423,7 +429,7 @@ final class FirestoreReviewService {
             let firestorePort = environment["REVIEW_FIRESTORE_PORT"].flatMap(Int.init) ?? 8080
             let options = FirebaseOptions(googleAppID: "1:1234567890:ios:1234567890abcdef", gcmSenderID: "1234567890")
             options.projectID = environment["REVIEW_FIREBASE_PROJECT_ID"] ?? "demo-beaverrocks-reviews"
-            options.apiKey = "local-emulator-key"
+            options.apiKey = "AIzaSyLocalEmulatorKeyForTests000000000"
             let app = try configureFirebaseApp(options: options)
 
             let auth = Auth.auth(app: app)
