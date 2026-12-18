@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import {
-  collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, Timestamp, writeBatch,
+  collection, doc, getCountFromServer, getDoc, getDocs, limit, query, serverTimestamp, setDoc, Timestamp, writeBatch,
 } from "firebase/firestore";
 
 let env;
@@ -51,6 +51,16 @@ function removeReview(db, id, key) {
   batch.delete(reviewRef(db, id));
   return batch.commit();
 }
+
+test("anyone can count reviews up to the list limit", async () => {
+  const db = env.unauthenticatedContext().firestore();
+  for (let i = 0; i < 3; i += 1) await assertSucceeds(putReview(db, randomUUID(), newKey(), { gameNo: 42 + i }));
+  const counted = await assertSucceeds(getCountFromServer(query(collection(db, "boothReviews"), limit(1000))));
+  assert.equal(counted.data().count, 3);
+  await assertFails(getCountFromServer(collection(db, "boothReviews")));
+  await assertFails(getDocs(query(collection(db, "boothReviews"), limit(1001))));
+  await assertFails(getDocs(collection(db, "boothReviews")));
+});
 
 test("unauthenticated create, read, retry, update and delete", async () => {
   const db = env.unauthenticatedContext().firestore();

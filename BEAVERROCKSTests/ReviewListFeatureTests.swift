@@ -56,6 +56,7 @@ struct ReviewListFeatureTests {
         }
         #expect(countCalls.value == 1)
         #expect(store.state.reviewList.displayedCount == 120)
+        #expect(store.state.reviewList.displayedCountText == "120")
         #expect(store.state.sortedReviews == [highest, newest])
         #expect(store.state.latestReview == newest)
         await store.send(.binding(.set(\.sort, .latest))) { $0.sort = .latest }
@@ -102,6 +103,8 @@ struct ReviewListFeatureTests {
         }
         #expect(offsets.value == [0])
         #expect(store.state.displayedCount == 19)
+        // 집계를 못 받으면 읽은 수에 +를 붙여 전체가 아님을 보여준다.
+        #expect(store.state.displayedCountText == "19+")
 
         for end in [40, 60, 65] {
             await store.send(.loadMore) { $0.isLoading = true }
@@ -113,6 +116,7 @@ struct ReviewListFeatureTests {
         }
         #expect(offsets.value == [0, 20, 40, 60])
         #expect(store.state.displayedCount == 64)
+        #expect(store.state.displayedCountText == "64")
     }
 
     @Test func 마지막_페이지면_더_조회하지_않는다() async {
