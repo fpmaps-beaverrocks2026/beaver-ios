@@ -7,7 +7,7 @@ struct MapBoothSelectionSheet: View {
     let openGame: (CatalogGame) -> Void
 
     var body: some View {
-        let game = booth.game
+        let game = booth.reviewableGame
 
         MapSelectionCard {
             content(game)
@@ -28,7 +28,8 @@ struct MapBoothSelectionSheet: View {
     private func content(_ game: CatalogGame?) -> some View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._12) {
             HStack(spacing: BeaverUI.Spacing._12) {
-                if let game {
+                // 파트너 부스는 대표 이미지가 없다.
+                if let game, !game.art.isEmpty {
                     GameArtThumbnailView(art: game.art, size: 54)
                 }
 

@@ -50,7 +50,7 @@ struct MapSheetContentView: View {
             ScrollView {
                 LazyVStack(spacing: BeaverUI.Spacing._12) {
                     ForEach(games) { game in
-                        BoothBannerCard(game: game, status: game.teamKo, height: Self.cardHeight, style: .list)
+                        BoothBannerCard(game: game, status: game.isPartnerBooth ? game.coreKo : game.teamKo, height: Self.cardHeight, style: .list)
                             .onTap(hint: "부스 정보를 엽니다") { store.send(.boothCardTapped(game)) }
                     }
                 }

@@ -5,7 +5,7 @@ struct ReviewFeedCardView: View {
     let published: PublishedReview
     var isFeatured = false
 
-    private var game: CatalogGame? { Catalog.bundled.games.booth(published.review.gameNo) }
+    private var game: CatalogGame? { Catalog.game(published.review.gameNo) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: isFeatured ? BeaverUI.Spacing._8 : BeaverUI.Spacing._4) {

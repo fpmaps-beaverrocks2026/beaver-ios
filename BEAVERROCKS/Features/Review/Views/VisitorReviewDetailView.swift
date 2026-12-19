@@ -15,7 +15,7 @@ struct VisitorReviewDetailView: View {
     }
 
     var body: some View {
-        let game = published.flatMap { Catalog.bundled.games.booth($0.review.gameNo) }
+        let game = published.flatMap { Catalog.game($0.review.gameNo) }
         Group {
             if let published {
                 detail(published.review, game: game)

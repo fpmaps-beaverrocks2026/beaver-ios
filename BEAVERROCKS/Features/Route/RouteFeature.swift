@@ -168,7 +168,9 @@ struct RouteFeature {
             case .arrivedButtonTapped:
                 guard let destination = state.destination else { return .none }
                 let now = now
-                state.$visitLog.withLock { _ = $0.markVisited(destination, at: now) }
+                if !destination.isPartnerBooth {
+                    state.$visitLog.withLock { _ = $0.markVisited(destination, at: now) }
+                }
                 if let event = state.endEvent(.arrived) { analytics.log(event) }
                 return .send(.delegate(.arrived(destination)))
 

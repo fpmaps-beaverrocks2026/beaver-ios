@@ -97,6 +97,7 @@ struct GameDetailFeature {
             case .binding, .reviewList:
                 return .none
             case .visitedButtonTapped:
+                guard !state.game.isPartnerBooth else { return .none }
                 let now = now
                 let game = state.game
                 let visited = state.$visitLog.withLock { log in

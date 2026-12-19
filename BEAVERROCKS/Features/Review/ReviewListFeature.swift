@@ -189,7 +189,7 @@ struct ReviewListFeature {
             case let .notice(.presented(.confirmDelete(review))):
                 guard !state.isDeletingReview, state.canDelete(review) else { return .none }
                 state.isDeletingReview = true
-                let boothCode = Catalog.bundled.games.booth(review.gameNo)?.displayBooth ?? String(review.gameNo)
+                let boothCode = Catalog.game(review.gameNo)?.displayBooth ?? String(review.gameNo)
                 return .run { send in
                     // A confirmed deletion can finish after leaving the screen.
                     let deletion = Task { try await reviewClient.deleteReview(review) }

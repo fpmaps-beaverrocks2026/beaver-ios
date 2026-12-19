@@ -72,7 +72,7 @@ struct GameDetailView: View {
     /// 「게임 소개」 제목 + 핵심 한 줄 + 설명. 긴 설명은 처음에 세 줄만 보여준다.
     private var introduction: some View {
         VStack(alignment: .leading, spacing: BeaverUI.Spacing._4) {
-            Text("게임 소개")
+            Text(game.isPartnerBooth ? "부스 소개" : "게임 소개")
                 .beaverTypography(.caption1)
                 .foregroundStyle(BoothScreenColors.primaryText)
                 .accessibilityAddTraits(.isHeader)
@@ -218,17 +218,20 @@ struct GameDetailView: View {
     /// 「방문했어요」 + 탭에 맞는 주요 버튼.
     private var actionBar: some View {
         HStack(spacing: BeaverUI.Spacing._8) {
-            Button {
-                store.send(.visitedButtonTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
-            } label: {
-                if store.isVisited {
-                    Label("방문 완료", systemImage: "checkmark")
-                } else {
-                    Text("방문했어요")
+            // 방문 도장은 게임 부스만 모은다. 파트너 부스는 평론만 남긴다.
+            if !game.isPartnerBooth {
+                Button {
+                    store.send(.visitedButtonTapped, animation: Motion.resolved(Motion.settle, reduceMotion: reduceMotion))
+                } label: {
+                    if store.isVisited {
+                        Label("방문 완료", systemImage: "checkmark")
+                    } else {
+                        Text("방문했어요")
+                    }
                 }
+                .buttonStyle(.capsuleSecondary)
+                .accessibilityHint(store.isVisited ? "누르면 방문 기록을 취소합니다" : "")
             }
-            .buttonStyle(.capsuleSecondary)
-            .accessibilityHint(store.isVisited ? "누르면 방문 기록을 취소합니다" : "")
 
             if store.selectedTab == .myReview {
                 Button {

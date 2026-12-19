@@ -23,24 +23,36 @@ struct MapHomeFeature {
         }
     }
 
-    /// 부스 목록 필터. 전체 또는 장르 하나.
+    /// 부스 목록 필터. 전체, 파트너 부스 또는 장르 하나.
     nonisolated enum BoothFilter: Hashable, Sendable {
         case all
+        /// P · S · O 번호의 파트너 부스.
+        case partner
         case genre(String)
 
         var title: String {
             switch self {
             case .all: "전체"
+            case .partner: PartnerBooth.categoryTitle
             case let .genre(genre): genre
             }
         }
 
-        /// 칩으로 보여줄 필터: 전체 + 부스가 많은 장르 순 6개.
+        /// 칩으로 보여줄 필터: 전체 + 파트너 부스 + 부스가 많은 장르 순 6개.
         static let options: [BoothFilter] = {
             let counts = Catalog.bundled.games.flatMap(\.genres).reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
             let genres = counts.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(6).map(\.key)
-            return [.all] + genres.map(BoothFilter.genre)
+            return [.all, .partner] + genres.map(BoothFilter.genre)
         }()
+
+        /// 이 필터에 맞는 부스. 전체에는 게임 부스 다음에 파트너 부스가 온다.
+        func games(in games: [CatalogGame] = Catalog.reviewableGames) -> [CatalogGame] {
+            switch self {
+            case .all: games
+            case .partner: games.filter(\.isPartnerBooth)
+            case let .genre(genre): games.filter { $0.genres.contains(genre) }
+            }
+        }
     }
 
     /// 부스 목록 정렬 (칩 앞 정렬 버튼).
@@ -82,10 +94,7 @@ struct MapHomeFeature {
 
         /// 시트의 부스 목록 (필터 적용).
         var filteredGames: [CatalogGame] {
-            let games = switch boothFilter {
-            case .all: Catalog.bundled.games
-            case let .genre(genre): Catalog.bundled.games.filter { $0.genres.contains(genre) }
-            }
+            let games = boothFilter.games()
             switch boothSort {
             case .boothNumber: return games.sorted { $0.no < $1.no }
             case .title: return games.sorted { $0.titleKo.localizedStandardCompare($1.titleKo) == .orderedAscending }
