@@ -75,25 +75,28 @@ struct SearchFeature {
 
         /// 입력 중 보여주는 부스 후보.
         var suggestions: [CatalogGame] {
-            Array(BoothSearch.games(matching: query, in: Catalog.bundled.games).prefix(8))
+            Array(BoothSearch.games(matching: query, in: Catalog.reviewableGames).prefix(8))
         }
 
         /// 검색어에 맞는 부스 (필터 전, 관련도 순).
         var matchedGames: [CatalogGame] {
             guard let submittedQuery else { return [] }
-            return BoothSearch.games(matching: submittedQuery, in: Catalog.bundled.games)
+            return BoothSearch.games(matching: submittedQuery, in: Catalog.reviewableGames)
         }
 
         var showsResultFilters: Bool {
             phase == .results && matchedGames.count > 1
         }
 
-        /// 결과 위 장르 칩: 전체 + 결과에 많은 장르 순 6개. 결과가 한 장르뿐이면 칩을 늘어놓지 않는다.
+        /// 결과 위 칩: 전체 + (결과에 파트너 부스가 있으면) 파트너 부스 + 결과에 많은 장르 순 6개.
+        /// 결과가 한 갈래뿐이면 칩을 늘어놓지 않는다.
         var genreOptions: [MapHomeFeature.BoothFilter] {
             let counts = matchedGames.flatMap(\.genres).reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
-            guard counts.count > 1 else { return [.all] }
             let genres = counts.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(6).map(\.key)
-            return [.all] + genres.map(MapHomeFeature.BoothFilter.genre)
+            let partner: [MapHomeFeature.BoothFilter] = matchedGames.contains(where: \.isPartnerBooth) ? [.partner] : []
+            let options = partner + genres.map(MapHomeFeature.BoothFilter.genre)
+            guard options.count > 1 else { return [.all] }
+            return [.all] + options
         }
 
         /// 보여줄 결과 (장르 필터 · 정렬 적용).
@@ -101,6 +104,7 @@ struct SearchFeature {
             let games = switch genreFilter {
             case .all: matchedGames
             case let .genre(genre): matchedGames.filter { $0.genres.contains(genre) }
+            case .partner: matchedGames.filter(\.isPartnerBooth)
             }
             switch sort {
             case .relevance: return games

@@ -13,6 +13,8 @@ nonisolated struct EventBooth: Decodable, Equatable, Sendable {
 
     var title: String { game?.titleKo ?? name ?? code }
     var game: CatalogGame? { gameID.flatMap { Catalog.bundled.games.booth($0) } }
+    /// 상세를 열고 평론을 남길 부스: 게임 부스, 없으면 파트너 부스.
+    var reviewableGame: CatalogGame? { game ?? PartnerBooth.game(forCode: code) }
     var hallName: String { hall.title }
 
     var mapBooth: IndoorMapBooth {
@@ -57,7 +59,7 @@ extension SetecExhibitionHall {
 }
 
 extension CatalogGame {
-    var eventBooth: EventBooth? { EventBooth.byGameID[no] }
-    var displayBooth: String { eventBooth?.code ?? booth }
+    var eventBooth: EventBooth? { EventBooth.byGameID[no] ?? PartnerBooth.group(no)?.booths.first }
+    var displayBooth: String { PartnerBooth.group(no)?.codeText ?? eventBooth?.code ?? booth }
     var mapUnitID: UUID? { unitId.flatMap(UUID.init(uuidString:)) ?? eventBooth?.unitID }
 }

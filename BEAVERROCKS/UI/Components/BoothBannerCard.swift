@@ -147,7 +147,7 @@ extension CatalogGame {
 
     var cardLocationSummary: String {
         guard let eventBooth else { return bannerSubtitle }
-        return (["제\(eventBooth.hall.rawValue) 전시관", eventBooth.code] + genres.prefix(1))
+        return (["제\(eventBooth.hall.rawValue) 전시관", displayBooth] + genres.prefix(1))
             .joined(separator: " · ")
     }
 }
