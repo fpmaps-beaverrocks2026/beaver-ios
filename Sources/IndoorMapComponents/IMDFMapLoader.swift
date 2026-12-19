@@ -1,7 +1,7 @@
 import Foundation
 
 /// 한 폴더에 모인 실내 지도 파일을 읽어 앱에서 쓸 수 있는 지도를 만듭니다.
-public struct IMDFMapLoader: Sendable {
+public nonisolated struct IMDFMapLoader: Sendable {
     private static let requiredFiles = ["venue", "level", "footprint", "unit", "fixture", "opening"]
     private static let optionalFiles = ["amenity", "section"]
 

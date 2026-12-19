@@ -6,7 +6,7 @@
 /// ```swift
 /// let content = IndoorMapContent(map: map, favoritePlacements: placements)
 /// ```
-public struct IndoorMapContent: Sendable {
+public nonisolated struct IndoorMapContent: Sendable {
     public let map: IndoorMap
     public var favoritePlacements: [MapFavoritePlacement]
     private let amenities: [IndoorMapMarker]

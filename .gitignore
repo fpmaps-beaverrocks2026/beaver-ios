@@ -2,3 +2,8 @@
 .build/
 .swiftpm/
 DerivedData/
+xcuserdata/
+# Firebase project configuration is installed locally.
+GoogleService-Info.plist
+/firebase-debug.log
+/firestore-debug.log

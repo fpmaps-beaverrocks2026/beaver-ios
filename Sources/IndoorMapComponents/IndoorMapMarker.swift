@@ -10,7 +10,7 @@ import Foundation
 /// let markers = IndoorMapMarker.amenities(in: map)
 ///     + IndoorMapMarker.favorites(placements, favoriteIDs: favoriteIDs)
 /// ```
-public struct IndoorMapMarker: Equatable, Identifiable, Sendable {
+public nonisolated struct IndoorMapMarker: Equatable, Identifiable, Sendable {
     /// 표시가 가리키는 대상에 따라 아이콘을 고를 수 있게 종류를 나눕니다.
     public enum Kind: String, CaseIterable, Sendable {
         case favorite, stairs, elevator, toilet, shop, printer, media
@@ -116,7 +116,7 @@ public struct IndoorMapMarker: Equatable, Identifiable, Sendable {
 ///
 /// 같은 곳에 있는 항목들에는 같은 `placeID`를 줍니다.
 /// 이렇게 만든 위치 목록을 `IndoorMapMarker.favorites(placements, favoriteIDs: favoriteIDs)`에 넘깁니다.
-public struct MapFavoritePlacement: Sendable {
+public nonisolated struct MapFavoritePlacement: Sendable {
     public let itemID: String
     public let placeID: String
     public let floorID: UUID

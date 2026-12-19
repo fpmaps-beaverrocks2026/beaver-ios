@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /boothReviews/{reviewID} {
+      allow get: if true;
+      // 앱은 목록을 20개씩 읽는다. 전체 평론 개수(count 집계)도 같은 list 규칙을 거치므로
+      // 집계 쿼리의 상한(1000)까지 허용한다.
+      allow list: if request.query.limit <= 1000;
+      allow create: if canCreateReview(reviewID);
+      allow update: if canUpdateReview(reviewID) || canClaimReview(reviewID);
+      allow delete: if hasFreshEditKey(reviewID, resource.data.editKeyHash);
+    }
+
+    match /boothReviewEditKeys/{reviewID} {
+      allow read, delete: if false;
+      allow create: if isValidEditKey(reviewID);
+      allow update: if isValidEditKey(reviewID) && resource.data.key == request.resource.data.key;
+    }
+
+    function canCreateReview(reviewID) {
+      let review = request.resource.data;
+      // A claimed legacy review can use its original ID again after moderation releases it.
+      return (reviewID.matches('[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
+              || (reviewID == review.authorUID + '_' + string(review.gameNo) && exists(editKeyPath(reviewID))))
+             && canWriteReview(reviewID)
+             && hasFreshEditKey(reviewID, review.editKeyHash);
+    }
+
+    function canUpdateReview(reviewID) {
+      let review = request.resource.data;
+      return 'editKeyHash' in resource.data
+             && canWriteReview(reviewID)
+             && review.authorUID == resource.data.authorUID
+             && review.gameNo == resource.data.gameNo
+             && review.editKeyHash == resource.data.editKeyHash
+             && hasFreshEditKey(reviewID, resource.data.editKeyHash);
+    }
+
+    function canClaimReview(reviewID) {
+      let review = request.resource.data;
+      return request.auth != null
+             && request.auth.uid == resource.data.authorUID
+             && request.auth.token.firebase.sign_in_provider == 'anonymous'
+             && !('editKeyHash' in resource.data)
+             && reviewID == resource.data.authorUID + '_' + string(resource.data.gameNo)
+             && review.diff(resource.data).affectedKeys().hasOnly(['editKeyHash'])
+             && hasValidEditKeyHash(review)
+             && isPublishingAllowed(reviewID, review.authorUID)
+             && hasFreshEditKey(reviewID, review.editKeyHash);
+    }
+
+    function canWriteReview(reviewID) {
+      let review = request.resource.data;
+      return review.keys().hasAll(['authorUID', 'gameNo', 'score', 'text', 'tags', 'updatedAt', 'editKeyHash'])
+             && review.keys().hasOnly(['authorUID', 'gameNo', 'score', 'text', 'tags', 'updatedAt', 'authorName', 'monitorConsent', 'editKeyHash'])
+             && review.authorUID is string && review.authorUID.matches('[A-Za-z0-9_-]{1,128}')
+             && review.gameNo is int && review.gameNo > 0
+             && review.score is int && review.score >= 0 && review.score <= 100
+             && review.text is string && review.text.size() <= 4096
+             && !review.text.matches('[[:space:]\\p{Z}]*')
+             && review.tags is list
+             && review.tags.hasOnly(['fun', 'graphics', 'sound', 'controls', 'story', 'originality'])
+             && review.tags.size() == review.tags.toSet().size()
+             && (!('authorName' in review) || (review.authorName is string && review.authorName.size() <= 1024))
+             && (!('monitorConsent' in review) || review.monitorConsent is bool)
+             && hasValidEditKeyHash(review)
+             && review.updatedAt == request.time
+             && isPublishingAllowed(reviewID, review.authorUID);
+    }
+
+    function hasValidEditKeyHash(review) {
+      return review.editKeyHash is string && review.editKeyHash.matches('[0-9a-f]{64}');
+    }
+
+    function editKeyPath(reviewID) {
+      return /databases/$(database)/documents/boothReviewEditKeys/$(reviewID);
+    }
+
+    function hasFreshEditKey(reviewID, expectedHash) {
+      let path = editKeyPath(reviewID);
+      let proof = getAfter(path).data;
+      // getAfter also sees a previously stored key. Require a write in this request.
+      return proof.submittedAt == request.time
+             && (!exists(path) || get(path).data.submittedAt != request.time)
+             && editKeyHash(proof.key) == expectedHash;
+    }
+
+    function isValidEditKey(reviewID) {
+      let proof = request.resource.data;
+      let path = /databases/$(database)/documents/boothReviews/$(reviewID);
+      let review = existsAfter(path) ? getAfter(path) : get(path);
+      return proof.keys().hasOnly(['key', 'submittedAt'])
+             && proof.key is string && proof.key.matches('[A-Za-z0-9_-]{43}')
+             && proof.submittedAt == request.time
+             && editKeyHash(proof.key) == review.data.editKeyHash;
+    }
+
+    function editKeyHash(key) {
+      return hashing.sha256(key).toHexString().lower();
+    }
+
+    // The moderation CLI writes these records using the Admin SDK.
+    function isPublishingAllowed(reviewID, authorUID) {
+      let account = /databases/$(database)/documents/boothReviewAccounts/$(authorUID);
+      return !exists(/databases/$(database)/documents/boothReviewHolds/$(reviewID))
+             && !(exists(account) && get(account).data.get('publishingBlocked', false) == true);
+    }
+  }
+}

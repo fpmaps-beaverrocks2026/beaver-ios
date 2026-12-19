@@ -1,0 +1,2893 @@
+{
+  "features" : [
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07213673376653,
+                37.496482993033574
+              ],
+              [
+                127.0721298982309,
+                37.496485074536011
+              ],
+              [
+                127.07212727470319,
+                37.496479651233635
+              ],
+              [
+                127.07213411023882,
+                37.496477569731205
+              ],
+              [
+                127.07213673376653,
+                37.496482993033574
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "0e50646a-25c0-4333-af7a-97905be57319",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07222331926143,
+                37.496456628180361
+              ],
+              [
+                127.0722164837258,
+                37.496458709682791
+              ],
+              [
+                127.07221386019809,
+                37.496453286380422
+              ],
+              [
+                127.07222069573372,
+                37.496451204877992
+              ],
+              [
+                127.07222331926143,
+                37.496456628180361
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "6c73f293-5667-4e26-acdd-0d027d624c09",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07221466093489,
+                37.496459264744452
+              ],
+              [
+                127.07220782539926,
+                37.496461346246882
+              ],
+              [
+                127.07220520187155,
+                37.496455922944513
+              ],
+              [
+                127.07221203740718,
+                37.496453841442076
+              ],
+              [
+                127.07221466093489,
+                37.496459264744452
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "8c67d820-511c-428d-8210-5fa6c0642b53",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07221938394576,
+                37.496448493176992
+              ],
+              [
+                127.07221254841014,
+                37.496450574679422
+              ],
+              [
+                127.07220992488243,
+                37.496445151377053
+              ],
+              [
+                127.07221676041806,
+                37.496443069874623
+              ],
+              [
+                127.07221938394576,
+                37.496448493176992
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "ffec93eb-6161-41b9-991e-d548cb6204f9",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07220600260835,
+                37.496461901308535
+              ],
+              [
+                127.07219916707272,
+                37.496463982810972
+              ],
+              [
+                127.07219654354502,
+                37.496458559508604
+              ],
+              [
+                127.07220337908063,
+                37.496456478006166
+              ],
+              [
+                127.07220600260835,
+                37.496461901308535
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "d2a07e88-44e0-4ce5-8ad5-6e5c55b5be50",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07221072561923,
+                37.496451129741082
+              ],
+              [
+                127.0722038900836,
+                37.496453211243512
+              ],
+              [
+                127.07220126655589,
+                37.496447787941143
+              ],
+              [
+                127.07220810209152,
+                37.496445706438713
+              ],
+              [
+                127.07221072561923,
+                37.496451129741082
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "f3813a6b-737b-4546-9362-9ec84987c278",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.0722154486301,
+                37.496440358173622
+              ],
+              [
+                127.07220861309447,
+                37.496442439676059
+              ],
+              [
+                127.07220598956677,
+                37.496437016373683
+              ],
+              [
+                127.0722128251024,
+                37.496434934871253
+              ],
+              [
+                127.0722154486301,
+                37.496440358173622
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "28fd32e5-3fd7-4891-81df-f6bdd019fc9a",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.0721973442818,
+                37.496464537872626
+              ],
+              [
+                127.07219050874619,
+                37.496466619375056
+              ],
+              [
+                127.07218788521848,
+                37.496461196072687
+              ],
+              [
+                127.0721947207541,
+                37.496459114570257
+              ],
+              [
+                127.0721973442818,
+                37.496464537872626
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "2c0f8600-18a9-44fe-a87e-5766ab95a85c",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07220206729269,
+                37.496453766305166
+              ],
+              [
+                127.07219523175706,
+                37.496455847807603
+              ],
+              [
+                127.07219260822936,
+                37.496450424505234
+              ],
+              [
+                127.07219944376497,
+                37.496448343002797
+              ],
+              [
+                127.07220206729269,
+                37.496453766305166
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "1ca589eb-cc3f-45e2-b3e3-008dd1281c5f",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07220679030357,
+                37.496442994737713
+              ],
+              [
+                127.07219995476794,
+                37.496445076240143
+              ],
+              [
+                127.07219733124023,
+                37.496439652937774
+              ],
+              [
+                127.07220416677586,
+                37.496437571435344
+              ],
+              [
+                127.07220679030357,
+                37.496442994737713
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "5e5e58cc-cb92-4861-95ab-a03051cd306e",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07221151331444,
+                37.496432223170252
+              ],
+              [
+                127.07220467777881,
+                37.49643430467269
+              ],
+              [
+                127.07220205425111,
+                37.496428881370313
+              ],
+              [
+                127.07220888978674,
+                37.496426799867884
+              ],
+              [
+                127.07221151331444,
+                37.496432223170252
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "5c45fc1c-b601-4602-aa81-f6e408d33e44",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07218868595527,
+                37.496467174436717
+              ],
+              [
+                127.07218185041965,
+                37.496469255939147
+              ],
+              [
+                127.07217922689195,
+                37.496463832636778
+              ],
+              [
+                127.07218606242756,
+                37.496461751134348
+              ],
+              [
+                127.07218868595527,
+                37.496467174436717
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "946ecbea-0e8d-4a94-928d-bd7e21d08688",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07219340896616,
+                37.496456402869256
+              ],
+              [
+                127.07218657343053,
+                37.496458484371693
+              ],
+              [
+                127.07218394990282,
+                37.496453061069317
+              ],
+              [
+                127.07219078543844,
+                37.496450979566887
+              ],
+              [
+                127.07219340896616,
+                37.496456402869256
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "0b043b8f-2f88-493b-a61f-bebf923ad614",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07219813197703,
+                37.496445631301796
+              ],
+              [
+                127.0721912964414,
+                37.496447712804233
+              ],
+              [
+                127.0721886729137,
+                37.496442289501864
+              ],
+              [
+                127.07219550844933,
+                37.496440207999427
+              ],
+              [
+                127.07219813197703,
+                37.496445631301796
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "382a108b-7e77-43a2-8e62-9a4c6efd7a58",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07220285498791,
+                37.496434859734343
+              ],
+              [
+                127.07219601945228,
+                37.496436941236773
+              ],
+              [
+                127.07219339592457,
+                37.496431517934404
+              ],
+              [
+                127.0722002314602,
+                37.496429436431974
+              ],
+              [
+                127.07220285498791,
+                37.496434859734343
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "6ee7c52a-fda6-48a8-b4a8-d15fee2651ab",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07220757799878,
+                37.496424088166883
+              ],
+              [
+                127.07220074246315,
+                37.49642616966932
+              ],
+              [
+                127.07219811893545,
+                37.496420746366944
+              ],
+              [
+                127.07220495447108,
+                37.496418664864514
+              ],
+              [
+                127.07220757799878,
+                37.496424088166883
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "b4a02382-a1fb-4c02-ada7-c53d4a818e09",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07218002762873,
+                37.4964698110008
+              ],
+              [
+                127.07217319209312,
+                37.496471892503237
+              ],
+              [
+                127.0721705685654,
+                37.496466469200868
+              ],
+              [
+                127.07217740410103,
+                37.496464387698431
+              ],
+              [
+                127.07218002762873,
+                37.4964698110008
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "0d2dddf1-6a7c-43f6-807a-290aea74d1d6",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07218475063961,
+                37.496459039433347
+              ],
+              [
+                127.07217791510399,
+                37.496461120935777
+              ],
+              [
+                127.07217529157629,
+                37.496455697633408
+              ],
+              [
+                127.0721821271119,
+                37.496453616130978
+              ],
+              [
+                127.07218475063961,
+                37.496459039433347
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "ed9219ce-dd01-437a-a429-e151be431b3b",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.0721894736505,
+                37.496448267865887
+              ],
+              [
+                127.07218263811487,
+                37.496450349368324
+              ],
+              [
+                127.07218001458716,
+                37.496444926065948
+              ],
+              [
+                127.07218685012278,
+                37.496442844563518
+              ],
+              [
+                127.0721894736505,
+                37.496448267865887
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "1e5c6760-92b9-4c52-ba2a-b7b93e90bf4b",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07219419666137,
+                37.496437496298434
+              ],
+              [
+                127.07218736112574,
+                37.496439577800864
+              ],
+              [
+                127.07218473759804,
+                37.496434154498495
+              ],
+              [
+                127.07219157313367,
+                37.496432072996058
+              ],
+              [
+                127.07219419666137,
+                37.496437496298434
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "5646abb3-01fa-48e0-831b-7852cf6f1e13",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07219891967225,
+                37.496426724730973
+              ],
+              [
+                127.07219208413662,
+                37.496428806233403
+              ],
+              [
+                127.07218946060891,
+                37.496423382931034
+              ],
+              [
+                127.07219629614454,
+                37.496421301428605
+              ],
+              [
+                127.07219891967225,
+                37.496426724730973
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "3a983243-27d1-48cd-a9db-fe5aacbdeb1e",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07220364268312,
+                37.496415953163513
+              ],
+              [
+                127.07219680714749,
+                37.49641803466595
+              ],
+              [
+                127.07219418361979,
+                37.496412611363581
+              ],
+              [
+                127.07220101915541,
+                37.496410529861144
+              ],
+              [
+                127.07220364268312,
+                37.496415953163513
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "ea612c2e-6edc-4974-ba44-010ed63f9f0a",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.0721713693022,
+                37.496472447564891
+              ],
+              [
+                127.07216453376657,
+                37.496474529067328
+              ],
+              [
+                127.07216191023886,
+                37.496469105764952
+              ],
+              [
+                127.07216874577449,
+                37.496467024262522
+              ],
+              [
+                127.0721713693022,
+                37.496472447564891
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "f9d59a6a-a118-4dac-aecc-c91b7f5df76a",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07217609231307,
+                37.496461675997431
+              ],
+              [
+                127.07216925677746,
+                37.496463757499868
+              ],
+              [
+                127.07216663324975,
+                37.496458334197499
+              ],
+              [
+                127.07217346878537,
+                37.496456252695062
+              ],
+              [
+                127.07217609231307,
+                37.496461675997431
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "1e4ffada-a562-4429-86ac-b6a8b6a90365",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07218081532396,
+                37.496450904429977
+              ],
+              [
+                127.07217397978833,
+                37.496452985932407
+              ],
+              [
+                127.07217135626063,
+                37.496447562630038
+              ],
+              [
+                127.07217819179624,
+                37.496445481127608
+              ],
+              [
+                127.07218081532396,
+                37.496450904429977
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "48e3d567-2f3d-47ea-9bf3-1f2b1ced9f06",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07218553833484,
+                37.496440132862517
+              ],
+              [
+                127.07217870279921,
+                37.496442214364954
+              ],
+              [
+                127.0721760792715,
+                37.496436791062578
+              ],
+              [
+                127.07218291480713,
+                37.496434709560148
+              ],
+              [
+                127.07218553833484,
+                37.496440132862517
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "bdc73256-1248-45dc-852c-069461fe4304",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07219026134571,
+                37.496429361295064
+              ],
+              [
+                127.07218342581008,
+                37.496431442797494
+              ],
+              [
+                127.07218080228238,
+                37.496426019495125
+              ],
+              [
+                127.072187637818,
+                37.496423937992688
+              ],
+              [
+                127.07219026134571,
+                37.496429361295064
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "4a0c07e2-8ea6-4367-a829-7b219c26f4d5",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07219498435659,
+                37.496418589727604
+              ],
+              [
+                127.07218814882096,
+                37.496420671230034
+              ],
+              [
+                127.07218552529325,
+                37.496415247927665
+              ],
+              [
+                127.07219236082888,
+                37.496413166425235
+              ],
+              [
+                127.07219498435659,
+                37.496418589727604
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "63212bed-362e-4985-b432-dbc52bbd3369",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07216271097566,
+                37.496475084128981
+              ],
+              [
+                127.07215587544003,
+                37.496477165631411
+              ],
+              [
+                127.07215325191233,
+                37.496471742329042
+              ],
+              [
+                127.07216008744795,
+                37.496469660826612
+              ],
+              [
+                127.07216271097566,
+                37.496475084128981
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "00c4490e-e349-43aa-bac1-4d522c3c451c",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07216743398654,
+                37.496464312561521
+              ],
+              [
+                127.07216059845092,
+                37.496466394063958
+              ],
+              [
+                127.0721579749232,
+                37.496460970761582
+              ],
+              [
+                127.07216481045883,
+                37.496458889259152
+              ],
+              [
+                127.07216743398654,
+                37.496464312561521
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "38c5d8bb-e96b-45f2-87a9-72f1da0052e5",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07217215699741,
+                37.496453540994068
+              ],
+              [
+                127.0721653214618,
+                37.496455622496498
+              ],
+              [
+                127.07216269793409,
+                37.496450199194129
+              ],
+              [
+                127.0721695334697,
+                37.496448117691692
+              ],
+              [
+                127.07217215699741,
+                37.496453540994068
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "02dfc9b6-6faa-4ff2-9a46-543bac83b45d",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.0721768800083,
+                37.496442769426608
+              ],
+              [
+                127.07217004447267,
+                37.496444850929038
+              ],
+              [
+                127.07216742094496,
+                37.496439427626669
+              ],
+              [
+                127.07217425648058,
+                37.496437346124239
+              ],
+              [
+                127.0721768800083,
+                37.496442769426608
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "e304086e-8ad7-45ec-947a-a0ce76c1f4ff",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07218160301917,
+                37.496431997859148
+              ],
+              [
+                127.07217476748355,
+                37.496434079361585
+              ],
+              [
+                127.07217214395584,
+                37.496428656059216
+              ],
+              [
+                127.07217897949147,
+                37.496426574556779
+              ],
+              [
+                127.07218160301917,
+                37.496431997859148
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "7d7b2ad2-2cb0-4aed-b672-34367d32c2f0",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07218632603005,
+                37.496421226291694
+              ],
+              [
+                127.07217949049442,
+                37.496423307794124
+              ],
+              [
+                127.07217686696671,
+                37.496417884491756
+              ],
+              [
+                127.07218370250234,
+                37.496415802989318
+              ],
+              [
+                127.07218632603005,
+                37.496421226291694
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "47e1880e-31e6-46cc-82ae-0d2fe639928b",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07215405264913,
+                37.496477720693065
+              ],
+              [
+                127.0721472171135,
+                37.496479802195502
+              ],
+              [
+                127.07214459358579,
+                37.496474378893133
+              ],
+              [
+                127.07215142912142,
+                37.496472297390696
+              ],
+              [
+                127.07215405264913,
+                37.496477720693065
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "d392e52d-997a-4548-87da-3f3ca7add6dc",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07215877566,
+                37.496466949125612
+              ],
+              [
+                127.07215194012437,
+                37.496469030628042
+              ],
+              [
+                127.07214931659666,
+                37.496463607325673
+              ],
+              [
+                127.07215615213229,
+                37.496461525823243
+              ],
+              [
+                127.07215877566,
+                37.496466949125612
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "34019b14-575f-41d1-884b-e05908b4708d",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07216349867088,
+                37.496456177558152
+              ],
+              [
+                127.07215666313526,
+                37.496458259060589
+              ],
+              [
+                127.07215403960755,
+                37.496452835758213
+              ],
+              [
+                127.07216087514317,
+                37.496450754255783
+              ],
+              [
+                127.07216349867088,
+                37.496456177558152
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "62110a59-c1ad-4633-b506-06dab95ee671",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07216822168176,
+                37.496445405990698
+              ],
+              [
+                127.07216138614613,
+                37.496447487493128
+              ],
+              [
+                127.07215876261843,
+                37.496442064190759
+              ],
+              [
+                127.07216559815404,
+                37.496439982688322
+              ],
+              [
+                127.07216822168176,
+                37.496445405990698
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "5339e061-cf17-4d43-9368-ffa84c069a07",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07217294469264,
+                37.496434634423238
+              ],
+              [
+                127.07216610915701,
+                37.496436715925668
+              ],
+              [
+                127.0721634856293,
+                37.496431292623299
+              ],
+              [
+                127.07217032116493,
+                37.496429211120869
+              ],
+              [
+                127.07217294469264,
+                37.496434634423238
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "059b0dd9-916e-4a7e-a5e2-8645cf7c6fc0",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07217766770351,
+                37.496423862855778
+              ],
+              [
+                127.07217083216788,
+                37.496425944358215
+              ],
+              [
+                127.07216820864018,
+                37.496420521055846
+              ],
+              [
+                127.07217504417581,
+                37.496418439553409
+              ],
+              [
+                127.07217766770351,
+                37.496423862855778
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "7ad581a7-4910-430a-935d-258ff57c307a",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07214539209306,
+                37.496480356469483
+              ],
+              [
+                127.07213855655743,
+                37.49648243797192
+              ],
+              [
+                127.07213593302973,
+                37.496477014669551
+              ],
+              [
+                127.07214276856536,
+                37.496474933167114
+              ],
+              [
+                127.07214539209306,
+                37.496480356469483
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "1b14cd78-6dba-4419-98bb-0b90a37aaa71",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07215011733346,
+                37.496469585689702
+              ],
+              [
+                127.07214328179784,
+                37.496471667192132
+              ],
+              [
+                127.07214065827013,
+                37.496466243889763
+              ],
+              [
+                127.07214749380576,
+                37.496464162387326
+              ],
+              [
+                127.07215011733346,
+                37.496469585689702
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "de7a55c4-bc3d-4027-bd9a-3228a3084f5c",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07215484034434,
+                37.496458814122242
+              ],
+              [
+                127.07214800480872,
+                37.496460895624672
+              ],
+              [
+                127.072145381281,
+                37.496455472322303
+              ],
+              [
+                127.07215221681663,
+                37.496453390819873
+              ],
+              [
+                127.07215484034434,
+                37.496458814122242
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "e6913ba3-be8f-4cab-a48b-e930cfa9cbc4",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07215956335521,
+                37.496448042554782
+              ],
+              [
+                127.0721527278196,
+                37.496450124057219
+              ],
+              [
+                127.07215010429189,
+                37.49644470075485
+              ],
+              [
+                127.07215693982751,
+                37.496442619252413
+              ],
+              [
+                127.07215956335521,
+                37.496448042554782
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "1f4b6796-2704-47be-a582-d97e29980839",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.0721642863661,
+                37.496437270987329
+              ],
+              [
+                127.07215745083047,
+                37.496439352489759
+              ],
+              [
+                127.07215482730277,
+                37.49643392918739
+              ],
+              [
+                127.07216166283838,
+                37.496431847684953
+              ],
+              [
+                127.0721642863661,
+                37.496437270987329
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "8db63353-c4d7-42af-a686-792425fcfb0e",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07216900937698,
+                37.496426499419869
+              ],
+              [
+                127.07216217384135,
+                37.496428580922299
+              ],
+              [
+                127.07215955031364,
+                37.49642315761993
+              ],
+              [
+                127.07216638584927,
+                37.4964210761175
+              ],
+              [
+                127.07216900937698,
+                37.496426499419869
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "572700e5-9e45-4fdb-94d6-532d66b3d092",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07214145900693,
+                37.496472222253786
+              ],
+              [
+                127.0721346234713,
+                37.496474303756223
+              ],
+              [
+                127.07213199994359,
+                37.496468880453847
+              ],
+              [
+                127.07213883547922,
+                37.496466798951417
+              ],
+              [
+                127.07214145900693,
+                37.496472222253786
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "e0ff32dd-b169-45c0-b4db-dc512c814a7e",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.0721461820178,
+                37.496461450686333
+              ],
+              [
+                127.07213934648217,
+                37.496463532188763
+              ],
+              [
+                127.07213672295447,
+                37.496458108886394
+              ],
+              [
+                127.0721435584901,
+                37.496456027383957
+              ],
+              [
+                127.0721461820178,
+                37.496461450686333
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "85545059-aa43-4f70-ad79-af98bf61d926",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07215090502868,
+                37.496450679118873
+              ],
+              [
+                127.07214406949306,
+                37.496452760621303
+              ],
+              [
+                127.07214144596534,
+                37.496447337318934
+              ],
+              [
+                127.07214828150097,
+                37.496445255816504
+              ],
+              [
+                127.07215090502868,
+                37.496450679118873
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "65a3dbd6-488d-43d2-b8e3-8b50dbed8c5c",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07215562803957,
+                37.496439907551412
+              ],
+              [
+                127.07214879250394,
+                37.496441989053849
+              ],
+              [
+                127.07214616897623,
+                37.49643656575148
+              ],
+              [
+                127.07215300451185,
+                37.496434484249043
+              ],
+              [
+                127.07215562803957,
+                37.496439907551412
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "44f0ce47-9986-4b69-9c0c-78499dd94ac5",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07216035105044,
+                37.496429135983959
+              ],
+              [
+                127.07215351551481,
+                37.496431217486389
+              ],
+              [
+                127.07215089198711,
+                37.49642579418402
+              ],
+              [
+                127.07215772752274,
+                37.49642371268159
+              ],
+              [
+                127.07216035105044,
+                37.496429135983959
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "724a1e49-f300-4f0e-8fae-2f3d6026197c",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07213280068039,
+                37.496474858817876
+              ],
+              [
+                127.07212596514476,
+                37.496476940320306
+              ],
+              [
+                127.07212334161706,
+                37.496471517017937
+              ],
+              [
+                127.07213017715269,
+                37.496469435515507
+              ],
+              [
+                127.07213280068039,
+                37.496474858817876
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "0946d80a-7b31-48c5-8c81-095dbe5ab8b9",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07213752146174,
+                37.496464086462751
+              ],
+              [
+                127.07213068592613,
+                37.496466167965181
+              ],
+              [
+                127.07212806239842,
+                37.496460744662812
+              ],
+              [
+                127.07213489793403,
+                37.496458663160375
+              ],
+              [
+                127.07213752146174,
+                37.496464086462751
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "c4c9db33-7597-410c-a9c0-0d3a89cc1459",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07214224670214,
+                37.496453315682963
+              ],
+              [
+                127.07213541116653,
+                37.496455397185393
+              ],
+              [
+                127.07213278763881,
+                37.496449973883024
+              ],
+              [
+                127.07213962317444,
+                37.496447892380587
+              ],
+              [
+                127.07214224670214,
+                37.496453315682963
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "158d7914-6d36-4c22-98cb-dc496535ae2c",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07214696971302,
+                37.496442544115503
+              ],
+              [
+                127.0721401341774,
+                37.496444625617933
+              ],
+              [
+                127.0721375106497,
+                37.496439202315564
+              ],
+              [
+                127.07214434618531,
+                37.496437120813134
+              ],
+              [
+                127.07214696971302,
+                37.496442544115503
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "ef819e2b-de8a-4d0a-b59d-c552e72b2754",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07215169272391,
+                37.496431772548043
+              ],
+              [
+                127.07214485718828,
+                37.49643385405048
+              ],
+              [
+                127.07214223366057,
+                37.496428430748111
+              ],
+              [
+                127.07214906919619,
+                37.496426349245674
+              ],
+              [
+                127.07215169272391,
+                37.496431772548043
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "968be0a2-520b-4ff5-b1aa-97738eaa5480",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07212886313521,
+                37.496466723026835
+              ],
+              [
+                127.07212202759959,
+                37.496468804529272
+              ],
+              [
+                127.07211940407187,
+                37.496463381226903
+              ],
+              [
+                127.0721262396075,
+                37.496461299724466
+              ],
+              [
+                127.07212886313521,
+                37.496466723026835
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "9b2be306-4ffb-4345-97fb-54373c4a4d8b",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07213358837561,
+                37.496455952247047
+              ],
+              [
+                127.07212675283998,
+                37.496458033749484
+              ],
+              [
+                127.07212412931227,
+                37.496452610447115
+              ],
+              [
+                127.0721309648479,
+                37.496450528944678
+              ],
+              [
+                127.07213358837561,
+                37.496455952247047
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "6e8fafa6-8a35-4e62-8435-4b1d1a26a9a7",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07213831138648,
+                37.496445180679594
+              ],
+              [
+                127.07213147585087,
+                37.496447262182024
+              ],
+              [
+                127.07212885232315,
+                37.496441838879655
+              ],
+              [
+                127.07213568785878,
+                37.496439757377225
+              ],
+              [
+                127.07213831138648,
+                37.496445180679594
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "aa6ad07b-899a-413b-94f9-c16ea283aaf3",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07214303439737,
+                37.496434409112133
+              ],
+              [
+                127.07213619886174,
+                37.49643649061457
+              ],
+              [
+                127.07213357533404,
+                37.496431067312194
+              ],
+              [
+                127.07214041086965,
+                37.496428985809764
+              ],
+              [
+                127.07214303439737,
+                37.496434409112133
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "60fca06e-05af-483b-a257-55715479045e",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07212493004907,
+                37.496458588811137
+              ],
+              [
+                127.07211809451344,
+                37.496460670313567
+              ],
+              [
+                127.07211547098574,
+                37.496455247011198
+              ],
+              [
+                127.07212230652136,
+                37.496453165508768
+              ],
+              [
+                127.07212493004907,
+                37.496458588811137
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "6cff5ceb-8abb-4309-9c53-ac6ee4eae16d",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07212965083043,
+                37.496447816456012
+              ],
+              [
+                127.0721228152948,
+                37.496449897958442
+              ],
+              [
+                127.0721201917671,
+                37.496444474656073
+              ],
+              [
+                127.07212702730271,
+                37.496442393153643
+              ],
+              [
+                127.07212965083043,
+                37.496447816456012
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "af9aadc9-3517-4f7a-a3ca-6f9f0bcee3aa",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07213437607082,
+                37.496437045676224
+              ],
+              [
+                127.07212754053521,
+                37.496439127178654
+              ],
+              [
+                127.0721249170075,
+                37.496433703876285
+              ],
+              [
+                127.07213175254311,
+                37.496431622373855
+              ],
+              [
+                127.07213437607082,
+                37.496437045676224
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "84d01a4b-5eef-4ff9-a8f6-9aa02bfee579",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07212099250388,
+                37.496450453020095
+              ],
+              [
+                127.07211415696827,
+                37.496452534522533
+              ],
+              [
+                127.07211153344056,
+                37.496447111220164
+              ],
+              [
+                127.07211836897618,
+                37.496445029717727
+              ],
+              [
+                127.07212099250388,
+                37.496450453020095
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "8462897c-d6b8-4b94-9d0f-ef0833c381d0",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07212571774429,
+                37.496439682240307
+              ],
+              [
+                127.07211888220867,
+                37.496441763742745
+              ],
+              [
+                127.07211625868095,
+                37.496436340440376
+              ],
+              [
+                127.07212309421658,
+                37.496434258937938
+              ],
+              [
+                127.07212571774429,
+                37.496439682240307
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "0aae4473-b6fe-47b0-9535-bf8e76dd15aa",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07211705941775,
+                37.496442318804398
+              ],
+              [
+                127.07211022388213,
+                37.496444400306835
+              ],
+              [
+                127.07210760035441,
+                37.496438977004459
+              ],
+              [
+                127.07211443589004,
+                37.496436895502029
+              ],
+              [
+                127.07211705941775,
+                37.496442318804398
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "e545b28c-e73f-4b71-9b42-aacb0eab9cba",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "furniture",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07225813977416,
+                37.496512395272461
+              ],
+              [
+                127.07225726526492,
+                37.496510587505
+              ],
+              [
+                127.07215245371867,
+                37.496542503875645
+              ],
+              [
+                127.07215332822791,
+                37.496544311643099
+              ],
+              [
+                127.07225813977416,
+                37.496512395272461
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "a2c2feda-8410-4849-b78b-f248779e26ad",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "wall",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    },
+    {
+      "feature_type" : "fixture",
+      "geometry" : {
+        "coordinates" : [
+          [
+            [
+              [
+                127.07226410089315,
+                37.496508504820994
+              ],
+              [
+                127.07214561827564,
+                37.496544584196499
+              ],
+              [
+                127.07213949499867,
+                37.496531931071594
+              ],
+              [
+                127.07213265946093,
+                37.496534012574671
+              ],
+              [
+                127.07212478887537,
+                37.496517742662526
+              ],
+              [
+                127.0721316244131,
+                37.496515661159449
+              ],
+              [
+                127.07212463013158,
+                37.49650119793796
+              ],
+              [
+                127.07224311274908,
+                37.496465118562455
+              ],
+              [
+                127.07225010904899,
+                37.496479581169325
+              ],
+              [
+                127.07225694297557,
+                37.496477500156857
+              ],
+              [
+                127.07226481356113,
+                37.496493770069002
+              ],
+              [
+                127.07225797963454,
+                37.49649585108147
+              ],
+              [
+                127.07226410089315,
+                37.496508504820994
+              ]
+            ]
+          ]
+        ],
+        "type" : "MultiPolygon"
+      },
+      "id" : "a8915a7b-d37f-4083-b284-98e711e79a04",
+      "properties" : {
+        "alt_name" : null,
+        "anchor_id" : null,
+        "category" : "stage",
+        "display_point" : null,
+        "level_id" : "ba7976fb-fad7-4853-b5a3-8e2546cd101a",
+        "name" : null
+      },
+      "type" : "Feature"
+    }
+  ],
+  "type" : "FeatureCollection"
+}
