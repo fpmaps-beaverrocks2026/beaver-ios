@@ -59,9 +59,9 @@ BeaverMaps 2026은 **현장 부스 번호를 실내 지도와 연결**해 원하
 
 ## 🦫 팀 비버롹스
 
-| [이치훈 · Gosan](https://blog.fpmaps.com/members/gosan/) | [크레이그](https://github.com/Craignition) | [리오르](https://github.com/HoYeonPark1221) | [박하린 · Kori](https://blog.fpmaps.com/members/discount-please/) | [함유진 · Mew](https://blog.fpmaps.com/members/hmuzn/) | [백지훈 · John](https://blog.fpmaps.com/members/its-johnbaek/) |
+| [이치훈 · Gosan](https://github.com/logichoon-redo) | [크레이그](https://github.com/Craignition) | [리오르](https://github.com/HoYeonPark1221) | [박하린 · Kori](https://github.com/discount04) | [함유진 · Mew](https://github.com/hmuzn) | [백지훈 · John](https://github.com/jihoon-baek) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| <img width="96" alt="이치훈 프로필" src="https://blog.fpmaps.com/wp-content/uploads/2026/09/%EA%B3%A0%EC%82%B0-1-300x300.png"> | <img width="96" alt="크레이그 프로필" src="https://github.com/Craignition.png"> | <img width="96" alt="리오르 프로필" src="https://github.com/HoYeonPark1221.png"> | <img width="96" alt="박하린 프로필" src="https://blog.fpmaps.com/wp-content/uploads/2026/09/%EC%BD%94%EB%A6%AC-1-300x300.png"> | <img width="96" alt="함유진 프로필" src="https://blog.fpmaps.com/wp-content/uploads/2026/09/%EB%AE%A4-1-300x300.png"> | <img width="96" alt="백지훈 프로필" src="https://blog.fpmaps.com/wp-content/uploads/2026/09/%EC%A1%B4-1-300x300.png"> |
+| <img width="96" alt="이치훈 프로필" src="https://github.com/logichoon-redo.png?size=192"> | <img width="96" alt="크레이그 프로필" src="https://github.com/Craignition.png?size=192"> | <img width="96" alt="리오르 프로필" src="https://github.com/HoYeonPark1221.png?size=192"> | <img width="96" alt="박하린 프로필" src="https://github.com/discount04.png?size=192"> | <img width="96" alt="함유진 프로필" src="https://github.com/hmuzn.png?size=192"> | <img width="96" alt="백지훈 프로필" src="https://github.com/jihoon-baek.png?size=192"> |
 | 엔지니어 | 엔지니어 | 엔지니어 | 디자이너 | 디자이너 | PM |
 
 Apple Developer Academy @ POSTECH 러너들이 BEAVER ROCKS 2026 파트너 부스로 참여해 만들었습니다. [FingerPrint 팀 블로그에서 개발 기록 읽기](https://blog.fpmaps.com/blog/)
